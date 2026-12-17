@@ -1,0 +1,74 @@
+import { useEffect, useRef } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from './auth-context.js';
+import { AuthForm } from './auth-form.jsx';
+import { safeReturnPath } from '../../api/return-path.js';
+
+export function SessionRecovery() {
+  const auth = useAuth();
+  const dialog = useRef(null);
+  const navigate = useNavigate();
+  const location = useLocation();
+  useEffect(() => {
+    const previous = auth.recoveryFocus.current || document.activeElement;
+    dialog.current?.querySelector('input[type="password"]')?.focus();
+    return () => {
+      requestAnimationFrame(() => {
+        const target =
+          previous instanceof HTMLElement &&
+          previous.isConnected &&
+          !['BODY', 'HTML'].includes(previous.tagName)
+            ? previous
+            : document.getElementById('main');
+        target?.focus();
+      });
+    };
+  }, [auth.recoveryFocus]);
+  function trap(event) {
+    if (event.key !== 'Tab') return;
+    const elements = [
+      ...dialog.current.querySelectorAll('input:not([disabled]),button:not([disabled]),a[href]'),
+    ];
+    const first = elements[0],
+      last = elements.at(-1);
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first?.focus();
+    }
+  }
+  function leave() {
+    const returnTo = safeReturnPath(location.pathname + location.search);
+    auth.leave();
+    navigate(`/login?returnTo=${encodeURIComponent(returnTo)}`, { replace: true });
+  }
+  return (
+    <div className="session-overlay">
+      <section
+        ref={dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="session-heading"
+        aria-describedby="session-description"
+        className="auth-card session-dialog"
+        onKeyDown={trap}
+      >
+        <p className="eyebrow">Your words are still here</p>
+        <h2 id="session-heading" className="mt-3 font-serif text-3xl">
+          Sign in to continue.
+        </h2>
+        <p id="session-description" className="mt-4 text-muted">
+          Your session expired. Sign in with the same account to keep working. Your previous action
+          will not be submitted automatically.
+        </p>
+        <AuthForm fixedEmail={auth.lastUser?.email} />
+        <p className="mt-5 text-xs text-muted">Leaving this page discards any unsaved text.</p>
+        <button className="button button-secondary mt-3 w-full" onClick={leave}>
+          Leave this page
+        </button>
+      </section>
+    </div>
+  );
+}

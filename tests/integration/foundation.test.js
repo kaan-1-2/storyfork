@@ -1,3 +1,4 @@
+import { testConfig } from '../helpers/config.js';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID, randomBytes } from 'node:crypto';
@@ -231,7 +232,7 @@ test('migration runner detects edited history and rolls back failed migrations',
 });
 
 test('API health checks the real PostgreSQL connection', async () => {
-  const app = createApp({ pool, config: { nodeEnv: 'test' } });
+  const app = createApp({ pool, config: testConfig() });
   const response = await request(app).get('/api/v1/health').expect(200);
   assert.deepEqual(response.body, { data: { status: 'ok' } });
   const listener = createServer();
@@ -243,7 +244,7 @@ test('API health checks the real PostgreSQL connection', async () => {
   unreachableUrl.port = String(port);
   const unreachablePool = createPool(unreachableUrl.href);
   try {
-    const down = createApp({ pool: unreachablePool, config: { nodeEnv: 'test' } });
+    const down = createApp({ pool: unreachablePool, config: testConfig() });
     const unavailable = await request(down).get('/api/v1/health').expect(503);
     assert.equal(unavailable.body.error.code, 'SERVICE_UNAVAILABLE');
     assert.deepEqual(unavailable.body.error.details, []);

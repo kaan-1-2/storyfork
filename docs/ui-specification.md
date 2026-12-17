@@ -27,6 +27,8 @@ Return URLs must be same-origin relative paths; reject external or protocol-rela
 
 ## Editor interaction
 
+SF-02 also provides `/account`, a protected read-only view of the signed-in user's display name, email, and account type. Its Refresh account action rechecks the server session. No profile/role editing is included. Expired private routes retain component state behind a same-account recovery dialog until the user signs in again or explicitly leaves.
+
 Use ordinary forms, not a drag-and-drop graph editor. A chapter list shows start/ending labels and missing choices. The selected chapter editor includes title, body, ending toggle, and ordered choice rows with a target dropdown. Validate locally for feedback and rely on the backend for authoritative publication checks. Link validation messages to their affected chapter. Preview uses the local saved graph without creating real playthrough statistics. The author must save changes before validation/publishing; publish is disabled while dirty/pending.
 
 ## Community interaction

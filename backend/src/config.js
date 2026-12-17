@@ -57,6 +57,12 @@ export function readConfig(env = process.env) {
   } catch {
     throw new Error('PUBLIC_ORIGIN must be an origin without a path, using HTTPS in production.');
   }
+  const trustProxy = env.TRUST_PROXY || 'false';
+  if (!['false', '1', 'loopback'].includes(trustProxy)) {
+    throw new Error(
+      'TRUST_PROXY must be false, 1, or loopback; unrestricted proxy trust is not supported.',
+    );
+  }
   return {
     nodeEnv,
     port: Number(port),
@@ -64,5 +70,6 @@ export function readConfig(env = process.env) {
     databaseUrl: env.DATABASE_URL,
     sessionSecret: env.SESSION_SECRET,
     publicOrigin: origin.origin,
+    trustProxy: trustProxy === '1' ? 1 : trustProxy === 'loopback' ? 'loopback' : false,
   };
 }

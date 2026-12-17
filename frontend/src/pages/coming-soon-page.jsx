@@ -3,6 +3,10 @@ import { Link, useLocation } from 'react-router-dom';
 const titles = {
   '/stories': 'Your next adventure is on its way.',
   '/community': 'A shared story is taking shape.',
+  '/my-stories': 'A place for your stories.',
+  '/library': 'Your reading shelf is on its way.',
+  '/contributions': 'Your contributions, together.',
+  '/admin': 'Your administrator workspace.',
 };
 
 export function ComingSoonPage() {

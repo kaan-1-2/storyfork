@@ -2,7 +2,7 @@
 
 ## Available foundation
 
-SF-01 supplies the application shell, connection screen, health/catalogue API, migrations, demo seed, and automated checks. Authentication, story editors/readers, community writing, and personal pages are later issues. Seeded content exists in PostgreSQL; it is not yet exposed through unimplemented story APIs. See [verification results](sf-01-verification.md) for executed checks and remaining limits.
+SF-01 supplies the application shell, connection screen, health/catalogue API, migrations, demo seed, and automated checks. SF-02 adds registration, shared member/admin login, logout, protected routes, read-only account details, and session recovery. Story editors/readers, community writing, and library data remain later issues. Seeded stories are not yet exposed through unimplemented story APIs. See [foundation verification](sf-01-verification.md) and [authentication integration](authentication.md) for actual scope and checks.
 
 ## Required environment
 
@@ -91,6 +91,17 @@ Open `http://127.0.0.1:5173`. Vite runs on port 5173 and proxies `/api` to the b
 `db:migrate` applies ordered SQL files, records checksums, and reports already-applied migrations without duplicating tables. `db:seed:demo` inserts stable fixtures transactionally and prints only account emails, content names, and IDs. Repeated seeding does not overwrite existing passwords/content or restore deleted fixtures. Do not change the initial demo account identities after seeding; a conflicting email/role aborts the transaction.
 
 ## Validation commands
+
+### Authentication walkthrough
+
+1. Open the exact development origin configured in `.env` (normally `http://127.0.0.1:5173`). Use Create account, or sign in with the seeded `mira@example.test` / `rowan@example.test` and your private `DEMO_MEMBER_PASSWORD`.
+2. Refresh the page and open the account link beside Sign out; verify that account details remain available. Sign out and confirm protected pages lead to login with a safe return path.
+3. Use the same login form with `DEMO_ADMIN_EMAIL` and `DEMO_ADMIN_PASSWORD`. Admin navigation appears only for the administrator. Story management/moderation is still SF-06; its placeholder must not be presented as a completed panel.
+4. Keep two browser profiles separate when checking member/admin roles. Never paste live passwords into reports or screenshots. Existing demo passwords are not overwritten by reseeding; use the credentials from their first creation.
+
+The [authentication guide](authentication.md) documents CSRF, middleware reuse, session expiry, and rate limits. Production session cookies require HTTPS plus a correctly configured trusted proxy. Add `TRUST_PROXY=false` locally; permitted deployment values are described in that guide.
+
+### Automated checks
 
 ```text
 npm run lint

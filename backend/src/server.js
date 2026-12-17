@@ -20,6 +20,7 @@ try {
   function shutdown() {
     if (closing) return;
     closing = true;
+    app.locals.closeAuthentication();
     const timeout = setTimeout(() => process.exit(1), 10000);
     timeout.unref();
     server.close(
