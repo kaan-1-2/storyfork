@@ -9,6 +9,8 @@ StoryFork is a full-stack interactive storytelling platform with two complementa
 
 This repository contains the project specification, collaboration rules, implementation backlog, and initial directory structure. Application features have not been implemented yet. An issue is complete only after its acceptance criteria have been verified and its pull request has been reviewed and merged.
 
+Track implementation in the [twelve GitHub issues](https://github.com/kaan-1-2/storyfork/issues). Begin with [SF-01: Runnable Foundation](https://github.com/kaan-1-2/storyfork/issues/1), then follow the dependency table in the backlog.
+
 ## Planned stack
 
 - Frontend: React, Vite, Tailwind CSS, React Router; JavaScript with ES modules.
