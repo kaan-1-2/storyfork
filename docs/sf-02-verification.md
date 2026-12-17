@@ -2,7 +2,7 @@
 
 ## Environment and scope
 
-Local checks use Windows, Node.js 24.15.0, npm 11.12.1, and an isolated PostgreSQL 18.6 instance. CI checks use clean Windows/Linux workspace installs and PostgreSQL 17 on Linux. The feature branch is based on SF-01; its PR remains dependent on the foundation PR until that review is merged.
+Local checks use Windows, Node.js 24.15.0, npm 11.12.1, and an isolated PostgreSQL 18.6 instance. PostgreSQL 18.x is now the shared development/CI/deployment standard; CI is configured for clean Windows/Linux workspace installs and `postgres:18` integration checks on Linux. The initial [CI run 50008459898](https://github.com/kaan-1-2/storyfork/actions/runs/50008459898) passed on the former PostgreSQL 17 target; it is historical evidence, not a PostgreSQL 18 CI result. Record the new run's actual conclusion in the PR. The feature branch is based on SF-01; its PR remains dependent on the foundation PR until that review is merged.
 
 ## Automated checks
 

@@ -4,6 +4,12 @@
 
 A warm reading-room style: off-white background, dark ink text, muted plum primary actions, restrained amber highlights, rounded cards, and generous reading spacing. Use Tailwind design tokens and shared components. Story text uses a readable serif font with a system fallback; controls use a clear sans-serif. Keep body text at least 16px, reading lines around 60–75 characters, and visible focus outlines. Use bundled assets with attribution or CSS decoration; no required paid assets or content service.
 
+## Cross-team design ownership
+
+Feature owners implement their screens using this shared direction and the SF-04 tokens/components. SF-12 compares the screens produced by different members, agrees on a common visual language with those owners, resolves inconsistencies, and improves the integrated site's appearance. It starts its audit after SF-04 and finishes coverage once the feature screens exist, before final SF-10 acceptance. It preserves routes, permissions, session recovery, domain rules, and working interactions.
+
+Use one token set for surfaces, ink, primary/secondary/destructive actions, spacing, typography, radii, borders, shadows, and layout widths. Reuse shared buttons, inputs, alerts, dialogs, cards, pagination, page headers, and loading/empty/retry patterns. Put final token/component decisions here and executed before/after route/state/viewport evidence in `docs/design-review.md`. Intentional exceptions need a clear reason; adding a page-specific design system is not the default. Review the integrated result with the owners of both storytelling interfaces.
+
 ## Routes and screens
 
 | Route                          | Screen and essential behavior                                                                                                                                             |
@@ -20,6 +26,8 @@ A warm reading-room style: off-white background, dark ink text, muted plum prima
 | `/library`                     | Separate tabs for favorites, branching progress, community bookmarks; independently paginated                                                                             |
 | `/contributions`               | Current user's contributions with status, story/path links, allowed edit/delete actions                                                                                   |
 | `/admin`                       | Admin-only official opening editor/list and moderation filters/actions with hide reasons                                                                                  |
+| `/connection`                  | Foundation connection/catalogue status, retry, and safe service errors                                                                                                    |
+| `/account`                     | Protected read-only account details and session refresh; no profile/role editor                                                                                           |
 | `/login`, `/register`          | Validated auth forms, safe errors, pending state, password visibility control                                                                                             |
 | `*`                            | Readable not-found page and navigation home                                                                                                                               |
 
@@ -40,7 +48,8 @@ Do not draw the whole community tree. Hidden/deleted parts appear as neutral pla
 ## Responsive and accessibility requirements
 
 - Test 360px phone, 768px tablet, and 1440px desktop widths; no horizontal page overflow. Stack editor panels and navigation on smaller screens.
-- Give interactive controls visible labels and comfortable touch targets; do not communicate actions by icons alone.
+- Give interactive controls visible labels and touch targets at least 44×44 CSS px; do not communicate actions by icons alone.
+- Meet [WCAG AA text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html): 4.5:1 for normal text and 3:1 for large text. Essential control boundaries and focus indicators need [3:1 non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) against adjacent colors. Include the relevant color pairs/results in the design review rather than inferring compliance from screenshots alone.
 - Use semantic headings, buttons, links, labels, error summaries, and `aria-live` for relevant status changes. Associate field errors with inputs.
 - Dialogs trap focus, support Escape where safe, and restore focus to the trigger. Avoid destructive changes without a clear confirmation.
 - Respect reduced-motion preferences; avoid flashing, forced motion, or animation that delays reading/navigation.

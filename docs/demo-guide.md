@@ -7,9 +7,11 @@ SF-01 supplies the application shell, connection screen, health/catalogue API, m
 ## Required environment
 
 - Node.js 24 and its bundled npm.
-- PostgreSQL 17 with separate development and test databases.
+- PostgreSQL 18.x with separate development and test databases.
 - Git and a modern browser.
 - An untracked root `.env` copied from `.env.example`, with a real local database URL, a random session secret, and explicit demo account passwords. Never commit it.
+
+PostgreSQL 18 is the shared major version for local development, integration CI, and deployment. Use an available 18.x maintenance release and record the actual server version in verification evidence; the patch number may differ between machines. Confirm the server with `SHOW server_version;` in psql, not only `psql --version` (the client version). CI uses `postgres:18`; do not substitute `latest` or require PostgreSQL 17 checks. Changing this standard requires a coordinated setup/CI/documentation update.
 
 ## 1. Install dependencies
 
@@ -26,10 +28,10 @@ If PowerShell blocks the npm PowerShell shim, use `npm.cmd` for the same command
 
 ## 2. Prepare PostgreSQL on Windows
 
-Install PostgreSQL 17 using its official installer, retaining the administrator password you choose. The following commands assume the default binary directory; adjust the version/path if necessary. Start the PostgreSQL Windows service if the installer has not started it.
+Install PostgreSQL 18 using its official installer, retaining the administrator password you choose. The following commands assume the default binary directory; adjust the installation path if necessary. Start the PostgreSQL Windows service if the installer has not started it.
 
 ```powershell
-& 'C:\Program Files\PostgreSQL\17\bin\psql.exe' -U postgres -d postgres
+& 'C:\Program Files\PostgreSQL\18\bin\psql.exe' -U postgres -d postgres
 ```
 
 Inside psql, run the following once. `\password` prompts for a local password without putting it in command history. Choose your own value and use it in `.env`.
@@ -44,19 +46,21 @@ CREATE DATABASE storyfork_test OWNER storyfork;
 
 The application role owns only these databases; the backend does not need the PostgreSQL administrator account. If these names already exist, inspect them instead of deleting/replacing existing databases. The migration and seed scripts never create/drop a database.
 
-### PostgreSQL 17 container alternative
+### PostgreSQL 18 container alternative
 
 With Docker Desktop running, set an untracked shell variable to a local password, then start a dedicated container:
 
 ```powershell
 $env:POSTGRES_PASSWORD = Read-Host 'Choose a local PostgreSQL password'
-docker run --name storyfork-postgres -e POSTGRES_USER=storyfork -e POSTGRES_PASSWORD -e POSTGRES_DB=storyfork -p 127.0.0.1:5432:5432 -v storyfork_pgdata:/var/lib/postgresql/data -d postgres:17
+docker run --name storyfork-postgres -e POSTGRES_USER=storyfork -e POSTGRES_PASSWORD -e POSTGRES_DB=storyfork -p 127.0.0.1:5432:5432 -v storyfork_pg18data:/var/lib/postgresql -d postgres:18
 docker exec storyfork-postgres pg_isready -U storyfork -d storyfork
 docker exec storyfork-postgres createdb -U storyfork -O storyfork storyfork_test
 Remove-Item Env:POSTGRES_PASSWORD
 ```
 
 Wait for pg_isready to report accepting connections before creating the test database. Run the creation commands only once. Restart an existing container with `docker start storyfork-postgres`; the named volume preserves its data. If port 5432 is already occupied, use a different host port (for example 55432) and update both database URLs. Do not remove an existing volume to repair a configuration error.
+
+The [official PostgreSQL image](https://hub.docker.com/_/postgres) uses `/var/lib/postgresql/18/docker` for its default data directory and `/var/lib/postgresql` as the volume mount in version 18. The example uses a dedicated `storyfork_pg18data` volume for a fresh installation. An existing PostgreSQL 17 data directory cannot be upgraded by changing the image tag: preserve it, back up the database, and use a documented dump/restore or PostgreSQL upgrade procedure into 18. If an older container already has the example name, use a different name/port for the new instance and update every subsequent command and both database URLs accordingly. Existing native PostgreSQL 18 data needs no migration for this standardization.
 
 ## 3. Configure the environment
 
@@ -113,7 +117,7 @@ npm run build
 
 Integration checks require both database URLs, with different database names and a test name ending `_test`. They fail instead of skipping if configuration is missing/unsafe. Each run creates a random `sf01_...` schema inside the test database, applies migrations from empty state, tests seeds/constraints/transactions/API behavior, and removes only that generated schema afterward. Existing public-schema data is untouched. Never point this configuration at a real user database.
 
-Unit/API checks use Node's built-in test runner and Supertest; no global test framework or browser binary is required. CI runs clean install/lint/format/unit/build on Windows and Linux and PostgreSQL 17 integration tests on Linux. Browser acceptance remains a separate documented check.
+Unit/API checks use Node's built-in test runner and Supertest; no global test framework or browser binary is required. CI runs clean install/lint/format/unit/build on Windows and Linux and PostgreSQL 18 integration tests on Linux. Browser acceptance remains a separate documented check.
 
 ## Production build check
 
@@ -130,7 +134,7 @@ Server startup deliberately fails when the build or required configuration is mi
 
 The seed can run repeatedly without duplicating accounts/content. It must not erase user-created work. Any reset command is separate, clearly labeled, and limited to a disposable local/test database.
 
-## Planned full demonstration sequence (SF-10–SF-12)
+## Planned full demonstration sequence (SF-10 and SF-11)
 
 1. Open the home page and explain the two experiences.
 2. As member A, create/edit a short branching draft, add choices and endings, show an invalid publication message, correct it, then publish.
@@ -147,10 +151,10 @@ Use two browser profiles/incognito contexts so switching accounts does not accid
 
 ## Deployment requirements (SF-11)
 
-Serve the built frontend and `/api/v1` from one HTTPS origin using Express; route API 404s to JSON before the SPA fallback. Use a managed PostgreSQL database and persistent server-side session storage. If a platform serves assets separately, keep `/api/v1` behind the same public origin with a documented reverse proxy and verify cookies. Choose the actual provider during SF-11 after checking availability and limits; no paid plan is required by the specification.
+Serve the built frontend and `/api/v1` from one HTTPS origin using Express; route API 404s to JSON before the SPA fallback. Use a managed PostgreSQL 18 database and persistent server-side session storage. Verify that a provider offers version 18 before choosing it; do not silently downgrade the project standard. If a platform serves assets separately, keep `/api/v1` behind the same public origin with a documented reverse proxy and verify cookies. Choose the actual provider during SF-11 after checking availability and limits; no paid plan is required by the specification.
 
 Document root/build/start commands, Node version, environment variable names, TLS/database settings, migration and explicit seed procedure, trust-proxy configuration, deep-link fallback, public app/API URLs, and any host sleep/cold-start limits. Never expose secrets or bake them into frontend environment variables.
 
 ## Final evidence
 
-A teammate follows this guide from a clean checkout and empty database without undocumented manual changes. Record their tested commit, commands, outcomes, and unresolved limits. Deployment is not complete merely because a build succeeds: verify authentication, CSRF, direct-route refresh, both reading modes, persistence across restart, and unauthorized rejection in a real browser.
+A teammate follows this guide from a clean checkout and empty database without undocumented manual changes. Record their tested commit, commands, outcomes, and unresolved limits. Deployment is not complete merely because a build succeeds: verify authentication, CSRF, direct-route refresh, both reading modes, persistence across restart, and unauthorized rejection in a real browser. SF-12 owns cross-screen design polish before final SF-10 acceptance. Academic PDFs, presentation rehearsal, and packaging are tracked separately in the [submission checklist](submission-checklist.md).

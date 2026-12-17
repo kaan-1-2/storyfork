@@ -7,7 +7,7 @@ Foundation acceptance covers the workspace shell, GET health/catalogue, database
 ## Local environment
 
 - Windows; Node.js 24.15.0; npm 11.12.1.
-- Isolated PostgreSQL 18.6 instance on loopback, separate development/test databases. The target remains PostgreSQL 17; its automated integration verification is configured in CI.
+- Isolated PostgreSQL 18.6 instance on loopback, separate development/test databases. PostgreSQL 18.x is the project standard for local development, integration CI, and deployment.
 - Exact dependencies are pinned in the three manifests and root lockfile.
 
 ## Executed checks
@@ -43,4 +43,4 @@ These checks cover foundation screens only. They do not replace SF-10's complete
 
 The restricted local Windows runner rejects workspace symlink creation. Local dependency execution therefore used npm ci --workspaces=false for root tooling and per-workspace installs without additional lockfiles. Standard npm ci validation is configured in Windows and Linux CI jobs; the local workaround is not evidence of an ordinary workspace install.
 
-PostgreSQL 17 and CI outcomes must be confirmed from the pull request checks. No authentication, authorization, live deployment, or full storytelling acceptance is implied by the foundation results.
+The initial [CI run 49982818256](https://github.com/kaan-1-2/storyfork/actions/runs/49982818256) passed standard clean installs and foundation checks on Windows/Linux, with 9 integration tests on the former PostgreSQL 17 target. That historical result is not PostgreSQL 18 CI evidence. The workflow now uses `postgres:18`; its new run must complete successfully before that target is marked verified in CI. The local 18.6 checks above were executed independently. No authentication, authorization, live deployment, or full storytelling acceptance is implied by the foundation results.
