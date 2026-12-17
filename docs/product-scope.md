@@ -6,15 +6,15 @@ StoryFork gives readers a choice between exploring an author's finished story an
 
 ## Roles
 
-| Capability | Visitor | Member | Admin |
-| --- | --- | --- | --- |
-| Discover published stories and read summaries | Yes | Yes | Yes |
-| Read community openings, paths, and public contributions | Yes | Yes | Yes |
-| Play branching stories and save progress | Sign in required | Yes | Yes |
-| Create and manage own branching stories | No | Yes | Yes |
-| Add and manage own community contributions | No | Yes | Yes |
-| Save favorites and community bookmarks | No | Yes | Yes |
-| Manage official openings and moderate content | No | No | Yes |
+| Capability                                               | Visitor          | Member | Admin |
+| -------------------------------------------------------- | ---------------- | ------ | ----- |
+| Discover published stories and read summaries            | Yes              | Yes    | Yes   |
+| Read community openings, paths, and public contributions | Yes              | Yes    | Yes   |
+| Play branching stories and save progress                 | Sign in required | Yes    | Yes   |
+| Create and manage own branching stories                  | No               | Yes    | Yes   |
+| Add and manage own community contributions               | No               | Yes    | Yes   |
+| Save favorites and community bookmarks                   | No               | Yes    | Yes   |
+| Manage official openings and moderate content            | No               | No     | Yes   |
 
 An account can both write and read. Registration always creates a member; it cannot select a role. Admin accounts are provisioned by the documented seed procedure. Moderation hides content; it does not grant permission to rewrite another author's work.
 

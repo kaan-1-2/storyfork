@@ -7,11 +7,11 @@ StoryFork is a full-stack interactive storytelling platform with two complementa
 
 ## Project status
 
-This repository contains the project specification, collaboration rules, implementation backlog, and initial directory structure. Application features have not been implemented yet. An issue is complete only after its acceptance criteria have been verified and its pull request has been reviewed and merged.
+The SF-01 foundation supplies a runnable React/Express shell, database-aware health endpoint, bundled genre/cover catalogue, baseline PostgreSQL schema, repeatable demo seed, automated checks, and CI. Authentication, story authoring/reading, collaborative continuations, and personal-area features remain tracked by the following issues. An issue is complete only after its acceptance criteria have been verified and its pull request has been reviewed and merged.
 
 Track implementation in the [twelve GitHub issues](https://github.com/kaan-1-2/storyfork/issues). Begin with [SF-01: Runnable Foundation](https://github.com/kaan-1-2/storyfork/issues/1), then follow the dependency table in the backlog.
 
-## Planned stack
+## Stack
 
 - Frontend: React, Vite, Tailwind CSS, React Router; JavaScript with ES modules.
 - Backend: Node.js 24, Express, REST JSON API.
@@ -19,20 +19,20 @@ Track implementation in the [twelve GitHub issues](https://github.com/kaan-1-2/s
 - Authentication: PostgreSQL-backed server sessions, HttpOnly cookies, CSRF protection.
 - Deployment: one public origin serving the built frontend and `/api/v1`, connected to a managed PostgreSQL database.
 
-Dependency versions and the lockfile will be committed in SF-01. No external content API or paid AI service is required.
+Exact dependency versions are pinned in the workspace manifests and root `package-lock.json`. No external content API or paid AI service is required. Bundled illustrations are documented in [the asset catalogue](docs/assets.md).
 
 ## Documentation
 
-| Document | Purpose |
-| --- | --- |
-| [Product scope](docs/product-scope.md) | Features, roles, limits, and domain rules |
-| [Collaboration guide](docs/collaboration.md) | Ownership, branches, reviews, and completion rules |
-| [API contract](docs/api-contract.md) | Endpoint access, payloads, responses, and errors |
-| [Database design](docs/database-design.md) | Tables, constraints, transactions, and ER diagram |
-| [UI specification](docs/ui-specification.md) | Screens, routes, design rules, and accessibility |
-| [Acceptance plan](docs/acceptance-plan.md) | Reproducible test scenarios and requirement coverage |
-| [Setup and demo guide](docs/demo-guide.md) | Required environment and planned demonstration |
-| [Backlog](docs/backlog/README.md) | Twelve implementation issues and dependencies |
+| Document                                     | Purpose                                              |
+| -------------------------------------------- | ---------------------------------------------------- |
+| [Product scope](docs/product-scope.md)       | Features, roles, limits, and domain rules            |
+| [Collaboration guide](docs/collaboration.md) | Ownership, branches, reviews, and completion rules   |
+| [API contract](docs/api-contract.md)         | Endpoint access, payloads, responses, and errors     |
+| [Database design](docs/database-design.md)   | Tables, constraints, transactions, and ER diagram    |
+| [UI specification](docs/ui-specification.md) | Screens, routes, design rules, and accessibility     |
+| [Acceptance plan](docs/acceptance-plan.md)   | Reproducible test scenarios and requirement coverage |
+| [Setup and demo guide](docs/demo-guide.md)   | Required environment and planned demonstration       |
+| [Backlog](docs/backlog/README.md)            | Twelve implementation issues and dependencies        |
 
 ## Repository layout
 
@@ -50,7 +50,18 @@ docs/report/           Report, diagrams, and presentation sources
 
 ## Getting started
 
-Read the product scope and collaboration guide before starting an issue. Follow [the setup guide](docs/demo-guide.md) after SF-01 supplies the executable setup commands. Do not treat the planned commands or unexecuted checks as working features.
+Read the product scope and collaboration guide before starting an issue. Follow [the setup guide](docs/demo-guide.md) to create separate databases and a private `.env`, then run:
+
+```sh
+npm ci
+npm run db:migrate
+npm run db:seed:demo
+npm run dev
+```
+
+Open `http://127.0.0.1:5173`; the backend listens on port 3000. The Connection page calls the real API and database. Reading and writing routes are explicitly marked as coming soon until their feature issues are implemented.
+
+Validate with `npm run lint`, `npm run format:check`, `npm test`, `npm run test:integration`, and `npm run build`. Use `npm start` for the built production application; production requires a configured HTTPS public origin. See the guide for environment details and [SF-01 verification](docs/sf-01-verification.md) for actual results and limits.
 
 ## Academic deliverables
 

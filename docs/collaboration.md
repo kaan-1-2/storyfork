@@ -17,21 +17,21 @@ Use a team of 3–4 members as required by the assignment. Assign one accountabl
 
 ## Repository layout and responsibilities
 
-| Path | Responsibility |
-| --- | --- |
-| `frontend/src/api/` | One API client; cookies, CSRF, envelope parsing, error normalization |
-| `frontend/src/components/` | Shared buttons, inputs, alerts, dialogs, cards, pagination, loading states |
-| `frontend/src/features/` | Feature hooks/state and cohesive reader/editor/library components |
-| `frontend/src/pages/` | Route-level screen composition |
-| `frontend/src/hooks/` | Reusable cross-feature hooks |
-| `backend/src/routes/` | Route mounting, authentication/authorization, request validation |
-| `backend/src/controllers/` | Translate HTTP requests into service calls and responses |
-| `backend/src/services/` | Business rules, transactions, publishing validation, transitions |
-| `backend/src/repositories/` | Parameterized SQL and database result mapping |
-| `backend/src/middleware/` | Sessions, CSRF, errors, rate limits, request IDs |
-| `database/migrations/` | Ordered immutable SQL migrations |
-| `database/seeds/` | Deterministic development/demo fixtures |
-| `tests/integration/` | Cross-feature and end-to-end scenarios |
+| Path                        | Responsibility                                                             |
+| --------------------------- | -------------------------------------------------------------------------- |
+| `frontend/src/api/`         | One API client; cookies, CSRF, envelope parsing, error normalization       |
+| `frontend/src/components/`  | Shared buttons, inputs, alerts, dialogs, cards, pagination, loading states |
+| `frontend/src/features/`    | Feature hooks/state and cohesive reader/editor/library components          |
+| `frontend/src/pages/`       | Route-level screen composition                                             |
+| `frontend/src/hooks/`       | Reusable cross-feature hooks                                               |
+| `backend/src/routes/`       | Route mounting, authentication/authorization, request validation           |
+| `backend/src/controllers/`  | Translate HTTP requests into service calls and responses                   |
+| `backend/src/services/`     | Business rules, transactions, publishing validation, transitions           |
+| `backend/src/repositories/` | Parameterized SQL and database result mapping                              |
+| `backend/src/middleware/`   | Sessions, CSRF, errors, rate limits, request IDs                           |
+| `database/migrations/`      | Ordered immutable SQL migrations                                           |
+| `database/seeds/`           | Deterministic development/demo fixtures                                    |
+| `tests/integration/`        | Cross-feature and end-to-end scenarios                                     |
 
 Services do not read Express request objects. Controllers do not contain SQL. Frontend components do not duplicate HTTP/session handling. Organize further by domain when useful; preserve these boundaries.
 

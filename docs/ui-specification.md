@@ -6,22 +6,22 @@ A warm reading-room style: off-white background, dark ink text, muted plum prima
 
 ## Routes and screens
 
-| Route | Screen and essential behavior |
-| --- | --- |
-| `/` | Home: concise explanation of both modes, discover/read/write calls to action, sample published cards |
-| `/stories` | Branching discovery: title search, genre filter, newest/title order, pagination; filters in URL |
-| `/stories/:id` | Story detail: author, summary, genre, Start/Restart/Resume, favorite action; signed-out action leads to login with local return URL |
-| `/read/:playthroughId` | Reader: current chapter, ordered choices, progress/history, ending and restart; never submits a next chapter ID |
-| `/my-stories` | Own drafts/published stories, create, edit metadata, delete confirmation, author statistics |
-| `/editor/:storyId` | Metadata/chapter/choice forms, start selection, chapter list, unsaved-change warning, preview, validation results, publish confirmation; published graph fields read-only |
-| `/community` | Official opening discovery with search/genre/pagination |
-| `/community/:id` | Opening body, direct continuation cards, add-first-part action, bookmark opening |
-| `/community/:id/parts/:partId` | Selected root-to-part path, author per part, alternative direct children, continue form, ending/placeholder states, save position |
-| `/library` | Separate tabs for favorites, branching progress, community bookmarks; independently paginated |
-| `/contributions` | Current user's contributions with status, story/path links, allowed edit/delete actions |
-| `/admin` | Admin-only official opening editor/list and moderation filters/actions with hide reasons |
-| `/login`, `/register` | Validated auth forms, safe errors, pending state, password visibility control |
-| `*` | Readable not-found page and navigation home |
+| Route                          | Screen and essential behavior                                                                                                                                             |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                            | Home: concise explanation of both modes, discover/read/write calls to action, sample published cards                                                                      |
+| `/stories`                     | Branching discovery: title search, genre filter, newest/title order, pagination; filters in URL                                                                           |
+| `/stories/:id`                 | Story detail: author, summary, genre, Start/Restart/Resume, favorite action; signed-out action leads to login with local return URL                                       |
+| `/read/:playthroughId`         | Reader: current chapter, ordered choices, progress/history, ending and restart; never submits a next chapter ID                                                           |
+| `/my-stories`                  | Own drafts/published stories, create, edit metadata, delete confirmation, author statistics                                                                               |
+| `/editor/:storyId`             | Metadata/chapter/choice forms, start selection, chapter list, unsaved-change warning, preview, validation results, publish confirmation; published graph fields read-only |
+| `/community`                   | Official opening discovery with search/genre/pagination                                                                                                                   |
+| `/community/:id`               | Opening body, direct continuation cards, add-first-part action, bookmark opening                                                                                          |
+| `/community/:id/parts/:partId` | Selected root-to-part path, author per part, alternative direct children, continue form, ending/placeholder states, save position                                         |
+| `/library`                     | Separate tabs for favorites, branching progress, community bookmarks; independently paginated                                                                             |
+| `/contributions`               | Current user's contributions with status, story/path links, allowed edit/delete actions                                                                                   |
+| `/admin`                       | Admin-only official opening editor/list and moderation filters/actions with hide reasons                                                                                  |
+| `/login`, `/register`          | Validated auth forms, safe errors, pending state, password visibility control                                                                                             |
+| `*`                            | Readable not-found page and navigation home                                                                                                                               |
 
 Return URLs must be same-origin relative paths; reject external or protocol-relative redirect targets. Protected routes handle session loading before deciding to redirect. A 401 after session expiry preserves appropriate unsaved text and asks the user to sign in again; never automatically resubmit a write after authentication.
 

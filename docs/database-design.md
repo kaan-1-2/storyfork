@@ -2,22 +2,24 @@
 
 PostgreSQL 17 is the persistence layer. Use UUID primary keys, `timestamptz` timestamps, foreign keys, transactions, and parameterized queries. SQL column names are snake_case; repositories map them to API camelCase. SF-01 creates this baseline through versioned migrations.
 
+The executable baseline is `database/migrations/001_baseline.sql`, with checksum tracking in `schema_migrations`. The `sessions` table uses sid/sess/expire columns compatible with connect-pg-simple; SF-02 must configure `tableName: 'sessions'` and `createTableIfMissing: false`. `idempotency_requests` permits an uncommitted pending row with null response fields; feature services must populate the complete response within the same transaction before commit.
+
 ## Tables
 
-| Table | Essential columns and constraints |
-| --- | --- |
-| `users` | id, normalized email UNIQUE, display_name, password_hash, role CHECK member/admin, created_at; never expose hash |
-| `sessions` | Session-store adapter's ID/data/expiry columns; expiry index; stores only server-side session data |
-| `stories` | id, author_id FK users, title, description, genre CHECK catalogue, cover_key nullable, status CHECK draft/published/deleted, start_chapter_id nullable, published_at, hidden_at, moderation_reason, moderated_by FK nullable, created_at, updated_at |
-| `chapters` | id, story_id FK, title, body, is_ending, created_at, updated_at; UNIQUE(story_id,id) for same-story FKs |
-| `choices` | id, story_id, chapter_id, target_chapter_id, label, position CHECK 1..3; same-story composite FKs; source != target; UNIQUE(chapter_id,target_chapter_id), UNIQUE(chapter_id,position) deferrable for reordering |
-| `playthroughs` | id, user_id, story_id, current_chapter_id, ending_chapter_id nullable, step >=0, status active/completed, started_at, updated_at, completed_at; composite chapter/story FKs |
-| `playthrough_choices` | id, playthrough_id FK, step >=1, choice_id FK, selected_at; UNIQUE(playthrough_id,step) |
-| `favorites` | user_id FK, story_id FK, created_at; PK(user_id,story_id) |
-| `community_starters` | id, author_id FK, title, description, genre, cover_key nullable, opening_body, status draft/published/deleted, published_at, hidden_at, moderation_reason, moderated_by, created_at, updated_at |
-| `community_parts` | id, starter_id FK, parent_part_id nullable, author_id FK, title, body, is_ending, depth CHECK 1..20, status published/deleted, hidden_at, moderation_reason, moderated_by, created_at, updated_at; UNIQUE(starter_id,id), composite parent FK (starter_id,parent_part_id) referencing same table |
-| `community_bookmarks` | user_id FK, starter_id FK, part_id nullable, updated_at; PK(user_id,starter_id), composite part FK to same opening |
-| `idempotency_requests` | id, user_id FK, operation, client_request_id UUID, request_hash, response_status, response_body JSONB, resource_id UUID, created_at; UNIQUE(user_id,operation,client_request_id) |
+| Table                  | Essential columns and constraints                                                                                                                                                                                                                                                                |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `users`                | id, normalized email UNIQUE, display_name, password_hash, role CHECK member/admin, created_at; never expose hash                                                                                                                                                                                 |
+| `sessions`             | Session-store adapter's ID/data/expiry columns; expiry index; stores only server-side session data                                                                                                                                                                                               |
+| `stories`              | id, author_id FK users, title, description, genre CHECK catalogue, cover_key nullable, status CHECK draft/published/deleted, start_chapter_id nullable, published_at, hidden_at, moderation_reason, moderated_by FK nullable, created_at, updated_at                                             |
+| `chapters`             | id, story_id FK, title, body, is_ending, created_at, updated_at; UNIQUE(story_id,id) for same-story FKs                                                                                                                                                                                          |
+| `choices`              | id, story_id, chapter_id, target_chapter_id, label, position CHECK 1..3; same-story composite FKs; source != target; UNIQUE(chapter_id,target_chapter_id), UNIQUE(chapter_id,position) deferrable for reordering                                                                                 |
+| `playthroughs`         | id, user_id, story_id, current_chapter_id, ending_chapter_id nullable, step >=0, status active/completed, started_at, updated_at, completed_at; composite chapter/story FKs                                                                                                                      |
+| `playthrough_choices`  | id, playthrough_id FK, step >=1, choice_id FK, selected_at; UNIQUE(playthrough_id,step)                                                                                                                                                                                                          |
+| `favorites`            | user_id FK, story_id FK, created_at; PK(user_id,story_id)                                                                                                                                                                                                                                        |
+| `community_starters`   | id, author_id FK, title, description, genre, cover_key nullable, opening_body, status draft/published/deleted, published_at, hidden_at, moderation_reason, moderated_by, created_at, updated_at                                                                                                  |
+| `community_parts`      | id, starter_id FK, parent_part_id nullable, author_id FK, title, body, is_ending, depth CHECK 1..20, status published/deleted, hidden_at, moderation_reason, moderated_by, created_at, updated_at; UNIQUE(starter_id,id), composite parent FK (starter_id,parent_part_id) referencing same table |
+| `community_bookmarks`  | user_id FK, starter_id FK, part_id nullable, updated_at; PK(user_id,starter_id), composite part FK to same opening                                                                                                                                                                               |
+| `idempotency_requests` | id, user_id FK, operation, client_request_id UUID, request_hash, response_status, response_body JSONB, resource_id UUID, created_at; UNIQUE(user_id,operation,client_request_id)                                                                                                                 |
 
 `community_starters` is exposed as `community-stories` in the API. Its name distinguishes the opening from user contributions. `community_parts.status` plus hidden_at maps to public status: deleted takes precedence, then hidden, otherwise published. Soft deletion preserves rows and descendants; serializers redact unavailable content.
 
