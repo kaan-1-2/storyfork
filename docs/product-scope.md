@@ -83,4 +83,4 @@ AI-generated text, real-time editing, drag-and-drop graph editing, comments, dir
 
 ## Release condition
 
-The release is complete when SF-01 through SF-12 satisfy their acceptance criteria, blockers are resolved, both deployed flows are demonstrated, and the academic submission files are prepared. Merely merging code or closing an issue is insufficient evidence.
+The release is complete when SF-01 through SF-12 satisfy their acceptance criteria, blockers are resolved, both deployed flows are demonstrated, and the team completes `docs/submission-checklist.md`. SF-12 supplies cross-screen interface improvement and visual consistency before final SF-10 acceptance; academic report/presentation/package work remains a separate shared release obligation. Merely merging code or closing an issue is insufficient evidence.

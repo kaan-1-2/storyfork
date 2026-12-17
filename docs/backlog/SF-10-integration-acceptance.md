@@ -6,12 +6,12 @@ The integrated application passes both end-to-end storytelling flows, rejects un
 
 ## Dependencies and required reading
 
-Final acceptance depends on SF-02–SF-09; prepare fixtures/test harness earlier. Read every scenario in `docs/acceptance-plan.md`, the API contract, product scope, UI specification, and actual setup guide. Use the integrated commit, not isolated feature mocks.
+Final acceptance depends on SF-02–SF-09 and SF-12 visual improvements; prepare fixtures/test harness earlier. Read every scenario in `docs/acceptance-plan.md`, the API contract, product scope, UI specification, and actual setup guide. Use the integrated commit, not isolated feature mocks.
 
 ## Implementation tasks
 
-- [ ] Start from documented clean environment/migrations/seed; run required quality commands and record actual environment/commit/results.
-- [ ] Execute A01–A17, including full draft CRUD/publication, both ending paths, reload/resume/restart, two-member community branches, placeholder traversal, moderation, library, and stats-vs-DB checks.
+- [ ] Start from documented clean environment with PostgreSQL 18/migrations/seed; run required quality commands and record actual environment/server version/commit/results.
+- [ ] Execute A01–A17 and A19, including full draft CRUD/publication, both ending paths, reload/resume/restart, two-member community branches, placeholder traversal, moderation, library, stats-vs-DB checks, and the integrated SF-12 design result. Review SF-12's `docs/design-review.md` evidence and rerun the required interface checks on the integrated commit.
 - [ ] Add focused automated regression coverage where missing for graph validity, unauthorized nested IDs, CSRF/session lifecycle, cross-opening constraints, idempotency, and real concurrent writes.
 - [ ] Verify member A/B/admin separation on every new endpoint family. Test missing session, missing/wrong token, wrong origin, role spoofing, another user's IDs, and no unauthorized DB mutations.
 - [ ] Inspect browser behavior at 360/768/1440px: navigation, editor, readers, forms, dialogs, library/admin layouts, overflow, contrast, keyboard focus, labels, reduced motion, and long plain-text content.
@@ -34,4 +34,4 @@ Keep fixes focused on acceptance failures; coordinate domain changes with the or
 
 ## Required validation and handoff
 
-Deliver the execution report, automated regression tests, failure fixes, and reproducible fixtures. A teammate should rerun the two demo flows from the guide. Give SF-11/SF-12 the tested commit, remaining limits, and screenshots without credentials or private session data.
+Deliver the execution report, automated regression tests, failure fixes, and reproducible fixtures. A teammate should rerun the two demo flows from the guide. Give SF-11 and the team's submission coordinator the tested commit, remaining limits, and screenshots without credentials or private session data. If acceptance exposes a visual regression, coordinate a focused SF-12 follow-up and rerun it; SF-12's initial completion does not depend on this final acceptance.

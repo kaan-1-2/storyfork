@@ -15,7 +15,7 @@ Track implementation in the [twelve GitHub issues](https://github.com/kaan-1-2/s
 
 - Frontend: React, Vite, Tailwind CSS, React Router; JavaScript with ES modules.
 - Backend: Node.js 24, Express, REST JSON API.
-- Database: PostgreSQL 17, versioned SQL migrations, parameterized queries through `pg`.
+- Database: PostgreSQL 18.x, versioned SQL migrations, parameterized queries through `pg`.
 - Authentication: PostgreSQL-backed server sessions, HttpOnly cookies, CSRF protection.
 - Deployment: one public origin serving the built frontend and `/api/v1`, connected to a managed PostgreSQL database.
 
@@ -23,16 +23,17 @@ Exact dependency versions are pinned in the workspace manifests and root `packag
 
 ## Documentation
 
-| Document                                     | Purpose                                              |
-| -------------------------------------------- | ---------------------------------------------------- |
-| [Product scope](docs/product-scope.md)       | Features, roles, limits, and domain rules            |
-| [Collaboration guide](docs/collaboration.md) | Ownership, branches, reviews, and completion rules   |
-| [API contract](docs/api-contract.md)         | Endpoint access, payloads, responses, and errors     |
-| [Database design](docs/database-design.md)   | Tables, constraints, transactions, and ER diagram    |
-| [UI specification](docs/ui-specification.md) | Screens, routes, design rules, and accessibility     |
-| [Acceptance plan](docs/acceptance-plan.md)   | Reproducible test scenarios and requirement coverage |
-| [Setup and demo guide](docs/demo-guide.md)   | Required environment and planned demonstration       |
-| [Backlog](docs/backlog/README.md)            | Twelve implementation issues and dependencies        |
+| Document                                             | Purpose                                                 |
+| ---------------------------------------------------- | ------------------------------------------------------- |
+| [Product scope](docs/product-scope.md)               | Features, roles, limits, and domain rules               |
+| [Collaboration guide](docs/collaboration.md)         | Ownership, branches, reviews, and completion rules      |
+| [API contract](docs/api-contract.md)                 | Endpoint access, payloads, responses, and errors        |
+| [Database design](docs/database-design.md)           | Tables, constraints, transactions, and ER diagram       |
+| [UI specification](docs/ui-specification.md)         | Screens, routes, design rules, and accessibility        |
+| [Acceptance plan](docs/acceptance-plan.md)           | Reproducible test scenarios and requirement coverage    |
+| [Setup and demo guide](docs/demo-guide.md)           | Required environment and planned demonstration          |
+| [Submission checklist](docs/submission-checklist.md) | Academic report, presentation, links, and final package |
+| [Backlog](docs/backlog/README.md)                    | Twelve implementation issues and dependencies           |
 
 ## Repository layout
 
@@ -65,4 +66,4 @@ Validate with `npm run lint`, `npm run format:check`, `npm test`, `npm run test:
 
 ## Academic deliverables
 
-The final release includes the source repository, database scripts, public application and API URLs, `report.pdf`, `presentation.pdf`, and `links.txt`. The submission checklist is tracked by SF-12.
+The final release includes the source repository, database scripts, public application and API URLs, `report.pdf`, `presentation.pdf`, and `links.txt`. The team tracks these academic obligations in the [submission checklist](docs/submission-checklist.md), separately from the twelve implementation issues. [SF-12](docs/backlog/SF-12-interface-design.md) covers interface improvement and visual consistency before final integration acceptance.

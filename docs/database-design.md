@@ -1,6 +1,6 @@
 # Database Design
 
-PostgreSQL 17 is the persistence layer. Use UUID primary keys, `timestamptz` timestamps, foreign keys, transactions, and parameterized queries. SQL column names are snake_case; repositories map them to API camelCase. SF-01 creates this baseline through versioned migrations.
+PostgreSQL 18.x is the persistence layer across local development, integration CI, and deployment. The setup guide defines the shared version policy and records actual patch versions in verification evidence. Use UUID primary keys, `timestamptz` timestamps, foreign keys, transactions, and parameterized queries. SQL column names are snake_case; repositories map them to API camelCase. SF-01 creates this baseline through versioned migrations.
 
 The executable baseline is `database/migrations/001_baseline.sql`, with checksum tracking in `schema_migrations`. The `sessions` table uses sid/sess/expire columns compatible with connect-pg-simple; SF-02 must configure `tableName: 'sessions'` and `createTableIfMissing: false`. `idempotency_requests` permits an uncommitted pending row with null response fields; feature services must populate the complete response within the same transaction before commit.
 

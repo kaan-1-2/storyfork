@@ -2,7 +2,7 @@
 
 ## Outcome
 
-A teammate can clone the repository, prepare an empty PostgreSQL database, install dependencies, apply migrations, seed the demo, and run a React/Express application using documented commands. This is the shared foundation, not implementation of the remaining product features.
+A teammate can clone the repository, prepare an empty PostgreSQL 18 database, install dependencies, apply migrations, seed the demo, and run a React/Express application using documented commands. This is the shared foundation, not implementation of the remaining product features.
 
 ## Dependencies and required reading
 
@@ -13,12 +13,12 @@ No prerequisite issue. Read `README.md`, `docs/product-scope.md`, `docs/collabor
 - [ ] Create root npm workspaces for frontend and backend, JavaScript ES modules, a root lockfile, Node 24 engine configuration, and deterministic clean-install behavior.
 - [ ] Initialize React/Vite/Tailwind/React Router and Express. Supply a minimal shell, navigation placeholders, health request display, and not-found/error handling; do not mark feature pages complete.
 - [ ] Configure frontend `/api` development proxy to Express, root `.env` loading, production static assets and SPA fallback after API routes. Validate required environment settings without logging secrets.
-- [ ] Build the PostgreSQL connection layer and versioned migration runner with history tracking. Implement all baseline tables/constraints/indexes from database design, including sessions and idempotency storage.
+- [ ] Build the PostgreSQL 18 connection layer and versioned migration runner with history tracking. Implement all baseline tables/constraints/indexes from database design, including sessions and idempotency storage.
 - [ ] Implement repeatable demo seeds: admin and two members with environment-provided passwords, a two-ending published branching graph, an editable draft, two official openings, and a multi-author community tree. Shared password hashing must match SF-02.
 - [ ] Establish safe error/response helpers, request IDs, JSON body limits, `GET /api/v1/health`, and `GET /api/v1/catalogue`. The catalogue defines genres and a small bundled cover set with attribution.
 - [ ] Add ESLint/Prettier and root scripts `dev`, `build`, `start`, `lint`, `format:check`, `test`, `test:integration`, `db:migrate`, `db:seed:demo`. Separate test DB settings and refuse destructive test setup against the regular DB.
-- [ ] Add CI for clean installation, lint/format, tests backed by PostgreSQL, and build. Initial tests must meaningfully check health/error behavior and migration/seed repeatability; do not use empty passing tests.
-- [ ] Replace planned setup steps with exact tested Windows instructions plus a PostgreSQL container alternative. Record package versions/ports, account emails, expected outputs, test DB preparation, and production commands. Preserve secret-free `.env.example`.
+- [ ] Add CI for clean installation, lint/format, tests backed by PostgreSQL 18 (`postgres:18`), and build. Initial tests must meaningfully check health/error behavior and migration/seed repeatability; do not use empty passing tests.
+- [ ] Replace planned setup steps with exact tested Windows instructions plus a PostgreSQL 18 container alternative using its correct `/var/lib/postgresql` volume mount and a fresh dedicated volume. Document preservation/upgrade steps for any existing older-major data directory. Record package versions/ports, account emails, expected outputs, test DB preparation, and production commands. Preserve secret-free `.env.example`.
 
 ## Integration boundaries
 

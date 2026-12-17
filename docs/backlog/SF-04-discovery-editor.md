@@ -33,6 +33,10 @@ Own the shared UI shell and branching discovery/editor screens. SF-05 owns the a
 - [ ] Phone/tablet/desktop layouts and keyboard navigation work; dialog focus, labels, contrast, and safe plain-text rendering meet the UI specification.
 - [ ] Shared components are reusable by community/personal-area work; no hard-coded demonstration data replaces backend results.
 
+## Cross-team design handoff
+
+Establish and document the shared tokens/components in `docs/ui-specification.md` for every feature owner to reuse. SF-12 later reconciles independently built screens and improves site-wide visual consistency; it does not replace this issue's functional UI or initial shared-component responsibilities. Coordinate early with its owner so ongoing work follows the same visual language.
+
 ## Required validation and handoff
 
 Record a browser walkthrough of complete draft CRUD and publication, an invalid graph correction, a failed-request retry, direct-route reload, and 360/768/1440px screenshots. Run relevant frontend checks/build. Document shared components and integration points for SF-05/SF-08/SF-09; do not claim their unimplemented actions are complete.
