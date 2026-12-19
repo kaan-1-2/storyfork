@@ -4,21 +4,40 @@ import { HomePage } from './pages/home-page.jsx';
 import { StatusPage } from './pages/status-page.jsx';
 import { ComingSoonPage } from './pages/coming-soon-page.jsx';
 import { NotFoundPage } from './pages/not-found-page.jsx';
+import { AuthProvider } from './features/auth/auth-provider.jsx';
+import { ProtectedRoute } from './features/auth/protected-route.jsx';
+import { AuthPage } from './pages/auth-page.jsx';
+import { AccountPage } from './pages/account-page.jsx';
 
 export function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route index element={<HomePage />} />
-          <Route path="status" element={<StatusPage />} />
-          <Route path="stories" element={<ComingSoonPage />} />
-          <Route path="community" element={<ComingSoonPage />} />
-          <Route path="stories/:storyId" element={<ComingSoonPage />} />
-          <Route path="community/:storyId" element={<ComingSoonPage />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
-      </Routes>
+      <AuthProvider>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<HomePage />} />
+            <Route path="status" element={<StatusPage />} />
+            <Route path="stories" element={<ComingSoonPage />} />
+            <Route path="community" element={<ComingSoonPage />} />
+            <Route path="stories/:storyId" element={<ComingSoonPage />} />
+            <Route path="community/:storyId" element={<ComingSoonPage />} />
+            <Route path="login" element={<AuthPage />} />
+            <Route path="register" element={<AuthPage mode="register" />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="account" element={<AccountPage />} />
+              <Route path="my-stories" element={<ComingSoonPage />} />
+              <Route path="editor/:storyId" element={<ComingSoonPage />} />
+              <Route path="read/:playthroughId" element={<ComingSoonPage />} />
+              <Route path="library" element={<ComingSoonPage />} />
+              <Route path="contributions" element={<ComingSoonPage />} />
+            </Route>
+            <Route element={<ProtectedRoute admin />}>
+              <Route path="admin" element={<ComingSoonPage />} />
+            </Route>
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
   );
 }

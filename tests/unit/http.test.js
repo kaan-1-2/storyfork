@@ -1,3 +1,4 @@
+import { testConfig } from '../helpers/config.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
@@ -13,7 +14,7 @@ const pool = {
     return { rows: [{ '?column?': 1 }] };
   },
 };
-const app = createApp({ pool, config: { nodeEnv: 'test' } });
+const app = createApp({ pool, config: testConfig() });
 
 test('health succeeds only when its database query succeeds', async () => {
   const response = await request(app).get('/api/v1/health').expect(200);
@@ -25,7 +26,7 @@ test('health succeeds only when its database query succeeds', async () => {
         throw new Error('password=must-not-leak');
       },
     },
-    config: { nodeEnv: 'test' },
+    config: testConfig(),
   });
   const failed = await request(unavailable).get('/api/v1/health').expect(503);
   assert.equal(failed.body.error.code, 'SERVICE_UNAVAILABLE');
@@ -81,7 +82,7 @@ test('production serves nested SPA routes and static files without swallowing AP
     await writeFile(join(directory, 'asset.txt'), 'static fixture');
     const production = createApp({
       pool,
-      config: { nodeEnv: 'production' },
+      config: testConfig({ nodeEnv: 'production' }),
       frontendDist: directory,
     });
     await request(production)

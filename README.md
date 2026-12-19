@@ -7,7 +7,7 @@ StoryFork is a full-stack interactive storytelling platform with two complementa
 
 ## Project status
 
-The SF-01 foundation supplies a runnable React/Express shell, database-aware health endpoint, bundled genre/cover catalogue, baseline PostgreSQL schema, repeatable demo seed, automated checks, and CI. Authentication, story authoring/reading, collaborative continuations, and personal-area features remain tracked by the following issues. An issue is complete only after its acceptance criteria have been verified and its pull request has been reviewed and merged.
+The SF-01 foundation supplies a runnable React/Express shell, database-aware health endpoint, bundled genre/cover catalogue, baseline PostgreSQL schema, repeatable demo seed, automated checks, and CI. SF-02 adds registration, shared member/admin login, PostgreSQL-backed sessions, logout, protected routes, and a read-only account screen. Story authoring/reading, collaborative continuations, and personal library features remain tracked by the following issues. An issue is complete only after its acceptance criteria have been verified and its pull request has been reviewed and merged.
 
 Track implementation in the [twelve GitHub issues](https://github.com/kaan-1-2/storyfork/issues). Begin with [SF-01: Runnable Foundation](https://github.com/kaan-1-2/storyfork/issues/1), then follow the dependency table in the backlog.
 
@@ -61,6 +61,8 @@ npm run dev
 ```
 
 Open `http://127.0.0.1:5173`; the backend listens on port 3000. The Connection page calls the real API and database. Reading and writing routes are explicitly marked as coming soon until their feature issues are implemented.
+
+Use [the authentication guide](docs/authentication.md) for session/client/middleware integration, rate limits, and the shared member/admin sign-in flow. The seed's account emails are documented in the setup guide; passwords come only from your untracked environment.
 
 Validate with `npm run lint`, `npm run format:check`, `npm test`, `npm run test:integration`, and `npm run build`. Use `npm start` for the built production application; production requires a configured HTTPS public origin. See the guide for environment details and [SF-01 verification](docs/sf-01-verification.md) for actual results and limits.
 

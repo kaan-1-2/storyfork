@@ -56,6 +56,14 @@ test('integration database guard rejects missing, shared, and unsafe database na
   );
 });
 
+test('proxy trust is explicit and never accepts unrestricted forwarding', () => {
+  assert.equal(readConfig(valid).trustProxy, false);
+  assert.equal(readConfig({ ...valid, TRUST_PROXY: '1' }).trustProxy, 1);
+  assert.equal(readConfig({ ...valid, TRUST_PROXY: 'loopback' }).trustProxy, 'loopback');
+  for (const value of ['true', '2', '*'])
+    assert.throws(() => readConfig({ ...valid, TRUST_PROXY: value }), /TRUST_PROXY/);
+});
+
 test('production seeds require explicit opt-in and real passwords', () => {
   const options = {
     NODE_ENV: 'production',

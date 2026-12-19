@@ -1,6 +1,6 @@
 # API Contract v1
 
-This is the implementation contract for the first release. Routes are relative to `/api/v1`. Payload examples illustrate field shapes; IDs in real requests are UUIDs. SF-01 implements GET `/health` and GET `/catalogue`; all feature endpoints remain assigned to their respective issues below.
+This is the implementation contract for the first release. Routes are relative to `/api/v1`. Payload examples illustrate field shapes; IDs in real requests are UUIDs. SF-01 implements GET `/health` and GET `/catalogue`; SF-02 implements all four auth endpoints. Other feature endpoints remain assigned to their respective issues below.
 
 ## Transport and conventions
 
@@ -55,7 +55,7 @@ Authentication is checked before resource ownership; an anonymous protected requ
 
 | Method/path           | Access           | Body / response data                                                                          |
 | --------------------- | ---------------- | --------------------------------------------------------------------------------------------- |
-| GET `/auth/session`   | Public           | `{user: User                                                                                  | null, csrfToken: string}` |
+| GET `/auth/session`   | Public           | `{user: User\|null, csrfToken: string}`                                                       |
 | POST `/auth/register` | Anonymous + CSRF | `{displayName,email,password}` → 201 session data; duplicate normalized email 409             |
 | POST `/auth/login`    | Anonymous + CSRF | `{email,password}` → 200 session data; generic 401 for bad email/password                     |
 | POST `/auth/logout`   | Session + CSRF   | No body → 204; safe repeated call with a fresh anonymous session/token                        |
