@@ -2,7 +2,7 @@
 
 ## Shared decisions
 
-Use React/Vite/Tailwind, Node/Express, PostgreSQL, JavaScript ES modules, and the session model in the API contract. All source identifiers, UI text, repository documentation, issues, and pull requests are written in English. Dependencies are installed from established registries and committed through a single root npm workspace lockfile.
+Use React/Vite/Tailwind, Node/Express, PostgreSQL 18, JavaScript ES modules, and the session model in the API contract. All source identifiers, UI text, repository documentation, issues, and pull requests are written in English. Dependencies are installed from established registries and committed through a single root npm workspace lockfile.
 
 The product scope defines behavior; the API contract defines the frontend/backend boundary; database design defines persistence constraints; the backlog defines ownership and acceptance. Resolve contradictions in these documents before implementing a conflicting behavior. A contract change must include its dependent frontend, backend, tests, and documentation changes in a coordinated pull request.
 
@@ -12,33 +12,34 @@ Use a team of 3–4 members as required by the assignment. Assign one accountabl
 
 - Complete SF-01 together early: environment, script names, shared error shape, design tokens, and migrations affect everyone.
 - After SF-02, branching work (SF-03 to SF-05) and community work (SF-06 to SF-08) can progress independently against the same contract.
-- SF-09 integrates both experiences. Begin deployment investigation and report sources early; final acceptance follows integrated features.
+- SF-09 integrates both experiences. SF-12 audits shared UI after SF-04 and finishes visual polish once the feature screens are available; SF-10 then performs final integrated acceptance, followed by SF-11 deployment verification.
+- Begin deployment investigation and report sources early. Assign an academic submission coordinator and section owners using `docs/submission-checklist.md`; report/presentation/package work is shared team responsibility, not the SF-12 implementation scope.
 - Check dependencies before starting. An issue blocked on an unmerged contract must not silently invent a different contract.
 
 ## Repository layout and responsibilities
 
-| Path | Responsibility |
-| --- | --- |
-| `frontend/src/api/` | One API client; cookies, CSRF, envelope parsing, error normalization |
-| `frontend/src/components/` | Shared buttons, inputs, alerts, dialogs, cards, pagination, loading states |
-| `frontend/src/features/` | Feature hooks/state and cohesive reader/editor/library components |
-| `frontend/src/pages/` | Route-level screen composition |
-| `frontend/src/hooks/` | Reusable cross-feature hooks |
-| `backend/src/routes/` | Route mounting, authentication/authorization, request validation |
-| `backend/src/controllers/` | Translate HTTP requests into service calls and responses |
-| `backend/src/services/` | Business rules, transactions, publishing validation, transitions |
-| `backend/src/repositories/` | Parameterized SQL and database result mapping |
-| `backend/src/middleware/` | Sessions, CSRF, errors, rate limits, request IDs |
-| `database/migrations/` | Ordered immutable SQL migrations |
-| `database/seeds/` | Deterministic development/demo fixtures |
-| `tests/integration/` | Cross-feature and end-to-end scenarios |
+| Path                        | Responsibility                                                             |
+| --------------------------- | -------------------------------------------------------------------------- |
+| `frontend/src/api/`         | One API client; cookies, CSRF, envelope parsing, error normalization       |
+| `frontend/src/components/`  | Shared buttons, inputs, alerts, dialogs, cards, pagination, loading states |
+| `frontend/src/features/`    | Feature hooks/state and cohesive reader/editor/library components          |
+| `frontend/src/pages/`       | Route-level screen composition                                             |
+| `frontend/src/hooks/`       | Reusable cross-feature hooks                                               |
+| `backend/src/routes/`       | Route mounting, authentication/authorization, request validation           |
+| `backend/src/controllers/`  | Translate HTTP requests into service calls and responses                   |
+| `backend/src/services/`     | Business rules, transactions, publishing validation, transitions           |
+| `backend/src/repositories/` | Parameterized SQL and database result mapping                              |
+| `backend/src/middleware/`   | Sessions, CSRF, errors, rate limits, request IDs                           |
+| `database/migrations/`      | Ordered immutable SQL migrations                                           |
+| `database/seeds/`           | Deterministic development/demo fixtures                                    |
+| `tests/integration/`        | Cross-feature and end-to-end scenarios                                     |
 
 Services do not read Express request objects. Controllers do not contain SQL. Frontend components do not duplicate HTTP/session handling. Organize further by domain when useful; preserve these boundaries.
 
 ## Branch and pull request workflow
 
 1. Assign the issue and note its dependencies. Sync `main` before creating a branch.
-2. Use `feature/sf-03-story-api`, `fix/sf-10-mobile-reader`, or `docs/sf-12-report` style names.
+2. Use `feature/sf-03-story-api`, `fix/sf-10-mobile-reader`, or `feature/sf-12-interface-design` style names.
 3. Keep changes within the issue's scope. Avoid broad formatting, package churn, and unrelated refactors.
 4. Commit meaningful increments. Never commit `.env`, cookies, credentials, `node_modules`, database dumps, or personal conversation transcripts.
 5. Open a PR using the template, link the issue, describe resulting behavior, and record actual validation.
@@ -59,6 +60,8 @@ Provide the issue body, repository checkout, and its referenced documents to the
 - The assigned student reviews and understands all generated changes and can explain them in the presentation.
 
 ## Database changes
+
+Use PostgreSQL 18.x for development, integration CI, and deployment; follow the version and upgrade policy in `docs/demo-guide.md`. Record the server version in evidence. Do not require a separate PostgreSQL 17 installation or silently choose a managed host with a different major version.
 
 - SF-01 establishes migration naming and creates the baseline schema from database design. Later changes use new migrations; never edit a migration already applied by teammates.
 - Use transactions for multi-table mutations. Preserve database constraints in addition to request validation.
