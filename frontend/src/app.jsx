@@ -4,6 +4,7 @@ import { HomePage } from './pages/home-page.jsx';
 import { DiscoveryPage } from './pages/discovery-page.jsx';
 import { StoryDetailsPage } from './pages/story-details-page.jsx';
 import { MyStoriesPage } from './pages/my-stories-page.jsx';
+import { StoryEditorPage } from './pages/story-editor-page.jsx';
 import { StatusPage } from './pages/status-page.jsx';
 import { ComingSoonPage } from './pages/coming-soon-page.jsx';
 import { NotFoundPage } from './pages/not-found-page.jsx';
@@ -30,7 +31,7 @@ export function App() {
             <Route element={<ProtectedRoute />}>
               <Route path="account" element={<AccountPage />} />
               <Route path="my-stories" element={<MyStoriesPage />} />
-              <Route path="editor/:storyId" element={<ComingSoonPage />} />
+              <Route path="editor/:storyId" element={<StoryEditorPage />} />
               <Route path="read/:playthroughId" element={<ComingSoonPage />} />
               <Route path="library" element={<ComingSoonPage />} />
               <Route path="contributions" element={<ComingSoonPage />} />
