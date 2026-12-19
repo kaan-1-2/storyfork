@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom';
 import { storiesApi } from '../api/stories.js';
 import { useApiQuery } from '../hooks/use-api-query.js';
 import { ChapterForm } from '../components/chapter-form.jsx';
+import { ChoiceForm } from '../components/choice-form.jsx';
 import { ConfirmDialog } from '../components/confirm-dialog.jsx';
 
 import {
@@ -19,12 +20,12 @@ import {
 } from '../components/ui.jsx';
 
 const MAX_CHAPTERS = 30;
+const MAX_CHOICES = 3;
 
 function EditorStat({ label, value }) {
   return (
     <Card>
       <p className="text-sm font-medium text-muted">{label}</p>
-
       <p className="mt-2 font-serif text-3xl text-plum">{value}</p>
     </Card>
   );
@@ -121,7 +122,7 @@ function ChapterList({
   );
 }
 
-function ChapterContent({
+function ChoiceList({
   chapter,
   chapters,
   choices,
@@ -130,6 +131,139 @@ function ChapterContent({
   onCreate,
   onEdit,
   onDelete,
+  onSelectChapter,
+}) {
+  const chapterChoices = choices
+    .filter((choice) => choice.chapterId === chapter.id)
+    .sort((first, second) => first.position - second.position);
+
+  const availableTargets = chapters.filter(
+    (item) =>
+      item.id !== chapter.id &&
+      !chapterChoices.some((choice) => choice.targetChapterId === item.id),
+  );
+
+  const canCreate =
+    !chapter.isEnding && chapterChoices.length < MAX_CHOICES && availableTargets.length > 0;
+
+  return (
+    <Card>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-serif text-2xl text-ink">Choices</h2>
+
+        <span className="rounded-full bg-lilac px-3 py-1 text-sm font-medium text-plum">
+          {chapterChoices.length} / {MAX_CHOICES}
+        </span>
+      </div>
+
+      {chapter.isEnding ? (
+        <p className="mt-4 text-sm leading-relaxed text-muted">
+          Ending chapters do not have outgoing choices.
+        </p>
+      ) : (
+        <>
+          {!published && (
+            <div className="mt-5">
+              <Button onClick={onCreate} disabled={disabled || !canCreate}>
+                + Add choice
+              </Button>
+
+              {chapterChoices.length >= MAX_CHOICES ? (
+                <p className="mt-2 text-sm text-muted">
+                  This chapter has reached the 3-choice limit.
+                </p>
+              ) : availableTargets.length === 0 ? (
+                <p className="mt-2 text-sm text-muted">
+                  Create another chapter to add a new choice.
+                </p>
+              ) : null}
+            </div>
+          )}
+
+          {chapterChoices.length === 0 ? (
+            <p className="mt-4 text-sm leading-relaxed text-muted">
+              This chapter does not have any choices yet.
+            </p>
+          ) : (
+            <div className="mt-5 space-y-3">
+              {chapterChoices.map((choice) => {
+                const target = chapters.find((item) => item.id === choice.targetChapterId);
+
+                return (
+                  <div key={choice.id} className="rounded-xl border border-line p-4">
+                    <div className="flex items-start gap-3">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-lilac font-semibold text-plum">
+                        {choice.position}
+                      </span>
+
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words font-medium text-ink">{choice.label}</p>
+
+                        <p className="mt-2 break-words text-sm text-muted">
+                          Target: {target?.title || 'Unavailable chapter'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {target && (
+                        <Button
+                          variant="secondary"
+                          disabled={disabled}
+                          onClick={() => onSelectChapter(target.id)}
+                        >
+                          View target
+                        </Button>
+                      )}
+
+                      {!published && (
+                        <>
+                          <Button
+                            variant="secondary"
+                            disabled={disabled}
+                            onClick={() => onEdit(choice)}
+                            aria-label={`Edit choice ${choice.label}`}
+                          >
+                            Edit
+                          </Button>
+
+                          <Button
+                            variant="danger"
+                            disabled={disabled}
+                            onClick={() => onDelete(choice)}
+                            aria-label={`Delete choice ${choice.label}`}
+                          >
+                            Delete
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </>
+      )}
+    </Card>
+  );
+}
+
+function ChapterContent({
+  chapter,
+  chapters,
+  choices,
+  startChapterId,
+  published,
+  disabled,
+  onCreate,
+  onEdit,
+  onDelete,
+  onSetStart,
+  onCreateChoice,
+  onEditChoice,
+  onDeleteChoice,
+  onSelectChapter,
 }) {
   if (!chapter) {
     return (
@@ -151,9 +285,7 @@ function ChapterContent({
     );
   }
 
-  const chapterChoices = choices
-    .filter((choice) => choice.chapterId === chapter.id)
-    .sort((first, second) => first.position - second.position);
+  const isStart = chapter.id === startChapterId;
 
   return (
     <div className="min-w-0 space-y-6">
@@ -176,6 +308,32 @@ function ChapterContent({
 
         <h2 className="mt-3 break-words font-serif text-3xl text-ink">{chapter.title}</h2>
 
+        <div className="mt-4 flex flex-wrap gap-2">
+          {isStart && (
+            <span className="rounded-full bg-plum px-3 py-1 text-sm font-medium text-white">
+              Start chapter
+            </span>
+          )}
+
+          {chapter.isEnding && (
+            <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-800">
+              Ending chapter
+            </span>
+          )}
+        </div>
+
+        {!published && (
+          <div className="mt-4">
+            <Button
+              variant="secondary"
+              disabled={disabled}
+              onClick={() => onSetStart(isStart ? null : chapter.id)}
+            >
+              {isStart ? 'Clear start chapter' : 'Set as start chapter'}
+            </Button>
+          </div>
+        )}
+
         {chapter.isEnding && (
           <div className="mt-4">
             <Alert variant="success">This chapter is an ending.</Alert>
@@ -187,41 +345,17 @@ function ChapterContent({
         </div>
       </Card>
 
-      <Card>
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="font-serif text-2xl text-ink">Choices</h2>
-
-          <span className="text-sm text-muted">{chapterChoices.length} / 3</span>
-        </div>
-
-        {chapter.isEnding ? (
-          <p className="mt-4 text-sm leading-relaxed text-muted">
-            Ending chapters do not have outgoing choices.
-          </p>
-        ) : chapterChoices.length === 0 ? (
-          <p className="mt-4 text-sm leading-relaxed text-muted">
-            This chapter does not have any choices yet.
-          </p>
-        ) : (
-          <div className="mt-5 space-y-3">
-            {chapterChoices.map((choice) => {
-              const target = chapters.find((item) => item.id === choice.targetChapterId);
-
-              return (
-                <div key={choice.id} className="rounded-xl border border-line p-4">
-                  <p className="break-words font-medium text-ink">
-                    {choice.position}. {choice.label}
-                  </p>
-
-                  <p className="mt-2 break-words text-sm text-muted">
-                    Target: {target?.title || 'Unavailable chapter'}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </Card>
+      <ChoiceList
+        chapter={chapter}
+        chapters={chapters}
+        choices={choices}
+        published={published}
+        disabled={disabled}
+        onCreate={onCreateChoice}
+        onEdit={onEditChoice}
+        onDelete={onDeleteChoice}
+        onSelectChapter={onSelectChapter}
+      />
     </div>
   );
 }
@@ -233,17 +367,21 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
 
   const [formMode, setFormMode] = useState(null);
   const [editingChapter, setEditingChapter] = useState(null);
+  const [editingChoice, setEditingChoice] = useState(null);
 
-  const [chapterToDelete, setChapterToDelete] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
+
+  const [settingStart, setSettingStart] = useState(false);
+  const [actionError, setActionError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
-  const deleteLock = useRef(false);
+  const actionLock = useRef(false);
 
   const published = story.status === 'published';
 
-  const busy = refreshing || Boolean(refreshError) || deleting;
+  const busy = refreshing || Boolean(refreshError) || deleting || settingStart;
 
   const selectedChapter =
     chapters.find((chapter) => chapter.id === selectedChapterId) ||
@@ -259,6 +397,8 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
     (choice) => choice.chapterId === editingChapter?.id,
   );
 
+  const chapterToDelete = deleteTarget?.type === 'chapter' ? deleteTarget.item : null;
+
   const incomingChoiceCount = chapterToDelete
     ? choices.filter((choice) => choice.targetChapterId === chapterToDelete.id).length
     : 0;
@@ -267,33 +407,69 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
     ? choices.filter((choice) => choice.chapterId === chapterToDelete.id).length
     : 0;
 
-  function openCreateForm() {
-    if (published || busy || formMode || chapters.length >= MAX_CHAPTERS) {
-      return;
-    }
-
+  function clearMessages() {
     setSuccessMessage('');
-    setEditingChapter(null);
-    setFormMode('create');
+    setActionError('');
   }
 
-  function openEditForm(chapter) {
-    if (published || busy || formMode) {
+  function canMutate() {
+    return !published && !busy && !formMode && !deleteTarget && !actionLock.current;
+  }
+
+  function openCreateChapter() {
+    if (!canMutate() || chapters.length >= MAX_CHAPTERS) {
       return;
     }
 
-    setSuccessMessage('');
+    clearMessages();
+    setEditingChapter(null);
+    setFormMode('create-chapter');
+  }
+
+  function openEditChapter(chapter) {
+    if (!canMutate()) {
+      return;
+    }
+
+    clearMessages();
     setEditingChapter(chapter);
-    setFormMode('edit');
+    setFormMode('edit-chapter');
+  }
+
+  function openCreateChoice() {
+    if (!canMutate() || !selectedChapter || selectedChapter.isEnding) {
+      return;
+    }
+
+    const existingChoices = choices.filter((choice) => choice.chapterId === selectedChapter.id);
+
+    if (existingChoices.length >= MAX_CHOICES) {
+      return;
+    }
+
+    clearMessages();
+    setEditingChoice(null);
+    setFormMode('create-choice');
+  }
+
+  function openEditChoice(choice) {
+    if (!canMutate()) {
+      return;
+    }
+
+    clearMessages();
+    setEditingChoice(choice);
+    setFormMode('edit-choice');
   }
 
   function closeForm() {
     setFormMode(null);
     setEditingChapter(null);
+    setEditingChoice(null);
   }
 
   function handleChapterSaved(savedChapter) {
-    const creating = formMode === 'create';
+    const creating = formMode === 'create-chapter';
 
     const savedTitle = savedChapter?.title || editingChapter?.title || 'Your chapter';
 
@@ -312,53 +488,124 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
     onRefresh();
   }
 
-  function requestDelete(chapter) {
-    if (published || busy || formMode) {
+  function handleChoiceSaved(savedChoice) {
+    const creating = formMode === 'create-choice';
+
+    const savedLabel = savedChoice?.label || editingChoice?.label || 'Your choice';
+
+    closeForm();
+
+    setSuccessMessage(
+      creating
+        ? `"${savedLabel}" was created successfully.`
+        : `"${savedLabel}" was updated successfully.`,
+    );
+
+    onRefresh();
+  }
+
+  async function handleSetStart(chapterId) {
+    if (!canMutate()) {
       return;
     }
 
-    setSuccessMessage('');
+    actionLock.current = true;
+    setSettingStart(true);
+    clearMessages();
+
+    try {
+      await storiesApi.updateStory(story.id, {
+        startChapterId: chapterId,
+      });
+
+      setSuccessMessage(
+        chapterId
+          ? 'Starting chapter updated successfully.'
+          : 'Starting chapter cleared successfully.',
+      );
+
+      onRefresh();
+    } catch (error) {
+      setActionError(error.message || 'The starting chapter could not be updated.');
+    } finally {
+      actionLock.current = false;
+      setSettingStart(false);
+    }
+  }
+
+  function requestDelete(type, item) {
+    if (!canMutate()) {
+      return;
+    }
+
+    clearMessages();
     setDeleteError('');
-    setChapterToDelete(chapter);
+    setDeleteTarget({ type, item });
   }
 
   function cancelDelete() {
-    if (!deleteLock.current) {
-      setChapterToDelete(null);
+    if (!actionLock.current) {
+      setDeleteTarget(null);
       setDeleteError('');
     }
   }
 
   async function confirmDelete() {
-    if (published || !chapterToDelete || deleteLock.current) {
+    if (published || busy || !deleteTarget || actionLock.current) {
       return;
     }
 
-    const chapter = chapterToDelete;
+    const { type, item } = deleteTarget;
 
-    deleteLock.current = true;
+    actionLock.current = true;
     setDeleting(true);
     setDeleteError('');
 
     try {
-      await storiesApi.deleteChapter(chapter.id);
+      if (type === 'chapter') {
+        await storiesApi.deleteChapter(item.id);
 
-      setChapterToDelete(null);
-
-      if (selectedChapter?.id === chapter.id) {
-        setSelectedChapterId(null);
+        if (selectedChapter?.id === item.id) {
+          setSelectedChapterId(null);
+        }
+      } else {
+        await storiesApi.deleteChoice(item.id);
       }
 
-      setSuccessMessage(`"${chapter.title}" was deleted successfully.`);
+      setDeleteTarget(null);
+
+      setSuccessMessage(`"${item.title || item.label}" was deleted successfully.`);
 
       onRefresh();
     } catch (error) {
-      setDeleteError(error.message || 'The chapter could not be deleted.');
+      setDeleteError(error.message || `The ${type} could not be deleted.`);
     } finally {
-      deleteLock.current = false;
+      actionLock.current = false;
       setDeleting(false);
     }
   }
+
+  const deletingChapter = deleteTarget?.type === 'chapter';
+
+  let deleteDescription;
+
+  if (deleteTarget) {
+    deleteDescription = deletingChapter
+      ? `"${deleteTarget.item.title}" will be permanently deleted. This will also remove ${incomingChoiceCount} incoming and ${outgoingChoiceCount} outgoing choices. ${
+          deleteTarget.item.id === story.startChapterId
+            ? 'Your story will no longer have a starting chapter. '
+            : ''
+        }This action cannot be undone.`
+      : `"${deleteTarget.item.label}" will be permanently deleted. Remaining choices will be reordered automatically.`;
+
+    if (deleteError) {
+      deleteDescription += ` ${deleteError}`;
+    }
+  }
+
+  const chapterFormOpen = formMode === 'create-chapter' || formMode === 'edit-chapter';
+
+  const choiceFormOpen = formMode === 'create-choice' || formMode === 'edit-choice';
 
   return (
     <>
@@ -381,6 +628,12 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
       {successMessage && (
         <div className="mb-6">
           <Alert variant="success">{successMessage}</Alert>
+        </div>
+      )}
+
+      {actionError && (
+        <div className="mb-6">
+          <Alert variant="error">{actionError}</Alert>
         </div>
       )}
 
@@ -423,14 +676,18 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
             selectedChapterId={selectedChapter?.id}
             startChapterId={story.startChapterId}
             published={published}
-            disabled={busy || Boolean(formMode)}
+            disabled={busy || Boolean(formMode) || Boolean(deleteTarget)}
             onSelect={setSelectedChapterId}
-            onCreate={openCreateForm}
+            onCreate={openCreateChapter}
           />
         </aside>
 
-        <section className="min-w-0" aria-label="Selected chapter" aria-busy={refreshing}>
-          {formMode && !published ? (
+        <section
+          className="min-w-0"
+          aria-label="Selected chapter"
+          aria-busy={refreshing || settingStart}
+        >
+          {chapterFormOpen && !published ? (
             <ChapterForm
               key={editingChapter?.id || 'new-chapter'}
               storyId={story.id}
@@ -439,35 +696,43 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
               onSaved={handleChapterSaved}
               onCancel={closeForm}
             />
+          ) : choiceFormOpen && selectedChapter && !published ? (
+            <ChoiceForm
+              key={editingChoice?.id || 'new-choice'}
+              chapter={selectedChapter}
+              choice={editingChoice}
+              chapters={chapters}
+              choices={choices}
+              onSaved={handleChoiceSaved}
+              onCancel={closeForm}
+            />
           ) : (
             <ChapterContent
               chapter={selectedChapter}
               chapters={chapters}
               choices={choices}
+              startChapterId={story.startChapterId}
               published={published}
-              disabled={busy}
-              onCreate={openCreateForm}
-              onEdit={openEditForm}
-              onDelete={requestDelete}
+              disabled={busy || Boolean(deleteTarget)}
+              onCreate={openCreateChapter}
+              onEdit={openEditChapter}
+              onDelete={(chapter) => requestDelete('chapter', chapter)}
+              onSetStart={handleSetStart}
+              onCreateChoice={openCreateChoice}
+              onEditChoice={openEditChoice}
+              onDeleteChoice={(choice) => requestDelete('choice', choice)}
+              onSelectChapter={setSelectedChapterId}
             />
           )}
         </section>
       </div>
 
       <ConfirmDialog
-        open={Boolean(chapterToDelete)}
-        title="Delete this chapter?"
-        description={
-          chapterToDelete
-            ? `"${chapterToDelete.title}" will be permanently deleted. This will also remove ${incomingChoiceCount} incoming and ${outgoingChoiceCount} outgoing choices. ${
-                chapterToDelete.id === story.startChapterId
-                  ? 'Your story will no longer have a starting chapter. '
-                  : ''
-              }This action cannot be undone.${deleteError ? ` ${deleteError}` : ''}`
-            : undefined
-        }
-        confirmLabel="Delete chapter"
-        cancelLabel="Keep chapter"
+        open={Boolean(deleteTarget)}
+        title={deletingChapter ? 'Delete this chapter?' : 'Delete this choice?'}
+        description={deleteDescription}
+        confirmLabel={deletingChapter ? 'Delete chapter' : 'Delete choice'}
+        cancelLabel={deletingChapter ? 'Keep chapter' : 'Keep choice'}
         variant="danger"
         pending={deleting}
         onConfirm={confirmDelete}
