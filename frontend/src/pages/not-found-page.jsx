@@ -1,16 +1,29 @@
-import { Link } from 'react-router-dom';
+import { ButtonLink, Card } from '../components/ui.jsx';
 
 export function NotFoundPage() {
   return (
-    <section className="page-width py-20">
-      <p className="eyebrow">Page not found</p>
-      <h1 className="mt-4 font-serif text-4xl">This path ends here.</h1>
-      <p className="mt-5 text-muted">
-        The page you are looking for may have moved. There is always another way back.
-      </p>
-      <Link className="button button-primary mt-7" to="/">
-        Return home
-      </Link>
+    <section className="page-width py-16 sm:py-24">
+      <Card className="mx-auto max-w-2xl text-center">
+        <div aria-hidden="true" className="font-serif text-7xl text-plum sm:text-9xl">
+          404
+        </div>
+
+        <p className="eyebrow mt-5">Page not found</p>
+
+        <h1 className="mt-4 font-serif text-4xl text-ink">This path ends here.</h1>
+
+        <p className="mx-auto mt-5 max-w-md leading-relaxed text-muted">
+          The page you are looking for may have moved. There is always another way back.
+        </p>
+
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <ButtonLink to="/">Return home</ButtonLink>
+
+          <ButtonLink to="/stories" variant="secondary">
+            Explore stories
+          </ButtonLink>
+        </div>
+      </Card>
     </section>
   );
 }
