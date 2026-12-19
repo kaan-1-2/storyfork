@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { projectRoot } from './config.js';
 import { foundationRoutes } from './routes/foundation.js';
+import { branchingRoutes } from './routes/branching.js';
 import { requestContext, rejectSafeMethodBodies } from './middleware/request-context.js';
 import { notFound, errorHandler } from './middleware/errors.js';
 import { createAuthentication } from './authentication.js';
@@ -18,34 +19,55 @@ export function createApp({
   featureRoutes = [],
 }) {
   const app = express();
+
   app.disable('x-powered-by');
   app.set('trust proxy', config.trustProxy || false);
+
   app.use(requestContext);
   app.use(helmet());
+
   app.use('/api', rejectSafeMethodBodies, express.json({ limit: '64kb' }));
+
   const authentication = createAuthentication(pool, config, authOptions);
+
   app.locals.closeAuthentication = authentication.close;
+
   const api = Router();
+
   api.use(authentication.middleware);
   api.use('/auth', authentication.router);
   api.use('/admin', requireAdmin);
   api.use('/me', requireAuth);
   api.use(authenticatedWrites(authentication.csrf));
+
   if (featureRoutes.length) api.use(...featureRoutes);
+
+  api.use(branchingRoutes(pool));
   api.use(foundationRoutes(pool));
+
   app.use('/api/v1', api);
   app.use('/api', notFound);
 
   if (config.nodeEnv === 'production') {
     const indexPath = path.join(frontendDist, 'index.html');
-    if (!existsSync(indexPath)) throw new Error('Frontend build missing. Run npm run build first.');
+
+    if (!existsSync(indexPath)) {
+      throw new Error('Frontend build missing. Run npm run build first.');
+    }
+
     app.use(express.static(frontendDist, { index: false }));
+
     app.get('/{*path}', (req, res, next) => {
-      if (path.extname(req.path) || !req.accepts('html')) return next();
+      if (path.extname(req.path) || !req.accepts('html')) {
+        return next();
+      }
+
       res.set('Cache-Control', 'no-cache').sendFile(indexPath);
     });
   }
+
   app.use(notFound);
   app.use(errorHandler);
+
   return app;
 }
