@@ -7,6 +7,7 @@ import { ChapterForm } from '../components/chapter-form.jsx';
 import { ChoiceForm } from '../components/choice-form.jsx';
 import { AuthorPreview } from '../components/author-preview.jsx';
 import { ConfirmDialog } from '../components/confirm-dialog.jsx';
+import { StoryValidation } from '../components/story-validation.jsx';
 
 import {
   Alert,
@@ -379,12 +380,13 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
   const [successMessage, setSuccessMessage] = useState('');
 
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [publicationBusy, setPublicationBusy] = useState(false);
 
   const actionLock = useRef(false);
 
   const published = story.status === 'published';
 
-  const busy = refreshing || Boolean(refreshError) || deleting || settingStart;
+  const busy = refreshing || Boolean(refreshError) || deleting || settingStart || publicationBusy;
 
   const selectedChapter =
     chapters.find((chapter) => chapter.id === selectedChapterId) ||
@@ -409,6 +411,12 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
   const outgoingChoiceCount = chapterToDelete
     ? choices.filter((choice) => choice.chapterId === chapterToDelete.id).length
     : 0;
+
+  function handlePublished() {
+    setSuccessMessage('Your story was published successfully.');
+    setActionError('');
+    onRefresh();
+  }
 
   function clearMessages() {
     setSuccessMessage('');
@@ -712,6 +720,24 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
             onSelect={setSelectedChapterId}
             onCreate={openCreateChapter}
           />
+
+          <div className="mt-6">
+            <StoryValidation
+              key={JSON.stringify([graph, formMode])}
+              graph={graph}
+              disabled={
+                refreshing ||
+                Boolean(refreshError) ||
+                deleting ||
+                settingStart ||
+                Boolean(formMode) ||
+                Boolean(deleteTarget)
+              }
+              onSelectChapter={setSelectedChapterId}
+              onPublished={handlePublished}
+              onBusyChange={setPublicationBusy}
+            />
+          </div>
         </aside>
 
         <section
