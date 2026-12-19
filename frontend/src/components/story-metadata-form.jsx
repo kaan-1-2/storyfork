@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
 
 import { storiesApi } from '../api/stories.js';
+import { useUnsavedChanges } from '../hooks/use-unsaved-changes.js';
 import { TextField, TextAreaField, SelectField } from './forms.jsx';
 import { Alert, Button, Card } from './ui.jsx';
+import { ConfirmDialog } from './confirm-dialog.jsx';
 
 export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, onCancel }) {
   const editing = Boolean(story);
@@ -16,16 +18,29 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
   const [requestError, setRequestError] = useState('');
   const [pending, setPending] = useState(false);
 
+  const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
+
   const savingLock = useRef(false);
+
+  const isDirty =
+    title !== (story?.title ?? '') ||
+    description !== (story?.description ?? '') ||
+    genre !== (story?.genre ?? '') ||
+    coverKey !== (story?.coverKey ?? '');
+
+  const navigation = useUnsavedChanges(isDirty, pending);
 
   function validate() {
     const nextErrors = {};
 
-    if (title.trim().length < 3 || title.trim().length > 120) {
+    const titleLength = [...title.trim()].length;
+    const descriptionLength = [...description.trim()].length;
+
+    if (titleLength < 3 || titleLength > 120) {
       nextErrors.title = 'Title must contain 3 to 120 characters.';
     }
 
-    if (description.trim().length < 20 || description.trim().length > 1000) {
+    if (descriptionLength < 20 || descriptionLength > 1000) {
       nextErrors.description = 'Description must contain 20 to 1000 characters.';
     }
 
@@ -38,6 +53,45 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
     }
 
     return nextErrors;
+  }
+
+  function handleCancel() {
+    if (pending || savingLock.current) {
+      return;
+    }
+
+    if (isDirty) {
+      setCancelConfirmOpen(true);
+      return;
+    }
+
+    onCancel();
+  }
+
+  function handleKeepEditing() {
+    if (pending || savingLock.current) {
+      return;
+    }
+
+    if (navigation.blocked) {
+      navigation.reset?.();
+    }
+
+    setCancelConfirmOpen(false);
+  }
+
+  function handleDiscardChanges() {
+    if (pending || savingLock.current) {
+      return;
+    }
+
+    if (navigation.blocked) {
+      navigation.proceed?.();
+      return;
+    }
+
+    setCancelConfirmOpen(false);
+    onCancel();
   }
 
   async function handleSubmit(event) {
@@ -80,6 +134,10 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
       setPending(false);
     }
 
+    if (navigation.blocked) {
+      navigation.reset?.();
+    }
+
     onSaved(savedStory);
   }
 
@@ -99,6 +157,12 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
           ? 'Update the information readers see about your story.'
           : 'Every great adventure starts with an idea.'}
       </p>
+
+      {isDirty && (
+        <div className="mt-4">
+          <Alert variant="warning">You have unsaved changes.</Alert>
+        </div>
+      )}
 
       {editing && story.status === 'published' && (
         <div className="mt-5">
@@ -164,7 +228,14 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
           </p>
 
           <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
-            {[{ key: '', label: 'Default cover', url: null }, ...covers].map((cover) => (
+            {[
+              {
+                key: '',
+                label: 'Default cover',
+                url: null,
+              },
+              ...covers,
+            ].map((cover) => (
               <label
                 key={cover.key}
                 className={`relative cursor-pointer rounded-xl border-2 p-2 transition focus-within:ring-2 focus-within:ring-plum ${
@@ -210,7 +281,7 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
         </fieldset>
 
         <div className="flex flex-wrap justify-end gap-3 border-t border-line pt-6">
-          <Button variant="secondary" onClick={onCancel} disabled={pending}>
+          <Button variant="secondary" onClick={handleCancel} disabled={pending}>
             Cancel
           </Button>
 
@@ -219,6 +290,22 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
           </Button>
         </div>
       </form>
+
+      <ConfirmDialog
+        open={cancelConfirmOpen || navigation.blocked}
+        title={pending ? 'Save in progress' : 'Discard unsaved changes?'}
+        description={
+          pending
+            ? 'Please wait until the save operation finishes.'
+            : 'Your unsaved changes will be lost if you leave this form.'
+        }
+        confirmLabel="Discard changes"
+        cancelLabel="Keep editing"
+        variant="danger"
+        pending={pending}
+        onConfirm={handleDiscardChanges}
+        onCancel={handleKeepEditing}
+      />
     </Card>
   );
 }

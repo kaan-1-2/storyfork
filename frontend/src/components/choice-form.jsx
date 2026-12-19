@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
 
 import { storiesApi } from '../api/stories.js';
+import { useUnsavedChanges } from '../hooks/use-unsaved-changes.js';
 import { TextField, SelectField } from './forms.jsx';
 import { Alert, Button, Card } from './ui.jsx';
+import { ConfirmDialog } from './confirm-dialog.jsx';
 
 export function ChoiceForm({ chapter, choice, chapters, choices, onSaved, onCancel }) {
   const editing = Boolean(choice);
@@ -20,14 +22,25 @@ export function ChoiceForm({ chapter, choice, chapters, choices, onSaved, onCanc
   const maxPosition = editing ? chapterChoices.length : chapterChoices.length + 1;
 
   const [label, setLabel] = useState(choice?.label ?? '');
+
   const [targetChapterId, setTargetChapterId] = useState(choice?.targetChapterId ?? '');
+
   const [position, setPosition] = useState(String(choice?.position ?? maxPosition));
 
   const [errors, setErrors] = useState({});
   const [requestError, setRequestError] = useState('');
   const [pending, setPending] = useState(false);
 
+  const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
+
   const savingLock = useRef(false);
+
+  const isDirty =
+    label !== (choice?.label ?? '') ||
+    targetChapterId !== (choice?.targetChapterId ?? '') ||
+    position !== String(choice?.position ?? maxPosition);
+
+  const navigation = useUnsavedChanges(isDirty, pending);
 
   function validate() {
     const nextErrors = {};
@@ -51,6 +64,45 @@ export function ChoiceForm({ chapter, choice, chapters, choices, onSaved, onCanc
     }
 
     return nextErrors;
+  }
+
+  function handleCancel() {
+    if (pending || savingLock.current) {
+      return;
+    }
+
+    if (isDirty) {
+      setCancelConfirmOpen(true);
+      return;
+    }
+
+    onCancel();
+  }
+
+  function handleKeepEditing() {
+    if (pending || savingLock.current) {
+      return;
+    }
+
+    if (navigation.blocked) {
+      navigation.reset?.();
+    }
+
+    setCancelConfirmOpen(false);
+  }
+
+  function handleDiscardChanges() {
+    if (pending || savingLock.current) {
+      return;
+    }
+
+    if (navigation.blocked) {
+      navigation.proceed?.();
+      return;
+    }
+
+    setCancelConfirmOpen(false);
+    onCancel();
   }
 
   async function handleSubmit(event) {
@@ -97,6 +149,10 @@ export function ChoiceForm({ chapter, choice, chapters, choices, onSaved, onCanc
       setPending(false);
     }
 
+    if (navigation.blocked) {
+      navigation.reset?.();
+    }
+
     onSaved(savedChoice);
   }
 
@@ -115,6 +171,12 @@ export function ChoiceForm({ chapter, choice, chapters, choices, onSaved, onCanc
       <h2 className="font-serif text-3xl text-ink">{editing ? 'Edit choice' : 'Add a choice'}</h2>
 
       <p className="mt-2 text-sm text-muted">Source chapter: {chapter.title}</p>
+
+      {isDirty && (
+        <div className="mt-4">
+          <Alert variant="warning">You have unsaved changes.</Alert>
+        </div>
+      )}
 
       {requestError && (
         <div className="mt-5">
@@ -171,7 +233,7 @@ export function ChoiceForm({ chapter, choice, chapters, choices, onSaved, onCanc
         />
 
         <div className="flex flex-wrap justify-end gap-3 border-t border-line pt-6">
-          <Button variant="secondary" onClick={onCancel} disabled={pending}>
+          <Button variant="secondary" onClick={handleCancel} disabled={pending}>
             Cancel
           </Button>
 
@@ -180,6 +242,22 @@ export function ChoiceForm({ chapter, choice, chapters, choices, onSaved, onCanc
           </Button>
         </div>
       </form>
+
+      <ConfirmDialog
+        open={cancelConfirmOpen || navigation.blocked}
+        title={pending ? 'Save in progress' : 'Discard unsaved changes?'}
+        description={
+          pending
+            ? 'Please wait until the save operation finishes.'
+            : 'Your unsaved changes will be lost if you leave this form.'
+        }
+        confirmLabel="Discard changes"
+        cancelLabel="Keep editing"
+        variant="danger"
+        pending={pending}
+        onConfirm={handleDiscardChanges}
+        onCancel={handleKeepEditing}
+      />
     </Card>
   );
 }
