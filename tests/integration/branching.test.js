@@ -1,6 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID, randomBytes } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
 import request from 'supertest';
 
 import { loadEnvironment } from '../../backend/src/config.js';
@@ -166,6 +167,163 @@ async function validStory(title) {
     choiceA,
     choiceB,
   };
+}
+
+async function waitForBlockedTransactions(blockerPid, expectedCount) {
+  const deadline = Date.now() + 5000;
+
+  while (Date.now() < deadline) {
+    const result = await basePool.query(
+      `WITH RECURSIVE blocked(pid) AS (
+         SELECT $1::integer
+
+         UNION
+
+         SELECT activity.pid
+         FROM pg_stat_activity AS activity
+         JOIN blocked
+           ON blocked.pid = ANY(pg_blocking_pids(activity.pid))
+         WHERE activity.datname = current_database()
+       )
+       SELECT count(*)::int AS count
+       FROM blocked
+       WHERE pid <> $1`,
+      [blockerPid],
+    );
+
+    if (result.rows[0].count >= expectedCount) {
+      return;
+    }
+
+    await delay(20);
+  }
+
+  assert.fail(`Expected ${expectedCount} transaction(s) to wait for the story lock.`);
+}
+
+async function runOrderedRace(storyId, firstRequest, secondRequest) {
+  const blocker = await pool.connect();
+
+  const pending = [];
+  let transactionOpen = false;
+
+  try {
+    await blocker.query('BEGIN');
+    transactionOpen = true;
+
+    const pidResult = await blocker.query('SELECT pg_backend_pid() AS pid');
+
+    const blockerPid = pidResult.rows[0].pid;
+
+    const locked = await blocker.query('SELECT id FROM stories WHERE id = $1 FOR UPDATE', [
+      storyId,
+    ]);
+
+    assert.equal(locked.rowCount, 1);
+
+    const first = firstRequest().then(
+      (response) => ({ response }),
+      (error) => ({ error }),
+    );
+
+    pending.push(first);
+
+    await waitForBlockedTransactions(blockerPid, 1);
+
+    const second = secondRequest().then(
+      (response) => ({ response }),
+      (error) => ({ error }),
+    );
+
+    pending.push(second);
+
+    await waitForBlockedTransactions(blockerPid, 2);
+
+    await blocker.query('COMMIT');
+    transactionOpen = false;
+
+    const results = await Promise.all(pending);
+
+    for (const result of results) {
+      if (result.error) {
+        throw result.error;
+      }
+    }
+
+    return results.map((result) => result.response);
+  } finally {
+    try {
+      if (transactionOpen) {
+        await blocker.query('ROLLBACK');
+      }
+    } finally {
+      blocker.release();
+      await Promise.allSettled(pending);
+    }
+  }
+}
+
+async function assertPublishedGraph(fixture, expectedChapterIds, expectedChoiceIds) {
+  const { story, start } = fixture;
+
+  const storedStory = await pool.query(
+    `SELECT status, start_chapter_id, published_at
+     FROM stories
+     WHERE id = $1`,
+    [story.id],
+  );
+
+  assert.equal(storedStory.rowCount, 1);
+  assert.equal(storedStory.rows[0].status, 'published');
+  assert.equal(storedStory.rows[0].start_chapter_id, start.id);
+  assert.ok(storedStory.rows[0].published_at);
+
+  const storedChapters = await pool.query(
+    `SELECT id, is_ending
+     FROM chapters
+     WHERE story_id = $1`,
+    [story.id],
+  );
+
+  assert.deepEqual(
+    storedChapters.rows.map((chapter) => chapter.id).sort(),
+    [...expectedChapterIds].sort(),
+  );
+
+  const storedChoices = await pool.query(
+    `SELECT id, chapter_id, target_chapter_id, position
+     FROM choices
+     WHERE story_id = $1
+     ORDER BY position`,
+    [story.id],
+  );
+
+  assert.deepEqual(
+    storedChoices.rows.map((choice) => choice.id),
+    expectedChoiceIds,
+  );
+
+  const chaptersById = new Map(storedChapters.rows.map((chapter) => [chapter.id, chapter]));
+
+  for (const [index, choice] of storedChoices.rows.entries()) {
+    assert.equal(choice.chapter_id, start.id);
+    assert.equal(Number(choice.position), index + 1);
+    assert.ok(chaptersById.has(choice.target_chapter_id));
+    assert.equal(chaptersById.get(choice.target_chapter_id).is_ending, true);
+  }
+
+  const graph = await editor(story.id);
+
+  assert.equal(graph.story.status, 'published');
+  assert.equal(graph.chapters.length, expectedChapterIds.length);
+  assert.equal(graph.choices.length, expectedChoiceIds.length);
+
+  const validation = await write('post', `/stories/${story.id}/validate`).expect(200);
+
+  assert.equal(validation.body.data.valid, true);
+  assert.deepEqual(validation.body.data.issues, []);
+
+  await request(app).get(`${prefix}/stories/${story.id}`).expect(200);
 }
 
 test('draft creation, ownership, metadata updates and deletion', async () => {
@@ -354,31 +512,62 @@ test('invalid input, foreign targets and nested ownership are rejected', async (
   }).expect(400);
 });
 
-test('publication and chapter deletion cannot commit an invalid published graph', async () => {
-  const { story, endingA } = await validStory('Concurrent Publication Story');
+test('concurrent publication before chapter deletion locks the published graph', async () => {
+  const fixture = await validStory('Publication First Story');
 
-  const responses = await Promise.all([
-    write('post', `/stories/${story.id}/publish`),
-    write('delete', `/chapters/${endingA.id}`),
-  ]);
+  const { story, start, endingA, endingB, choiceA, choiceB } = fixture;
 
-  const [publication, deletion] = responses;
+  const secondOwner = request.agent(app);
+  const secondToken = await login(secondOwner, 'mira@example.test');
 
-  if (publication.status === 200) {
-    assert.equal(deletion.status, 409);
-  } else {
-    assert.equal(deletion.status, 204);
+  const [publication, deletion] = await runOrderedRace(
+    story.id,
+    () => write('post', `/stories/${story.id}/publish`),
+    () => write('delete', `/chapters/${endingA.id}`, undefined, secondOwner, secondToken),
+  );
 
-    const graph = await editor(story.id);
+  assert.equal(publication.status, 200);
+  assert.equal(publication.body.data.status, 'published');
 
-    if (graph.story.status === 'published') {
-      const validation = await write('post', `/stories/${story.id}/validate`).expect(200);
+  assert.equal(deletion.status, 409);
+  assert.equal(deletion.body.error.code, 'PUBLISHED_CONTENT_LOCKED');
 
-      assert.equal(validation.body.data.valid, true);
-    } else {
-      assert.equal(publication.status, 400);
-    }
-  }
+  await assertPublishedGraph(fixture, [start.id, endingA.id, endingB.id], [choiceA.id, choiceB.id]);
+});
+
+test('concurrent chapter deletion before publication preserves a valid remaining graph', async () => {
+  const fixture = await validStory('Deletion First Story');
+
+  const { story, start, endingA, endingB, choiceB } = fixture;
+
+  const secondOwner = request.agent(app);
+  const secondToken = await login(secondOwner, 'mira@example.test');
+
+  const [deletion, publication] = await runOrderedRace(
+    story.id,
+    () => write('delete', `/chapters/${endingA.id}`),
+    () => write('post', `/stories/${story.id}/publish`, undefined, secondOwner, secondToken),
+  );
+
+  assert.equal(deletion.status, 204);
+
+  assert.equal(publication.status, 200);
+  assert.equal(publication.body.data.status, 'published');
+
+  await assertPublishedGraph(fixture, [start.id, endingB.id], [choiceB.id]);
+
+  const deletedChapter = await pool.query('SELECT id FROM chapters WHERE id = $1', [endingA.id]);
+
+  assert.equal(deletedChapter.rowCount, 0);
+
+  const remainingReferences = await pool.query(
+    `SELECT id
+     FROM choices
+     WHERE chapter_id = $1 OR target_chapter_id = $1`,
+    [endingA.id],
+  );
+
+  assert.equal(remainingReferences.rowCount, 0);
 });
 
 test('public discovery supports filters and excludes unavailable stories', async () => {
@@ -404,6 +593,7 @@ test('public discovery supports filters and excludes unavailable stories', async
 
   await request(app).get(`${prefix}/stories/${story.id}`).expect(404);
 });
+
 test('hidden stories cannot become public through republishing', async () => {
   const { story } = await validStory('Hidden Story Test');
 
