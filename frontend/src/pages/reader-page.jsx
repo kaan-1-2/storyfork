@@ -1,4 +1,3 @@
-
 import { useCallback, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { playthroughsApi } from '../api/playthroughs.js';
@@ -66,27 +65,18 @@ function ReaderContent({ playthroughId }) {
       const request = pendingRequest.current;
 
       if (request.type === 'restart') {
-        const newRun = await playthroughsApi.start(
-          run.storyId,
-          request.clientRequestId,
-        );
+        const newRun = await playthroughsApi.start(run.storyId, request.clientRequestId);
 
         pendingRequest.current = null;
         setRetryAction(null);
 
-        navigate(
-          `/read/${encodeURIComponent(newRun.id)}`,
-          { replace: true },
-        );
+        navigate(`/read/${encodeURIComponent(newRun.id)}`, { replace: true });
       } else {
-        const nextRun = await playthroughsApi.choose(
-          playthroughId,
-          {
-            choiceId: request.choiceId,
-            expectedStep: request.expectedStep,
-            clientRequestId: request.clientRequestId,
-          },
-        );
+        const nextRun = await playthroughsApi.choose(playthroughId, {
+          choiceId: request.choiceId,
+          expectedStep: request.expectedStep,
+          clientRequestId: request.clientRequestId,
+        });
 
         pendingRequest.current = null;
         setRetryAction(null);
@@ -108,10 +98,7 @@ function ReaderContent({ playthroughId }) {
         );
       } else {
         setRetryAction(type);
-        setRequestError(
-          error.message ||
-            'Your request could not be completed. Please try again.',
-        );
+        setRequestError(error.message || 'Your request could not be completed. Please try again.');
       }
     } finally {
       actionLock.current = false;
@@ -124,11 +111,7 @@ function ReaderContent({ playthroughId }) {
       <EmptyState
         title="Story unavailable"
         description="This reading journey is no longer available."
-        action={
-          <ButtonLink to="/stories">
-            Explore stories
-          </ButtonLink>
-        }
+        action={<ButtonLink to="/stories">Explore stories</ButtonLink>}
       />
     );
   }
@@ -152,11 +135,7 @@ function ReaderContent({ playthroughId }) {
       <EmptyState
         title="Reading journey not found"
         description="Your saved progress could not be loaded."
-        action={
-          <ButtonLink to="/stories">
-            Explore stories
-          </ButtonLink>
-        }
+        action={<ButtonLink to="/stories">Explore stories</ButtonLink>}
       />
     );
   }
@@ -164,13 +143,9 @@ function ReaderContent({ playthroughId }) {
   const chapter = run.currentChapter;
   const completed = run.status === 'completed';
 
-  const choices = [...(run.choices || [])].sort(
-    (a, b) => a.position - b.position,
-  );
+  const choices = [...(run.choices || [])].sort((a, b) => a.position - b.position);
 
-  const history = [...(run.history || [])].sort(
-    (a, b) => a.step - b.step,
-  );
+  const history = [...(run.history || [])].sort((a, b) => a.step - b.step);
 
   const storyPath = `/stories/${encodeURIComponent(run.storyId)}`;
 
@@ -195,28 +170,18 @@ function ReaderContent({ playthroughId }) {
         </span>
       </div>
 
-      {requestError && (
-        <Alert variant="error">
-          {requestError}
-        </Alert>
-      )}
+      {requestError && <Alert variant="error">{requestError}</Alert>}
 
       {retryAction && (
         <Card>
           <div className="space-y-3">
-            <p className="font-semibold text-ink">
-              Your last request needs attention.
-            </p>
+            <p className="font-semibold text-ink">Your last request needs attention.</p>
 
             <p className="text-sm text-muted">
-              Retrying will use the same request identifier
-              to avoid duplicate progress.
+              Retrying will use the same request identifier to avoid duplicate progress.
             </p>
 
-            <Button
-              disabled={pending}
-              onClick={() => submitAction(retryAction)}
-            >
+            <Button disabled={pending} onClick={() => submitAction(retryAction)}>
               {pending ? 'Retrying...' : 'Retry request'}
             </Button>
           </div>
@@ -227,9 +192,7 @@ function ReaderContent({ playthroughId }) {
         <div className="mx-auto max-w-[68ch] space-y-6 py-4 sm:py-8">
           <div className="space-y-3">
             <p className="eyebrow">
-              {completed
-                ? 'Your ending'
-                : `Reading journey · Step ${run.step + 1}`}
+              {completed ? 'Your ending' : `Reading journey · Step ${run.step + 1}`}
             </p>
 
             <h1
@@ -249,17 +212,12 @@ function ReaderContent({ playthroughId }) {
             {completed ? (
               <div className="space-y-5">
                 <div className="rounded-2xl bg-lilac p-6 text-center">
-                  <p className="eyebrow">
-                    Journey complete
-                  </p>
+                  <p className="eyebrow">Journey complete</p>
 
-                  <h2 className="mt-3 font-serif text-3xl font-bold text-plum">
-                    The End
-                  </h2>
+                  <h2 className="mt-3 font-serif text-3xl font-bold text-plum">The End</h2>
 
                   <p className="mt-3 text-muted">
-                    You reached an ending after making{' '}
-                    {run.step} choices.
+                    You reached an ending after making {run.step} choices.
                   </p>
                 </div>
 
@@ -271,42 +229,31 @@ function ReaderContent({ playthroughId }) {
                     Read again
                   </Button>
 
-                  <ButtonLink
-                    to="/stories"
-                    variant="secondary"
-                  >
+                  <ButtonLink to="/stories" variant="secondary">
                     Explore more stories
                   </ButtonLink>
                 </div>
               </div>
             ) : (
               <div className="space-y-4">
-                <h2 className="font-serif text-2xl font-semibold text-ink">
-                  What happens next?
-                </h2>
+                <h2 className="font-serif text-2xl font-semibold text-ink">What happens next?</h2>
 
                 {choices.map((choice) => (
                   <button
                     key={choice.id}
                     type="button"
                     disabled={pending || Boolean(retryAction)}
-                    onClick={() =>
-                      submitAction('choice', choice.id)
-                    }
+                    onClick={() => submitAction('choice', choice.id)}
                     className="flex min-h-14 w-full items-center justify-between gap-4 rounded-xl border border-line bg-paper px-5 py-4 text-left font-semibold text-plum transition hover:border-plum hover:bg-lilac disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <span className="min-w-0 break-words">
-                      {choice.label}
-                    </span>
+                    <span className="min-w-0 break-words">{choice.label}</span>
 
                     <span aria-hidden="true">→</span>
                   </button>
                 ))}
 
                 {choices.length === 0 && (
-                  <Alert variant="warning">
-                    No choices are currently available.
-                  </Alert>
+                  <Alert variant="warning">No choices are currently available.</Alert>
                 )}
               </div>
             )}
@@ -317,19 +264,13 @@ function ReaderContent({ playthroughId }) {
       <Card>
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-serif text-xl font-semibold text-ink">
-              Choice history
-            </h2>
+            <h2 className="font-serif text-xl font-semibold text-ink">Choice history</h2>
 
-            <span className="text-sm text-muted">
-              {history.length} choices made
-            </span>
+            <span className="text-sm text-muted">{history.length} choices made</span>
           </div>
 
           {history.length === 0 ? (
-            <p className="text-muted">
-              Your journey has just begun.
-            </p>
+            <p className="text-muted">Your journey has just begun.</p>
           ) : (
             <ol className="space-y-3">
               {history.map((entry) => (
@@ -342,14 +283,10 @@ function ReaderContent({ playthroughId }) {
                   </span>
 
                   <div className="min-w-0">
-                    <p className="font-semibold text-ink">
-                      Choice {entry.step}
-                    </p>
+                    <p className="font-semibold text-ink">Choice {entry.step}</p>
 
                     <p className="text-sm text-muted">
-                      {new Date(
-                        entry.selectedAt,
-                      ).toLocaleString()}
+                      {new Date(entry.selectedAt).toLocaleString()}
                     </p>
                   </div>
                 </li>
@@ -390,10 +327,7 @@ export function ReaderPage() {
 
   return (
     <div className="page-width py-8 sm:py-12">
-      <ReaderContent
-        key={playthroughId}
-        playthroughId={playthroughId}
-      />
+      <ReaderContent key={playthroughId} playthroughId={playthroughId} />
     </div>
   );
 }

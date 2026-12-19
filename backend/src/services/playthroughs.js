@@ -1,4 +1,3 @@
-
 import { AppError } from '../middleware/errors.js';
 import { createPlaythroughRepository } from '../repositories/playthroughs.js';
 
@@ -7,8 +6,7 @@ function invalid(message) {
 }
 
 function validateId(value, field) {
-  const pattern =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const pattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   if (typeof value !== 'string' || !pattern.test(value)) {
     invalid(`Invalid ${field}.`);
@@ -39,10 +37,7 @@ export function createPlaythroughService(pool) {
 
     validateBody(body, ['clientRequestId']);
 
-    const clientRequestId = validateId(
-      body.clientRequestId,
-      'client request ID',
-    );
+    const clientRequestId = validateId(body.clientRequestId, 'client request ID');
 
     return repository.start(userId, storyId, clientRequestId);
   }
@@ -56,18 +51,11 @@ export function createPlaythroughService(pool) {
   async function choose(userId, playthroughId, body) {
     playthroughId = validateId(playthroughId, 'playthrough ID');
 
-    validateBody(body, [
-      'choiceId',
-      'expectedStep',
-      'clientRequestId',
-    ]);
+    validateBody(body, ['choiceId', 'expectedStep', 'clientRequestId']);
 
     const choiceId = validateId(body.choiceId, 'choice ID');
 
-    const clientRequestId = validateId(
-      body.clientRequestId,
-      'client request ID',
-    );
+    const clientRequestId = validateId(body.clientRequestId, 'client request ID');
 
     if (
       !Number.isSafeInteger(body.expectedStep) ||

@@ -1,14 +1,9 @@
-
 import { createHash } from 'node:crypto';
 import { AppError } from '../middleware/errors.js';
 import { withTransaction } from './database.js';
 
 function notFound() {
-  throw new AppError(
-    404,
-    'NOT_FOUND',
-    'The requested resource was not found.',
-  );
+  throw new AppError(404, 'NOT_FOUND', 'The requested resource was not found.');
 }
 
 function conflict(code, message) {
@@ -90,8 +85,7 @@ async function readPlaythrough(client, run) {
     step: run.step,
     status: run.status,
     currentChapter: chapterResult.rows[0],
-    choices:
-      run.status === 'completed' ? [] : choicesResult.rows,
+    choices: run.status === 'completed' ? [] : choicesResult.rows,
     history: historyResult.rows,
     endingChapterId: run.ending_chapter_id,
     startedAt: run.started_at,
@@ -99,16 +93,8 @@ async function readPlaythrough(client, run) {
   };
 }
 
-async function claimRequest(
-  client,
-  userId,
-  operation,
-  clientRequestId,
-  payload,
-) {
-  const requestHash = createHash('sha256')
-    .update(JSON.stringify(payload))
-    .digest('hex');
+async function claimRequest(client, userId, operation, clientRequestId, payload) {
+  const requestHash = createHash('sha256').update(JSON.stringify(payload)).digest('hex');
 
   const inserted = await client.query(
     `
@@ -148,18 +134,11 @@ async function claimRequest(
   const record = existing.rows[0];
 
   if (record.request_hash !== requestHash) {
-    conflict(
-      'IDEMPOTENCY_CONFLICT',
-      'This request ID was already used with different data.',
-    );
+    conflict('IDEMPOTENCY_CONFLICT', 'This request ID was already used with different data.');
   }
 
   if (record.response_status === null) {
-    throw new AppError(
-      500,
-      'INTERNAL_ERROR',
-      'The request could not be completed.',
-    );
+    throw new AppError(500, 'INTERNAL_ERROR', 'The request could not be completed.');
   }
 
   return {
@@ -172,13 +151,7 @@ async function claimRequest(
   };
 }
 
-async function saveResponse(
-  client,
-  requestId,
-  status,
-  resourceId,
-  data,
-) {
+async function saveResponse(client, requestId, status, resourceId, data) {
   const body = { data };
 
   await client.query(
@@ -200,20 +173,12 @@ export function createPlaythroughRepository(pool) {
     return withTransaction(pool, async (client) => {
       const story = await lockAvailableStory(client, storyId);
 
-      const request = await claimRequest(
-        client,
-        userId,
-        'playthrough.start',
-        clientRequestId,
-        { storyId },
-      );
+      const request = await claimRequest(client, userId, 'playthrough.start', clientRequestId, {
+        storyId,
+      });
 
       if (request.replay) {
-        await getOwnedRun(
-          client,
-          userId,
-          request.replay.resourceId,
-        );
+        await getOwnedRun(client, userId, request.replay.resourceId);
 
         return request.replay;
       }
@@ -266,82 +231,46 @@ export function createPlaythroughRepository(pool) {
       const run = result.rows[0];
       const data = await readPlaythrough(client, run);
 
-      return saveResponse(
-        client,
-        request.id,
-        201,
-        run.id,
-        data,
-      );
+      return saveResponse(client, request.id, 201, run.id, data);
     });
   }
 
   async function get(userId, playthroughId) {
     return withTransaction(pool, async (client) => {
-      const existing = await getOwnedRun(
-        client,
-        userId,
-        playthroughId,
-      );
+      const existing = await getOwnedRun(client, userId, playthroughId);
 
       await lockAvailableStory(client, existing.story_id);
 
-      const run = await getOwnedRun(
-        client,
-        userId,
-        playthroughId,
-        true,
-      );
+      const run = await getOwnedRun(client, userId, playthroughId, true);
 
       return readPlaythrough(client, run);
     });
   }
 
-  async function choose(
-    userId,
-    playthroughId,
-    { choiceId, expectedStep, clientRequestId },
-  ) {
+  async function choose(userId, playthroughId, { choiceId, expectedStep, clientRequestId }) {
     return withTransaction(pool, async (client) => {
-      const existing = await getOwnedRun(
-        client,
-        userId,
-        playthroughId,
-      );
+      const existing = await getOwnedRun(client, userId, playthroughId);
 
       await lockAvailableStory(client, existing.story_id);
 
-      const request = await claimRequest(
-        client,
-        userId,
-        'playthrough.choose',
-        clientRequestId,
-        { playthroughId, choiceId, expectedStep },
-      );
+      const request = await claimRequest(client, userId, 'playthrough.choose', clientRequestId, {
+        playthroughId,
+        choiceId,
+        expectedStep,
+      });
 
       if (request.replay) {
         return request.replay;
       }
 
-      const run = await getOwnedRun(
-        client,
-        userId,
-        playthroughId,
-        true,
-      );
+      const run = await getOwnedRun(client, userId, playthroughId, true);
 
       if (run.status === 'completed') {
-        conflict(
-          'PLAYTHROUGH_COMPLETE',
-          'This playthrough is already complete.',
-        );
+        conflict('PLAYTHROUGH_COMPLETE', 'This playthrough is already complete.');
       }
 
       if (run.step !== expectedStep) {
-        conflict(
-          'STALE_STEP',
-          'Your reading progress has changed. Reload and try again.',
-        );
+        conflict('STALE_STEP', 'Your reading progress has changed. Reload and try again.');
       }
 
       const choiceResult = await client.query(
@@ -406,26 +335,12 @@ export function createPlaythroughRepository(pool) {
         WHERE id = $1::uuid
         RETURNING *
         `,
-        [
-          run.id,
-          choice.target_chapter_id,
-          nextStep,
-          choice.is_ending,
-        ],
+        [run.id, choice.target_chapter_id, nextStep, choice.is_ending],
       );
 
-      const data = await readPlaythrough(
-        client,
-        updated.rows[0],
-      );
+      const data = await readPlaythrough(client, updated.rows[0]);
 
-      return saveResponse(
-        client,
-        request.id,
-        200,
-        run.id,
-        data,
-      );
+      return saveResponse(client, request.id, 200, run.id, data);
     });
   }
 

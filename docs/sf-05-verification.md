@@ -1,4 +1,3 @@
-
 # SF-05 — Reader, Progress and Statistics
 
 ## Implementation
@@ -19,14 +18,14 @@
 
 ### Automated checks
 
-| Check | Result |
-| --- | --- |
+| Check                    | Result       |
+| ------------------------ | ------------ |
 | Reader integration tests | 13/13 passed |
-| Lint | Passed |
-| Format check | Passed |
-| Unit tests | Passed |
-| Integration tests | Passed |
-| Production build | Passed |
+| Lint                     | Passed       |
+| Format check             | Passed       |
+| Unit tests               | Passed       |
+| Integration tests        | Passed       |
+| Production build         | Passed       |
 
 ### Manual verification
 

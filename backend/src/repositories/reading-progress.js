@@ -1,4 +1,3 @@
-
 import { AppError } from '../middleware/errors.js';
 
 export function createReadingProgressRepository(pool) {
@@ -137,11 +136,7 @@ export function createReadingProgressRepository(pool) {
     );
 
     if (!result.rows[0]) {
-      throw new AppError(
-        404,
-        'NOT_FOUND',
-        'The requested resource was not found.',
-      );
+      throw new AppError(404, 'NOT_FOUND', 'The requested resource was not found.');
     }
 
     return result.rows[0];

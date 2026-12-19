@@ -1,4 +1,3 @@
-
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID, randomBytes } from 'node:crypto';
@@ -80,9 +79,7 @@ after(async () => {
 
   if (basePool) {
     try {
-      await basePool.query(
-        `DROP SCHEMA IF EXISTS "${schema}" CASCADE`,
-      );
+      await basePool.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
     } finally {
       await basePool.end();
     }
@@ -90,9 +87,7 @@ after(async () => {
 });
 
 async function login(agent, email) {
-  const session = await agent
-    .get(`${prefix}/auth/session`)
-    .expect(200);
+  const session = await agent.get(`${prefix}/auth/session`).expect(200);
 
   const response = await agent
     .post(`${prefix}/auth/login`)
@@ -107,17 +102,8 @@ async function login(agent, email) {
   return response.body.data.csrfToken;
 }
 
-function post(
-  path,
-  body,
-  agent = reader,
-  token = readerToken,
-) {
-  return agent
-    .post(`${prefix}${path}`)
-    .set('Origin', origin)
-    .set('X-CSRF-Token', token)
-    .send(body);
+function post(path, body, agent = reader, token = readerToken) {
+  return agent.post(`${prefix}${path}`).set('Origin', origin).set('X-CSRF-Token', token).send(body);
 }
 
 function start(clientRequestId = randomUUID()) {
@@ -145,10 +131,9 @@ async function completeRun(run) {
   for (let i = 0; i < 30; i += 1) {
     if (current.status === 'completed') return current;
 
-    const response = await post(
-      `/playthroughs/${current.id}/choices`,
-      choiceBody(current),
-    ).expect(200);
+    const response = await post(`/playthroughs/${current.id}/choices`, choiceBody(current)).expect(
+      200,
+    );
 
     current = response.body.data;
   }
@@ -157,9 +142,7 @@ async function completeRun(run) {
 }
 
 async function statistics() {
-  const response = await owner
-    .get(`${prefix}/stories/${storyId}/stats`)
-    .expect(200);
+  const response = await owner.get(`${prefix}/stories/${storyId}/stats`).expect(200);
 
   return response.body.data;
 }
@@ -170,17 +153,11 @@ test('protected reading endpoints require authentication', async () => {
     .send({ clientRequestId: randomUUID() })
     .expect(401);
 
-  await request(app)
-    .get(`${prefix}/playthroughs/${randomUUID()}`)
-    .expect(401);
+  await request(app).get(`${prefix}/playthroughs/${randomUUID()}`).expect(401);
 
-  await request(app)
-    .get(`${prefix}/me/library?section=progress`)
-    .expect(401);
+  await request(app).get(`${prefix}/me/library?section=progress`).expect(401);
 
-  await request(app)
-    .get(`${prefix}/stories/${storyId}/stats`)
-    .expect(401);
+  await request(app).get(`${prefix}/stories/${storyId}/stats`).expect(401);
 });
 
 test('start creates a valid playthrough without exposing targets', async () => {
@@ -196,10 +173,7 @@ test('start creates a valid playthrough without exposing targets', async () => {
   assert.ok(run.choices.length > 0);
 
   for (const choice of run.choices) {
-    assert.deepEqual(
-      Object.keys(choice).sort(),
-      ['id', 'label', 'position'],
-    );
+    assert.deepEqual(Object.keys(choice).sort(), ['id', 'label', 'position']);
   }
 });
 
@@ -211,10 +185,9 @@ test('start retries replay the original resource exactly once', async () => {
 
   assert.deepEqual(first.body, second.body);
 
-  const result = await pool.query(
-    'SELECT id FROM playthroughs WHERE id = $1',
-    [first.body.data.id],
-  );
+  const result = await pool.query('SELECT id FROM playthroughs WHERE id = $1', [
+    first.body.data.id,
+  ]);
 
   assert.equal(result.rowCount, 1);
 
@@ -232,12 +205,7 @@ test('concurrent identical starts create one playthrough', async () => {
 
   const [first, second] = await Promise.all([
     start(key),
-    post(
-      `/stories/${storyId}/playthroughs`,
-      { clientRequestId: key },
-      secondReader,
-      secondToken,
-    ),
+    post(`/stories/${storyId}/playthroughs`, { clientRequestId: key }, secondReader, secondToken),
   ]);
 
   assert.equal(first.status, 201);
@@ -252,20 +220,11 @@ test('concurrent identical starts create one playthrough', async () => {
 test('playthrough ownership is enforced', async () => {
   const run = await createRun();
 
-  await owner
-    .get(`${prefix}/playthroughs/${run.id}`)
-    .expect(404);
+  await owner.get(`${prefix}/playthroughs/${run.id}`).expect(404);
 
-  await post(
-    `/playthroughs/${run.id}/choices`,
-    choiceBody(run),
-    owner,
-    ownerToken,
-  ).expect(404);
+  await post(`/playthroughs/${run.id}/choices`, choiceBody(run), owner, ownerToken).expect(404);
 
-  const response = await reader
-    .get(`${prefix}/playthroughs/${run.id}`)
-    .expect(200);
+  const response = await reader.get(`${prefix}/playthroughs/${run.id}`).expect(200);
 
   assert.deepEqual(response.body.data, run);
 });
@@ -287,14 +246,9 @@ test('invalid payloads and choices are rejected without changing progress', asyn
     expectedStep: -1,
   }).expect(400);
 
-  await post(
-    `/playthroughs/${run.id}/choices`,
-    choiceBody(run, randomUUID()),
-  ).expect(400);
+  await post(`/playthroughs/${run.id}/choices`, choiceBody(run, randomUUID())).expect(400);
 
-  const response = await reader
-    .get(`${prefix}/playthroughs/${run.id}`)
-    .expect(200);
+  const response = await reader.get(`${prefix}/playthroughs/${run.id}`).expect(200);
 
   assert.deepEqual(response.body.data, run);
 });
@@ -303,15 +257,9 @@ test('choice transitions persist history and replay safely', async () => {
   const run = await createRun();
   const body = choiceBody(run);
 
-  const first = await post(
-    `/playthroughs/${run.id}/choices`,
-    body,
-  ).expect(200);
+  const first = await post(`/playthroughs/${run.id}/choices`, body).expect(200);
 
-  const replay = await post(
-    `/playthroughs/${run.id}/choices`,
-    body,
-  ).expect(200);
+  const replay = await post(`/playthroughs/${run.id}/choices`, body).expect(200);
 
   assert.deepEqual(first.body, replay.body);
 
@@ -321,21 +269,15 @@ test('choice transitions persist history and replay safely', async () => {
   assert.equal(updated.history.length, 1);
   assert.equal(updated.history[0].step, 1);
   assert.equal(updated.history[0].choiceId, body.choiceId);
-  assert.equal(
-    updated.history[0].chapterId,
-    run.currentChapter.id,
-  );
+  assert.equal(updated.history[0].chapterId, run.currentChapter.id);
 
-  const resumed = await reader
-    .get(`${prefix}/playthroughs/${run.id}`)
-    .expect(200);
+  const resumed = await reader.get(`${prefix}/playthroughs/${run.id}`).expect(200);
 
   assert.deepEqual(resumed.body.data, updated);
 
-  const rows = await pool.query(
-    'SELECT step FROM playthrough_choices WHERE playthrough_id = $1',
-    [run.id],
-  );
+  const rows = await pool.query('SELECT step FROM playthrough_choices WHERE playthrough_id = $1', [
+    run.id,
+  ]);
 
   assert.equal(rows.rowCount, 1);
 });
@@ -344,67 +286,38 @@ test('reusing a request ID with different data returns a conflict', async () => 
   const run = await createRun();
   const body = choiceBody(run);
 
-  await post(
-    `/playthroughs/${run.id}/choices`,
-    body,
-  ).expect(200);
+  await post(`/playthroughs/${run.id}/choices`, body).expect(200);
 
-  const response = await post(
-    `/playthroughs/${run.id}/choices`,
-    {
-      ...body,
-      expectedStep: body.expectedStep + 1,
-    },
-  ).expect(409);
+  const response = await post(`/playthroughs/${run.id}/choices`, {
+    ...body,
+    expectedStep: body.expectedStep + 1,
+  }).expect(409);
 
-  assert.equal(
-    response.body.error.code,
-    'IDEMPOTENCY_CONFLICT',
-  );
+  assert.equal(response.body.error.code, 'IDEMPOTENCY_CONFLICT');
 });
 
 test('concurrent different choices accept only one transition', async () => {
   const run = await createRun();
 
   const responses = await Promise.all([
-    post(
-      `/playthroughs/${run.id}/choices`,
-      choiceBody(run),
-    ),
-    post(
-      `/playthroughs/${run.id}/choices`,
-      choiceBody(run),
-      secondReader,
-      secondToken,
-    ),
+    post(`/playthroughs/${run.id}/choices`, choiceBody(run)),
+    post(`/playthroughs/${run.id}/choices`, choiceBody(run), secondReader, secondToken),
   ]);
 
-  assert.deepEqual(
-    responses.map((response) => response.status).sort(),
-    [200, 409],
-  );
+  assert.deepEqual(responses.map((response) => response.status).sort(), [200, 409]);
 
-  const failure = responses.find(
-    (response) => response.status === 409,
-  );
+  const failure = responses.find((response) => response.status === 409);
 
-  assert.ok(
-    ['STALE_STEP', 'PLAYTHROUGH_COMPLETE'].includes(
-      failure.body.error.code,
-    ),
-  );
+  assert.ok(['STALE_STEP', 'PLAYTHROUGH_COMPLETE'].includes(failure.body.error.code));
 
-  const resumed = await reader
-    .get(`${prefix}/playthroughs/${run.id}`)
-    .expect(200);
+  const resumed = await reader.get(`${prefix}/playthroughs/${run.id}`).expect(200);
 
   assert.equal(resumed.body.data.step, 1);
   assert.equal(resumed.body.data.history.length, 1);
 
-  const rows = await pool.query(
-    'SELECT step FROM playthrough_choices WHERE playthrough_id = $1',
-    [run.id],
-  );
+  const rows = await pool.query('SELECT step FROM playthrough_choices WHERE playthrough_id = $1', [
+    run.id,
+  ]);
 
   assert.equal(rows.rowCount, 1);
 });
@@ -421,10 +334,7 @@ test('completion is counted once and final requests remain replayable', async ()
 
     finalBody = choiceBody(run);
 
-    finalResponse = await post(
-      `/playthroughs/${run.id}/choices`,
-      finalBody,
-    ).expect(200);
+    finalResponse = await post(`/playthroughs/${run.id}/choices`, finalBody).expect(200);
 
     run = finalResponse.body.data;
   }
@@ -435,45 +345,27 @@ test('completion is counted once and final requests remain replayable', async ()
   assert.ok(run.completedAt);
   assert.deepEqual(run.choices, []);
 
-  const replay = await post(
-    `/playthroughs/${run.id}/choices`,
-    finalBody,
-  ).expect(200);
+  const replay = await post(`/playthroughs/${run.id}/choices`, finalBody).expect(200);
 
   assert.deepEqual(replay.body, finalResponse.body);
 
-  const rejected = await post(
-    `/playthroughs/${run.id}/choices`,
-    {
-      ...finalBody,
-      expectedStep: run.step,
-      clientRequestId: randomUUID(),
-    },
-  ).expect(409);
+  const rejected = await post(`/playthroughs/${run.id}/choices`, {
+    ...finalBody,
+    expectedStep: run.step,
+    clientRequestId: randomUUID(),
+  }).expect(409);
 
-  assert.equal(
-    rejected.body.error.code,
-    'PLAYTHROUGH_COMPLETE',
-  );
+  assert.equal(rejected.body.error.code, 'PLAYTHROUGH_COMPLETE');
 
   const afterStats = await statistics();
 
   assert.equal(afterStats.starts, beforeStats.starts + 1);
-  assert.equal(
-    afterStats.completions,
-    beforeStats.completions + 1,
-  );
+  assert.equal(afterStats.completions, beforeStats.completions + 1);
+
+  assert.equal(afterStats.completionRate, afterStats.completions / afterStats.starts);
 
   assert.equal(
-    afterStats.completionRate,
-    afterStats.completions / afterStats.starts,
-  );
-
-  assert.equal(
-    afterStats.endings.reduce(
-      (total, ending) => total + ending.count,
-      0,
-    ),
+    afterStats.endings.reduce((total, ending) => total + ending.count, 0),
     afterStats.completions,
   );
 });
@@ -491,35 +383,25 @@ test('restart creates a new run and library returns the latest run', async () =>
     .get(`${prefix}/me/library?section=progress&page=1&pageSize=12`)
     .expect(200);
 
-  const entries = response.body.data.filter(
-    (entry) => entry.story.id === storyId,
-  );
+  const entries = response.body.data.filter((entry) => entry.story.id === storyId);
 
   assert.equal(entries.length, 1);
   assert.equal(entries[0].playthroughId, second.id);
   assert.equal(entries[0].status, 'active');
 
-  const other = await owner
-    .get(`${prefix}/me/library?section=progress`)
-    .expect(200);
+  const other = await owner.get(`${prefix}/me/library?section=progress`).expect(200);
 
   assert.equal(other.body.data.length, 0);
 
-  const empty = await reader
-    .get(`${prefix}/me/library?section=progress&page=999`)
-    .expect(200);
+  const empty = await reader.get(`${prefix}/me/library?section=progress&page=999`).expect(200);
 
   assert.deepEqual(empty.body.data, []);
 
-  await reader
-    .get(`${prefix}/me/library?section=progress&page=0`)
-    .expect(400);
+  await reader.get(`${prefix}/me/library?section=progress&page=0`).expect(400);
 });
 
 test('statistics are restricted to the story owner', async () => {
-  await reader
-    .get(`${prefix}/stories/${storyId}/stats`)
-    .expect(404);
+  await reader.get(`${prefix}/stories/${storyId}/stats`).expect(404);
 
   const stats = await statistics();
 
@@ -528,16 +410,13 @@ test('statistics are restricted to the story owner', async () => {
   assert.ok(stats.completionRate >= 0);
   assert.ok(stats.completionRate <= 1);
 
-  assert.deepEqual(
-    Object.keys(stats).sort(),
-    [
-      'completionRate',
-      'completions',
-      'endings',
-      'starts',
-      'storyId',
-    ],
-  );
+  assert.deepEqual(Object.keys(stats).sort(), [
+    'completionRate',
+    'completions',
+    'endings',
+    'starts',
+    'storyId',
+  ]);
 });
 
 test('hidden stories block reading, replays and library access', async () => {
@@ -562,24 +441,13 @@ test('hidden stories block reading, replays and library access', async () => {
     await start(key).expect(404);
     await start().expect(404);
 
-    await reader
-      .get(`${prefix}/playthroughs/${run.id}`)
-      .expect(404);
+    await reader.get(`${prefix}/playthroughs/${run.id}`).expect(404);
 
-    await post(
-      `/playthroughs/${run.id}/choices`,
-      choiceBody(run),
-    ).expect(404);
+    await post(`/playthroughs/${run.id}/choices`, choiceBody(run)).expect(404);
 
-    const library = await reader
-      .get(`${prefix}/me/library?section=progress`)
-      .expect(200);
+    const library = await reader.get(`${prefix}/me/library?section=progress`).expect(200);
 
-    assert.ok(
-      library.body.data.every(
-        (entry) => entry.story.id !== storyId,
-      ),
-    );
+    assert.ok(library.body.data.every((entry) => entry.story.id !== storyId));
   } finally {
     await pool.query(
       `

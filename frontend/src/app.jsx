@@ -1,4 +1,3 @@
-
 import {
   createBrowserRouter,
   createRoutesFromElements,
@@ -38,84 +37,39 @@ const router = createBrowserRouter(
       <Route element={<Layout />}>
         <Route index element={<HomePage />} />
 
-        <Route
-          path="status"
-          element={<StatusPage />}
-        />
+        <Route path="status" element={<StatusPage />} />
 
-        <Route
-          path="stories"
-          element={<DiscoveryPage />}
-        />
+        <Route path="stories" element={<DiscoveryPage />} />
 
-        <Route
-          path="stories/:storyId"
-          element={<StoryDetailsPage />}
-        />
+        <Route path="stories/:storyId" element={<StoryDetailsPage />} />
 
-        <Route
-          path="community"
-          element={<ComingSoonPage />}
-        />
+        <Route path="community" element={<ComingSoonPage />} />
 
-        <Route
-          path="community/:storyId"
-          element={<ComingSoonPage />}
-        />
+        <Route path="community/:storyId" element={<ComingSoonPage />} />
 
-        <Route
-          path="login"
-          element={<AuthPage />}
-        />
+        <Route path="login" element={<AuthPage />} />
 
-        <Route
-          path="register"
-          element={<AuthPage mode="register" />}
-        />
+        <Route path="register" element={<AuthPage mode="register" />} />
 
         <Route element={<ProtectedRoute />}>
-          <Route
-            path="account"
-            element={<AccountPage />}
-          />
+          <Route path="account" element={<AccountPage />} />
 
-          <Route
-            path="my-stories"
-            element={<MyStoriesPage />}
-          />
+          <Route path="my-stories" element={<MyStoriesPage />} />
 
-          <Route
-            path="editor/:storyId"
-            element={<StoryEditorPage />}
-          />
+          <Route path="editor/:storyId" element={<StoryEditorPage />} />
 
-          <Route
-            path="read/:playthroughId"
-            element={<ReaderPage />}
-          />
+          <Route path="read/:playthroughId" element={<ReaderPage />} />
 
-          <Route
-            path="library"
-            element={<ComingSoonPage />}
-          />
+          <Route path="library" element={<ComingSoonPage />} />
 
-          <Route
-            path="contributions"
-            element={<ComingSoonPage />}
-          />
+          <Route path="contributions" element={<ComingSoonPage />} />
         </Route>
 
         <Route element={<ProtectedRoute admin />}>
-          <Route
-            path="admin"
-            element={<ComingSoonPage />}
-          />
+          <Route path="admin" element={<ComingSoonPage />} />
         </Route>
 
-        <Route
-          path="*"
-          element={<NotFoundPage />}
-        />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Route>,
   ),

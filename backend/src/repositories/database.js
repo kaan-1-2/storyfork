@@ -1,4 +1,3 @@
-
 import pg from 'pg';
 
 export function createPool(databaseUrl, overrides = {}) {

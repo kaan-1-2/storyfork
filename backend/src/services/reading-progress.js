@@ -1,4 +1,3 @@
-
 import { AppError } from '../middleware/errors.js';
 import { createReadingProgressRepository } from '../repositories/reading-progress.js';
 
@@ -7,8 +6,7 @@ function invalid(message) {
 }
 
 function validateId(value) {
-  const pattern =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const pattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   if (typeof value !== 'string' || !pattern.test(value)) {
     invalid('Invalid story ID.');
@@ -26,11 +24,7 @@ function parseInteger(value, fallback, min, max) {
 
   const number = Number(value);
 
-  if (
-    !Number.isSafeInteger(number) ||
-    number < min ||
-    number > max
-  ) {
+  if (!Number.isSafeInteger(number) || number < min || number > max) {
     invalid('Pagination value is out of range.');
   }
 
@@ -45,19 +39,9 @@ export function createReadingProgressService(pool) {
       invalid('Invalid library section.');
     }
 
-    const page = parseInteger(
-      query.page,
-      1,
-      1,
-      Number.MAX_SAFE_INTEGER,
-    );
+    const page = parseInteger(query.page, 1, 1, Number.MAX_SAFE_INTEGER);
 
-    const pageSize = parseInteger(
-      query.pageSize,
-      12,
-      1,
-      50,
-    );
+    const pageSize = parseInteger(query.pageSize, 12, 1, 50);
 
     return repository.listProgress(userId, {
       page,
@@ -66,10 +50,7 @@ export function createReadingProgressService(pool) {
   }
 
   async function getStatistics(userId, storyId) {
-    return repository.getStatistics(
-      userId,
-      validateId(storyId),
-    );
+    return repository.getStatistics(userId, validateId(storyId));
   }
 
   return { listProgress, getStatistics };

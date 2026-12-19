@@ -1,4 +1,3 @@
-
 import { useCallback, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { storiesApi } from '../api/stories.js';
@@ -20,14 +19,9 @@ async function findProgress(storyId, signal) {
   let page = 1;
 
   while (true) {
-    const result = await playthroughsApi.listProgress(
-      { page, pageSize: 50 },
-      { signal },
-    );
+    const result = await playthroughsApi.listProgress({ page, pageSize: 50 }, { signal });
 
-    const progress = result.data.find(
-      (entry) => entry.story.id === storyId,
-    );
+    const progress = result.data.find((entry) => entry.story.id === storyId);
 
     if (progress) return progress;
 
@@ -42,10 +36,7 @@ async function findProgress(storyId, signal) {
 function ReadingActions({ storyId, user }) {
   const navigate = useNavigate();
 
-  const loadProgress = useCallback(
-    (signal) => findProgress(storyId, signal),
-    [storyId],
-  );
+  const loadProgress = useCallback((signal) => findProgress(storyId, signal), [storyId]);
 
   const progressQuery = useApiQuery(loadProgress, {
     enabled: Boolean(user),
@@ -71,18 +62,13 @@ function ReadingActions({ storyId, user }) {
     try {
       requestId.current ??= crypto.randomUUID();
 
-      const run = await playthroughsApi.start(
-        storyId,
-        requestId.current,
-      );
+      const run = await playthroughsApi.start(storyId, requestId.current);
 
       requestId.current = null;
 
       navigate(`/read/${encodeURIComponent(run.id)}`);
     } catch (error) {
-      setRequestError(
-        error.message || 'Unable to start reading. Please try again.',
-      );
+      setRequestError(error.message || 'Unable to start reading. Please try again.');
     } finally {
       actionLock.current = false;
       setPending(false);
@@ -94,13 +80,9 @@ function ReadingActions({ storyId, user }) {
 
     return (
       <div className="space-y-3">
-        <p className="text-muted">
-          Sign in to start reading and save your progress.
-        </p>
+        <p className="text-muted">Sign in to start reading and save your progress.</p>
 
-        <ButtonLink
-          to={`/login?returnTo=${encodeURIComponent(returnTo)}`}
-        >
+        <ButtonLink to={`/login?returnTo=${encodeURIComponent(returnTo)}`}>
           Sign in to read
         </ButtonLink>
       </div>
@@ -123,9 +105,7 @@ function ReadingActions({ storyId, user }) {
 
   return (
     <div className="space-y-4">
-      {requestError && (
-        <Alert variant="error">{requestError}</Alert>
-      )}
+      {requestError && <Alert variant="error">{requestError}</Alert>}
 
       {progress && (
         <Alert variant="info">
@@ -137,29 +117,16 @@ function ReadingActions({ storyId, user }) {
 
       <div className="flex flex-wrap gap-3">
         {!progress ? (
-          <Button
-            disabled={pending}
-            onClick={startReading}
-          >
-            {pending
-              ? 'Starting...'
-              : requestError
-                ? 'Retry start'
-                : 'Start reading'}
+          <Button disabled={pending} onClick={startReading}>
+            {pending ? 'Starting...' : requestError ? 'Retry start' : 'Start reading'}
           </Button>
         ) : (
           <>
             <Button
               disabled={pending || Boolean(requestError)}
-              onClick={() =>
-                navigate(
-                  `/read/${encodeURIComponent(progress.playthroughId)}`,
-                )
-              }
+              onClick={() => navigate(`/read/${encodeURIComponent(progress.playthroughId)}`)}
             >
-              {progress.status === 'completed'
-                ? 'View ending'
-                : 'Resume reading'}
+              {progress.status === 'completed' ? 'View ending' : 'Resume reading'}
             </Button>
 
             <Button
@@ -173,11 +140,7 @@ function ReadingActions({ storyId, user }) {
                 }
               }}
             >
-              {pending
-                ? 'Starting...'
-                : requestError
-                  ? 'Retry restart'
-                  : 'Restart story'}
+              {pending ? 'Starting...' : requestError ? 'Retry restart' : 'Restart story'}
             </Button>
           </>
         )}
@@ -200,15 +163,9 @@ function ReadingActions({ storyId, user }) {
 function StoryDetailsContent({ storyId }) {
   const { user } = useAuth();
 
-  const loadStory = useCallback(
-    (signal) => storiesApi.getStory(storyId, { signal }),
-    [storyId],
-  );
+  const loadStory = useCallback((signal) => storiesApi.getStory(storyId, { signal }), [storyId]);
 
-  const loadCatalogue = useCallback(
-    (signal) => storiesApi.getCatalogue({ signal }),
-    [],
-  );
+  const loadCatalogue = useCallback((signal) => storiesApi.getCatalogue({ signal }), []);
 
   const storyQuery = useApiQuery(loadStory);
   const catalogueQuery = useApiQuery(loadCatalogue);
@@ -222,11 +179,7 @@ function StoryDetailsContent({ storyId }) {
       <EmptyState
         title="Story not found"
         description="This story is no longer available."
-        action={
-          <ButtonLink to="/stories">
-            Explore stories
-          </ButtonLink>
-        }
+        action={<ButtonLink to="/stories">Explore stories</ButtonLink>}
       />
     );
   }
@@ -258,13 +211,9 @@ function StoryDetailsContent({ storyId }) {
     );
   }
 
-  const genre = catalogue.genres.find(
-    (item) => item.key === story.genre,
-  );
+  const genre = catalogue.genres.find((item) => item.key === story.genre);
 
-  const cover = catalogue.covers.find(
-    (item) => item.key === story.coverKey,
-  );
+  const cover = catalogue.covers.find((item) => item.key === story.coverKey);
 
   const publishedDate = story.publishedAt
     ? new Intl.DateTimeFormat('en', {
@@ -278,17 +227,11 @@ function StoryDetailsContent({ storyId }) {
         <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
           <div className="overflow-hidden rounded-2xl bg-lilac">
             {cover ? (
-              <img
-                src={cover.url}
-                alt=""
-                className="h-full min-h-56 w-full object-cover"
-              />
+              <img src={cover.url} alt="" className="h-full min-h-56 w-full object-cover" />
             ) : (
               <div className="flex min-h-64 flex-col items-center justify-center gap-3 text-plum">
                 <span className="brand-mark">Y</span>
-                <span className="font-serif text-xl">
-                  StoryFork
-                </span>
+                <span className="font-serif text-xl">StoryFork</span>
               </div>
             )}
           </div>
@@ -303,13 +246,9 @@ function StoryDetailsContent({ storyId }) {
             </h1>
 
             <div className="space-y-1 text-sm text-muted">
-              <p>
-                By {story.author?.displayName || 'Unknown author'}
-              </p>
+              <p>By {story.author?.displayName || 'Unknown author'}</p>
 
-              {publishedDate && (
-                <p>Published {publishedDate}</p>
-              )}
+              {publishedDate && <p>Published {publishedDate}</p>}
             </div>
 
             <p className="whitespace-pre-wrap break-words leading-7 text-ink">
@@ -318,21 +257,13 @@ function StoryDetailsContent({ storyId }) {
 
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-xl border border-line bg-paper p-4">
-                <p className="text-sm text-muted">
-                  Chapters
-                </p>
-                <p className="text-2xl font-semibold text-ink">
-                  {story.chapterCount}
-                </p>
+                <p className="text-sm text-muted">Chapters</p>
+                <p className="text-2xl font-semibold text-ink">{story.chapterCount}</p>
               </div>
 
               <div className="rounded-xl border border-line bg-paper p-4">
-                <p className="text-sm text-muted">
-                  Endings
-                </p>
-                <p className="text-2xl font-semibold text-ink">
-                  {story.endingCount}
-                </p>
+                <p className="text-sm text-muted">Endings</p>
+                <p className="text-2xl font-semibold text-ink">{story.endingCount}</p>
               </div>
             </div>
 
@@ -359,10 +290,7 @@ export function StoryDetailsPage() {
         ← Back to stories
       </Link>
 
-      <StoryDetailsContent
-        key={storyId}
-        storyId={storyId}
-      />
+      <StoryDetailsContent key={storyId} storyId={storyId} />
     </div>
   );
 }
