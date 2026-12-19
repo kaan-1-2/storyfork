@@ -14,10 +14,14 @@ export function createPool(databaseUrl, overrides = {}) {
 export async function withTransaction(pool, operation) {
   const client = await pool.connect();
   let releaseError;
+
   try {
     await client.query('BEGIN');
+
     const result = await operation(client);
+
     await client.query('COMMIT');
+
     return result;
   } catch (error) {
     try {
@@ -26,6 +30,7 @@ export async function withTransaction(pool, operation) {
       // Preserve the original failure when a disconnected client cannot roll back.
       releaseError = error;
     }
+
     throw error;
   } finally {
     client.release(releaseError);
