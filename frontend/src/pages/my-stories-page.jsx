@@ -5,6 +5,7 @@ import { storiesApi } from '../api/stories.js';
 import { useApiQuery } from '../hooks/use-api-query.js';
 import { ConfirmDialog } from '../components/confirm-dialog.jsx';
 import { Pagination } from '../components/pagination.jsx';
+import { StoryMetadataForm } from '../components/story-metadata-form.jsx';
 
 import {
   Alert,
@@ -48,7 +49,7 @@ function formatDate(value) {
   }).format(date);
 }
 
-function AuthorStoryCard({ story, genres, covers, onDelete }) {
+function AuthorStoryCard({ story, genres, covers, onDelete, onEdit }) {
   const genre = genres.find((item) => item.key === story.genre);
 
   const cover = covers.find((item) => item.key === story.coverKey);
@@ -60,8 +61,6 @@ function AuthorStoryCard({ story, genres, covers, onDelete }) {
   return (
     <Card>
       <div className="flex flex-col gap-5 sm:flex-row">
-        {/* Story cover */}
-
         <div className="w-full shrink-0 overflow-hidden rounded-xl bg-lilac sm:w-32">
           {cover ? (
             <img
@@ -82,8 +81,6 @@ function AuthorStoryCard({ story, genres, covers, onDelete }) {
             </div>
           )}
         </div>
-
-        {/* Story information */}
 
         <div className="min-w-0 flex-1">
           <StatusBadge status={story.status} />
@@ -115,12 +112,18 @@ function AuthorStoryCard({ story, genres, covers, onDelete }) {
         </div>
       </div>
 
-      {/* Management actions */}
-
       <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-5">
         <ButtonLink to={`/editor/${storyId}`}>
           {published ? 'View editor' : 'Open editor'}
         </ButtonLink>
+
+        <Button
+          variant="secondary"
+          onClick={() => onEdit(story)}
+          aria-label={`Edit details of ${story.title}`}
+        >
+          Edit details
+        </Button>
 
         {published && (
           <ButtonLink to={`/stories/${storyId}`} variant="secondary">
@@ -145,8 +148,10 @@ function AuthorStoryCard({ story, genres, covers, onDelete }) {
 export function MyStoriesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [selectedStory, setSelectedStory] = useState(null);
+  const [formMode, setFormMode] = useState(null);
+  const [editingStory, setEditingStory] = useState(null);
 
+  const [selectedStory, setSelectedStory] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
@@ -245,6 +250,49 @@ export function MyStoriesPage() {
     storiesQuery.retry();
   }
 
+  function openCreateForm() {
+    setSuccessMessage('');
+    setEditingStory(null);
+    setFormMode('create');
+  }
+
+  function openEditForm(story) {
+    setSuccessMessage('');
+    setEditingStory(story);
+    setFormMode('edit');
+  }
+
+  function closeForm() {
+    setFormMode(null);
+    setEditingStory(null);
+  }
+
+  function handleStorySaved(savedStory) {
+    const creating = formMode === 'create';
+
+    const savedTitle = savedStory?.title || editingStory?.title || 'Your story';
+
+    closeForm();
+
+    setSuccessMessage(
+      creating
+        ? `"${savedTitle}" was created successfully.`
+        : `"${savedTitle}" was updated successfully.`,
+    );
+
+    if (creating) {
+      setSearchParams(new URLSearchParams({ status: 'draft' }));
+    } else {
+      setSearchParams((previous) => {
+        const next = new URLSearchParams(previous);
+        next.delete('page');
+        return next;
+      });
+    }
+
+    storiesQuery.retry();
+  }
+
   function requestDelete(story) {
     setDeleteError('');
     setSuccessMessage('');
@@ -273,6 +321,7 @@ export function MyStoriesPage() {
       await storiesApi.deleteStory(story.id);
 
       setSelectedStory(null);
+
       setSuccessMessage(`"${story.title}" was deleted successfully.`);
 
       storiesQuery.retry();
@@ -290,19 +339,19 @@ export function MyStoriesPage() {
         eyebrow="Your writing space"
         title="My stories"
         description="Manage your drafts and published adventures. Every great story starts with a single choice."
+        actions={
+          !formMode && (
+            <Button
+              onClick={openCreateForm}
+              disabled={
+                catalogueQuery.loading || Boolean(catalogueQuery.error) || !catalogueQuery.data
+              }
+            >
+              + Create story
+            </Button>
+          )
+        }
       />
-
-      {/* Creation integration point */}
-
-      <section className="mb-8 rounded-2xl border border-line bg-lilac p-5 sm:p-6">
-        <h2 className="font-serif text-2xl text-ink">Start a new adventure</h2>
-
-        <p className="mt-2 leading-relaxed text-muted">
-          Story creation and detail editing will be available here soon.
-        </p>
-      </section>
-
-      {/* Operation feedback */}
 
       {successMessage && (
         <div className="mb-6">
@@ -310,101 +359,123 @@ export function MyStoriesPage() {
         </div>
       )}
 
-      {/* Status filters */}
+      {formMode ? (
+        <StoryMetadataForm
+          key={editingStory?.id || 'new-story'}
+          story={editingStory}
+          genres={genres}
+          covers={covers}
+          onSaved={handleStorySaved}
+          onCancel={closeForm}
+        />
+      ) : (
+        <>
+          <section className="mb-8 rounded-2xl border border-line bg-lilac p-5 sm:p-6">
+            <h2 className="font-serif text-2xl text-ink">Start a new adventure</h2>
 
-      <div className="mb-8 flex flex-wrap gap-3" role="group" aria-label="Filter stories by status">
-        {STATUS_FILTERS.map((filter) => (
-          <Button
-            key={filter.value}
-            variant={status === filter.value ? 'primary' : 'secondary'}
-            aria-pressed={status === filter.value}
-            onClick={() => changeStatus(filter.value)}
+            <p className="mt-2 leading-relaxed text-muted">
+              Create a branching story and let readers discover different paths and endings.
+            </p>
+          </section>
+
+          <div
+            className="mb-8 flex flex-wrap gap-3"
+            role="group"
+            aria-label="Filter stories by status"
           >
-            {filter.label}
-          </Button>
-        ))}
-      </div>
+            {STATUS_FILTERS.map((filter) => (
+              <Button
+                key={filter.value}
+                variant={status === filter.value ? 'primary' : 'secondary'}
+                aria-pressed={status === filter.value}
+                onClick={() => changeStatus(filter.value)}
+              >
+                {filter.label}
+              </Button>
+            ))}
+          </div>
 
-      {/* Story list */}
+          <section aria-labelledby="my-stories-title" aria-busy={loading}>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <h2 id="my-stories-title" className="font-serif text-2xl text-ink">
+                {status === 'draft'
+                  ? 'Your drafts'
+                  : status === 'published'
+                    ? 'Published stories'
+                    : 'Your stories'}
+              </h2>
 
-      <section aria-labelledby="my-stories-title" aria-busy={loading}>
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h2 id="my-stories-title" className="font-serif text-2xl text-ink">
-            {status === 'draft'
-              ? 'Your drafts'
-              : status === 'published'
-                ? 'Published stories'
-                : 'Your stories'}
-          </h2>
-
-          <p className="text-sm text-muted" aria-live="polite">
-            {!loading &&
-              !error &&
-              pagination &&
-              `${pagination.total} ${pagination.total === 1 ? 'story' : 'stories'}`}
-          </p>
-        </div>
-
-        {loading ? (
-          <LoadingState message="Loading your stories..." />
-        ) : error ? (
-          <ErrorState
-            title="Your stories could not be loaded"
-            message={error.message}
-            onRetry={retry}
-          />
-        ) : pagination && page > Math.max(1, pagination.totalPages) ? (
-          <LoadingState message="Finding the available page..." />
-        ) : stories.length === 0 ? (
-          <EmptyState
-            title={
-              status === 'draft'
-                ? 'No drafts yet'
-                : status === 'published'
-                  ? 'No published stories yet'
-                  : 'Your writing journey starts here'
-            }
-            description={
-              status
-                ? 'There are no stories with this status.'
-                : 'Your stories will appear here once you create them.'
-            }
-            action={
-              status ? (
-                <Button variant="secondary" onClick={() => changeStatus('')}>
-                  View all stories
-                </Button>
-              ) : undefined
-            }
-          />
-        ) : (
-          <>
-            <div className="grid gap-5">
-              {stories.map((story) => (
-                <AuthorStoryCard
-                  key={story.id}
-                  story={story}
-                  genres={genres}
-                  covers={covers}
-                  onDelete={requestDelete}
-                />
-              ))}
+              <p className="text-sm text-muted" aria-live="polite">
+                {!loading &&
+                  !error &&
+                  pagination &&
+                  `${pagination.total} ${pagination.total === 1 ? 'story' : 'stories'}`}
+              </p>
             </div>
 
-            {pagination && (
-              <Pagination
-                page={pagination.page}
-                totalPages={pagination.totalPages}
-                total={pagination.total}
-                onPageChange={changePage}
-                disabled={loading}
+            {loading ? (
+              <LoadingState message="Loading your stories..." />
+            ) : error ? (
+              <ErrorState
+                title="Your stories could not be loaded"
+                message={error.message}
+                onRetry={retry}
               />
-            )}
-          </>
-        )}
-      </section>
+            ) : pagination && page > Math.max(1, pagination.totalPages) ? (
+              <LoadingState message="Finding the available page..." />
+            ) : stories.length === 0 ? (
+              <EmptyState
+                title={
+                  status === 'draft'
+                    ? 'No drafts yet'
+                    : status === 'published'
+                      ? 'No published stories yet'
+                      : 'Your writing journey starts here'
+                }
+                description={
+                  status
+                    ? 'There are no stories with this status.'
+                    : 'Your stories will appear here once you create them.'
+                }
+                action={
+                  status === 'published' ? (
+                    <Button variant="secondary" onClick={() => changeStatus('')}>
+                      View all stories
+                    </Button>
+                  ) : (
+                    <Button onClick={openCreateForm}>Create your first story</Button>
+                  )
+                }
+              />
+            ) : (
+              <>
+                <div className="grid gap-5">
+                  {stories.map((story) => (
+                    <AuthorStoryCard
+                      key={story.id}
+                      story={story}
+                      genres={genres}
+                      covers={covers}
+                      onDelete={requestDelete}
+                      onEdit={openEditForm}
+                    />
+                  ))}
+                </div>
 
-      {/* Delete confirmation */}
+                {pagination && (
+                  <Pagination
+                    page={pagination.page}
+                    totalPages={pagination.totalPages}
+                    total={pagination.total}
+                    onPageChange={changePage}
+                    disabled={loading}
+                  />
+                )}
+              </>
+            )}
+          </section>
+        </>
+      )}
 
       <ConfirmDialog
         open={Boolean(selectedStory)}
