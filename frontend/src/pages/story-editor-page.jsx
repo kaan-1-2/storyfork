@@ -5,6 +5,7 @@ import { storiesApi } from '../api/stories.js';
 import { useApiQuery } from '../hooks/use-api-query.js';
 import { ChapterForm } from '../components/chapter-form.jsx';
 import { ChoiceForm } from '../components/choice-form.jsx';
+import { AuthorPreview } from '../components/author-preview.jsx';
 import { ConfirmDialog } from '../components/confirm-dialog.jsx';
 
 import {
@@ -377,6 +378,8 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
   const [actionError, setActionError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
+  const [previewOpen, setPreviewOpen] = useState(false);
+
   const actionLock = useRef(false);
 
   const published = story.status === 'published';
@@ -413,7 +416,20 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
   }
 
   function canMutate() {
-    return !published && !busy && !formMode && !deleteTarget && !actionLock.current;
+    return !published && !busy && !formMode && !deleteTarget && !previewOpen && !actionLock.current;
+  }
+
+  function openPreview() {
+    if (busy || formMode || deleteTarget || actionLock.current) {
+      return;
+    }
+
+    clearMessages();
+    setPreviewOpen(true);
+  }
+
+  function closePreview() {
+    setPreviewOpen(false);
   }
 
   function openCreateChapter() {
@@ -607,13 +623,29 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
 
   const choiceFormOpen = formMode === 'create-choice' || formMode === 'edit-choice';
 
+  if (previewOpen && !refreshError) {
+    return <AuthorPreview graph={graph} onClose={closePreview} />;
+  }
+
   return (
     <>
       <PageHeader
         eyebrow="Story editor"
         title={story.title}
         description={story.description}
-        actions={<StatusBadge status={story.status} />}
+        actions={
+          <div className="flex flex-wrap items-center gap-3">
+            <StatusBadge status={story.status} />
+
+            <Button
+              variant="secondary"
+              onClick={openPreview}
+              disabled={busy || Boolean(formMode) || Boolean(deleteTarget)}
+            >
+              Preview story
+            </Button>
+          </div>
+        }
       />
 
       {published && (
