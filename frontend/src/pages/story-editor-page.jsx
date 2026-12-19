@@ -1,11 +1,14 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
 import { storiesApi } from '../api/stories.js';
 import { useApiQuery } from '../hooks/use-api-query.js';
+import { ChapterForm } from '../components/chapter-form.jsx';
+import { ConfirmDialog } from '../components/confirm-dialog.jsx';
 
 import {
   Alert,
+  Button,
   ButtonLink,
   Card,
   PageHeader,
@@ -14,6 +17,8 @@ import {
   EmptyState,
   ErrorState,
 } from '../components/ui.jsx';
+
+const MAX_CHAPTERS = 30;
 
 function EditorStat({ label, value }) {
   return (
@@ -25,20 +30,44 @@ function EditorStat({ label, value }) {
   );
 }
 
-function ChapterList({ chapters, selectedChapterId, startChapterId, onSelect }) {
+function ChapterList({
+  chapters,
+  selectedChapterId,
+  startChapterId,
+  published,
+  disabled,
+  onSelect,
+  onCreate,
+}) {
   return (
     <Card>
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-serif text-2xl text-ink">Chapters</h2>
 
         <span className="rounded-full bg-lilac px-3 py-1 text-sm font-medium text-plum">
-          {chapters.length} / 30
+          {chapters.length} / {MAX_CHAPTERS}
         </span>
       </div>
 
       <p className="mt-2 text-sm leading-relaxed text-muted">
         Explore the chapters that make up your story.
       </p>
+
+      {!published && (
+        <div className="mt-5">
+          <Button
+            className="w-full"
+            onClick={onCreate}
+            disabled={disabled || chapters.length >= MAX_CHAPTERS}
+          >
+            + Add chapter
+          </Button>
+
+          {chapters.length >= MAX_CHAPTERS && (
+            <p className="mt-2 text-sm text-muted">You have reached the 30-chapter limit.</p>
+          )}
+        </div>
+      )}
 
       {chapters.length === 0 ? (
         <div className="mt-6 rounded-xl border border-dashed border-line p-5 text-center">
@@ -58,8 +87,9 @@ function ChapterList({ chapters, selectedChapterId, startChapterId, onSelect }) 
                 key={chapter.id}
                 type="button"
                 aria-pressed={selected}
+                disabled={disabled}
                 onClick={() => onSelect(chapter.id)}
-                className={`min-h-16 w-full rounded-xl border p-4 text-left transition ${
+                className={`min-h-16 w-full rounded-xl border p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${
                   selected ? 'border-plum bg-lilac' : 'border-line bg-white hover:border-plum'
                 }`}
               >
@@ -91,7 +121,16 @@ function ChapterList({ chapters, selectedChapterId, startChapterId, onSelect }) 
   );
 }
 
-function ChapterContent({ chapter, chapters, choices, published }) {
+function ChapterContent({
+  chapter,
+  chapters,
+  choices,
+  published,
+  disabled,
+  onCreate,
+  onEdit,
+  onDelete,
+}) {
   if (!chapter) {
     return (
       <EmptyState
@@ -100,6 +139,13 @@ function ChapterContent({ chapter, chapters, choices, published }) {
           published
             ? 'There are no available chapters to display.'
             : 'Create your first chapter to begin building your branching adventure.'
+        }
+        action={
+          !published && (
+            <Button onClick={onCreate} disabled={disabled}>
+              Create your first chapter
+            </Button>
+          )
         }
       />
     );
@@ -112,7 +158,21 @@ function ChapterContent({ chapter, chapters, choices, published }) {
   return (
     <div className="min-w-0 space-y-6">
       <Card>
-        <p className="text-sm font-semibold text-plum">Chapter content</p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm font-semibold text-plum">Chapter content</p>
+
+          {!published && (
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" onClick={() => onEdit(chapter)} disabled={disabled}>
+                Edit chapter
+              </Button>
+
+              <Button variant="danger" onClick={() => onDelete(chapter)} disabled={disabled}>
+                Delete chapter
+              </Button>
+            </div>
+          )}
+        </div>
 
         <h2 className="mt-3 break-words font-serif text-3xl text-ink">{chapter.title}</h2>
 
@@ -166,12 +226,24 @@ function ChapterContent({ chapter, chapters, choices, published }) {
   );
 }
 
-function EditorWorkspace({ graph }) {
+function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
   const { story, chapters, choices } = graph;
 
   const [selectedChapterId, setSelectedChapterId] = useState(null);
 
+  const [formMode, setFormMode] = useState(null);
+  const [editingChapter, setEditingChapter] = useState(null);
+
+  const [chapterToDelete, setChapterToDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
+
+  const deleteLock = useRef(false);
+
   const published = story.status === 'published';
+
+  const busy = refreshing || Boolean(refreshError) || deleting;
 
   const selectedChapter =
     chapters.find((chapter) => chapter.id === selectedChapterId) ||
@@ -182,6 +254,111 @@ function EditorWorkspace({ graph }) {
   const endingCount = chapters.filter((chapter) => chapter.isEnding).length;
 
   const startChapter = chapters.find((chapter) => chapter.id === story.startChapterId);
+
+  const editingChapterHasChoices = choices.some(
+    (choice) => choice.chapterId === editingChapter?.id,
+  );
+
+  const incomingChoiceCount = chapterToDelete
+    ? choices.filter((choice) => choice.targetChapterId === chapterToDelete.id).length
+    : 0;
+
+  const outgoingChoiceCount = chapterToDelete
+    ? choices.filter((choice) => choice.chapterId === chapterToDelete.id).length
+    : 0;
+
+  function openCreateForm() {
+    if (published || busy || formMode || chapters.length >= MAX_CHAPTERS) {
+      return;
+    }
+
+    setSuccessMessage('');
+    setEditingChapter(null);
+    setFormMode('create');
+  }
+
+  function openEditForm(chapter) {
+    if (published || busy || formMode) {
+      return;
+    }
+
+    setSuccessMessage('');
+    setEditingChapter(chapter);
+    setFormMode('edit');
+  }
+
+  function closeForm() {
+    setFormMode(null);
+    setEditingChapter(null);
+  }
+
+  function handleChapterSaved(savedChapter) {
+    const creating = formMode === 'create';
+
+    const savedTitle = savedChapter?.title || editingChapter?.title || 'Your chapter';
+
+    if (savedChapter?.id) {
+      setSelectedChapterId(savedChapter.id);
+    }
+
+    closeForm();
+
+    setSuccessMessage(
+      creating
+        ? `"${savedTitle}" was created successfully.`
+        : `"${savedTitle}" was updated successfully.`,
+    );
+
+    onRefresh();
+  }
+
+  function requestDelete(chapter) {
+    if (published || busy || formMode) {
+      return;
+    }
+
+    setSuccessMessage('');
+    setDeleteError('');
+    setChapterToDelete(chapter);
+  }
+
+  function cancelDelete() {
+    if (!deleteLock.current) {
+      setChapterToDelete(null);
+      setDeleteError('');
+    }
+  }
+
+  async function confirmDelete() {
+    if (published || !chapterToDelete || deleteLock.current) {
+      return;
+    }
+
+    const chapter = chapterToDelete;
+
+    deleteLock.current = true;
+    setDeleting(true);
+    setDeleteError('');
+
+    try {
+      await storiesApi.deleteChapter(chapter.id);
+
+      setChapterToDelete(null);
+
+      if (selectedChapter?.id === chapter.id) {
+        setSelectedChapterId(null);
+      }
+
+      setSuccessMessage(`"${chapter.title}" was deleted successfully.`);
+
+      onRefresh();
+    } catch (error) {
+      setDeleteError(error.message || 'The chapter could not be deleted.');
+    } finally {
+      deleteLock.current = false;
+      setDeleting(false);
+    }
+  }
 
   return (
     <>
@@ -198,6 +375,28 @@ function EditorWorkspace({ graph }) {
             Published chapters and choices are locked. You can still edit story details from My
             Stories.
           </Alert>
+        </div>
+      )}
+
+      {successMessage && (
+        <div className="mb-6">
+          <Alert variant="success">{successMessage}</Alert>
+        </div>
+      )}
+
+      {refreshing && (
+        <div className="mb-6">
+          <Alert variant="info">Refreshing story information...</Alert>
+        </div>
+      )}
+
+      {refreshError && (
+        <div className="mb-6">
+          <ErrorState
+            title="Story information could not be refreshed"
+            message={refreshError.message}
+            onRetry={onRefresh}
+          />
         </div>
       )}
 
@@ -223,29 +422,114 @@ function EditorWorkspace({ graph }) {
             chapters={chapters}
             selectedChapterId={selectedChapter?.id}
             startChapterId={story.startChapterId}
+            published={published}
+            disabled={busy || Boolean(formMode)}
             onSelect={setSelectedChapterId}
+            onCreate={openCreateForm}
           />
         </aside>
 
-        <section className="min-w-0" aria-label="Selected chapter">
-          <ChapterContent
-            chapter={selectedChapter}
-            chapters={chapters}
-            choices={choices}
-            published={published}
-          />
+        <section className="min-w-0" aria-label="Selected chapter" aria-busy={refreshing}>
+          {formMode && !published ? (
+            <ChapterForm
+              key={editingChapter?.id || 'new-chapter'}
+              storyId={story.id}
+              chapter={editingChapter}
+              hasChoices={editingChapterHasChoices}
+              onSaved={handleChapterSaved}
+              onCancel={closeForm}
+            />
+          ) : (
+            <ChapterContent
+              chapter={selectedChapter}
+              chapters={chapters}
+              choices={choices}
+              published={published}
+              disabled={busy}
+              onCreate={openCreateForm}
+              onEdit={openEditForm}
+              onDelete={requestDelete}
+            />
+          )}
         </section>
       </div>
+
+      <ConfirmDialog
+        open={Boolean(chapterToDelete)}
+        title="Delete this chapter?"
+        description={
+          chapterToDelete
+            ? `"${chapterToDelete.title}" will be permanently deleted. This will also remove ${incomingChoiceCount} incoming and ${outgoingChoiceCount} outgoing choices. ${
+                chapterToDelete.id === story.startChapterId
+                  ? 'Your story will no longer have a starting chapter. '
+                  : ''
+              }This action cannot be undone.${deleteError ? ` ${deleteError}` : ''}`
+            : undefined
+        }
+        confirmLabel="Delete chapter"
+        cancelLabel="Keep chapter"
+        variant="danger"
+        pending={deleting}
+        onConfirm={confirmDelete}
+        onCancel={cancelDelete}
+      />
     </>
   );
 }
 
-export function StoryEditorPage() {
-  const { storyId } = useParams();
-
+function StoryEditorContent({ storyId }) {
   const loadEditor = useCallback((signal) => storiesApi.getEditor(storyId, { signal }), [storyId]);
 
   const editorQuery = useApiQuery(loadEditor);
+
+  const [previousGraph, setPreviousGraph] = useState(null);
+
+  if (editorQuery.data && editorQuery.data !== previousGraph) {
+    setPreviousGraph(editorQuery.data);
+  }
+
+  const graph = editorQuery.data || previousGraph;
+
+  if (editorQuery.error?.status === 404) {
+    return (
+      <EmptyState
+        title="Story not found"
+        description="This story does not exist or you do not have access to it."
+        action={<ButtonLink to="/my-stories">Return to my stories</ButtonLink>}
+      />
+    );
+  }
+
+  if (graph) {
+    return (
+      <EditorWorkspace
+        graph={graph}
+        onRefresh={editorQuery.retry}
+        refreshing={editorQuery.loading}
+        refreshError={editorQuery.error}
+      />
+    );
+  }
+
+  if (editorQuery.loading) {
+    return <LoadingState message="Loading your story editor..." />;
+  }
+
+  if (editorQuery.error) {
+    return (
+      <ErrorState
+        title="Story editor could not be loaded"
+        message={editorQuery.error.message}
+        onRetry={editorQuery.retry}
+      />
+    );
+  }
+
+  return <EmptyState title="Story unavailable" description="No story information was returned." />;
+}
+
+export function StoryEditorPage() {
+  const { storyId } = useParams();
 
   return (
     <div className="page-width py-10 sm:py-16">
@@ -255,25 +539,7 @@ export function StoryEditorPage() {
         </ButtonLink>
       </div>
 
-      {editorQuery.loading ? (
-        <LoadingState message="Loading your story editor..." />
-      ) : editorQuery.error?.status === 404 ? (
-        <EmptyState
-          title="Story not found"
-          description="This story does not exist or you do not have access to it."
-          action={<ButtonLink to="/my-stories">Return to my stories</ButtonLink>}
-        />
-      ) : editorQuery.error ? (
-        <ErrorState
-          title="Story editor could not be loaded"
-          message={editorQuery.error.message}
-          onRetry={editorQuery.retry}
-        />
-      ) : editorQuery.data ? (
-        <EditorWorkspace key={storyId} graph={editorQuery.data} />
-      ) : (
-        <EmptyState title="Story unavailable" description="No story information was returned." />
-      )}
+      <StoryEditorContent key={storyId} storyId={storyId} />
     </div>
   );
 }
