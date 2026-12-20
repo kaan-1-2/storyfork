@@ -22,6 +22,7 @@ import { StoryDetailsPage } from './pages/story-details-page.jsx';
 import { MyStoriesPage } from './pages/my-stories-page.jsx';
 import { StoryEditorPage } from './pages/story-editor-page.jsx';
 import { ReaderPage } from './pages/reader-page.jsx';
+import { AdminPage } from './pages/admin-page.jsx';
 
 function AuthLayout() {
   return (
@@ -66,7 +67,7 @@ const router = createBrowserRouter(
         </Route>
 
         <Route element={<ProtectedRoute admin />}>
-          <Route path="admin" element={<ComingSoonPage />} />
+          <Route path="admin" element={<AdminPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />
