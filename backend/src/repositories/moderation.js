@@ -22,6 +22,8 @@ const sources = {
     from: 'community_parts x JOIN community_starters cs ON cs.id = x.starter_id',
     scope: "x.status = 'published' AND cs.status = 'published'",
     newestFirst: 'x.created_at DESC, x.id ASC',
+    // Continuations often share short titles, so rows also name their opening.
+    extraColumns: `, json_build_object('id', cs.id, 'title', cs.title) AS "communityStory"`,
   },
 };
 
@@ -65,6 +67,7 @@ export function createModerationRepository(pool) {
           'displayName', u.display_name
         ) AS author,
         x.moderation_reason AS reason
+        ${source.extraColumns ?? ''}
       FROM ${source.from}
       JOIN users u ON u.id = x.author_id
       WHERE ${where}
@@ -84,6 +87,7 @@ export function createModerationRepository(pool) {
         hiddenAt: row.hiddenAt,
         author: row.author,
         reason: row.reason,
+        ...(row.communityStory ? { communityStory: row.communityStory } : {}),
       })),
       pagination: {
         page,

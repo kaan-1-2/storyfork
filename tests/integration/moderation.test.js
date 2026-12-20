@@ -473,8 +473,21 @@ test('continuations can be hidden and leave the available part count', async () 
         hiddenAt: true,
         author: { id: demoIds.memberB, displayName: 'Rowan Ash' },
         reason: 'Contains offensive language',
+        communityStory: { id: demoIds.stationOpening, title: 'The Last Train at 03:17' },
       },
     );
+
+    const forestRows = await list('resourceType=community-part&q=footbridge').expect(200);
+
+    assert.deepEqual(forestRows.body.data[0].communityStory, {
+      id: demoIds.forestOpening,
+      title: 'The Map That Remembered',
+    });
+
+    const openingRows = await list('resourceType=community-story').expect(200);
+
+    assert.ok(openingRows.body.data.length > 0);
+    assert.ok(openingRows.body.data.every((item) => !('communityStory' in item)));
 
     await moderate('community-part', parts.letTrainPass, { hidden: false }).expect(200);
 
