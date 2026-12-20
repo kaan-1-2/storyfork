@@ -1,5 +1,7 @@
+import { availableOpening, availablePart } from './community-availability.js';
+
 // An opening is publicly available only when it is published and not hidden by moderation.
-const publicOpening = "cs.status = 'published' AND cs.hidden_at IS NULL";
+const publicOpening = availableOpening('cs');
 
 // partCount counts only available continuations; hidden or deleted parts are excluded.
 const summaryColumns = `
@@ -17,8 +19,7 @@ const summaryColumns = `
     SELECT COUNT(*)::int
     FROM community_parts p
     WHERE p.starter_id = cs.id
-      AND p.status = 'published'
-      AND p.hidden_at IS NULL
+      AND ${availablePart('p')}
   ) AS "partCount"
 `;
 

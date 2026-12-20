@@ -1,4 +1,5 @@
 import { withTransaction } from './database.js';
+import { availablePart, lockOpening } from './community-availability.js';
 import { AppError } from '../middleware/errors.js';
 
 // Management views include drafts and hidden openings, but never logically deleted ones.
@@ -22,8 +23,7 @@ const managementColumns = `
     SELECT COUNT(*)::int
     FROM community_parts p
     WHERE p.starter_id = cs.id
-      AND p.status = 'published'
-      AND p.hidden_at IS NULL
+      AND ${availablePart('p')}
   ) AS "partCount",
   EXISTS (
     SELECT 1
@@ -53,21 +53,6 @@ export function createCommunityAdminRepository(pool) {
       JOIN users u ON u.id = cs.author_id
       WHERE cs.id = $1
         AND cs.status <> 'deleted'
-      `,
-      [id],
-    );
-
-    return result.rows[0] ?? null;
-  }
-
-  // Opening writes and the first contribution (SF-07) share this row lock.
-  async function lockOpening(client, id) {
-    const result = await client.query(
-      `
-      SELECT id, status, opening_body
-      FROM community_starters
-      WHERE id = $1
-      FOR UPDATE
       `,
       [id],
     );
