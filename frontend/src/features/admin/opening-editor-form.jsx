@@ -390,7 +390,7 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
             required={!bodyLocked}
             readOnly={bodyLocked}
             disabled={pending}
-            className={`font-serif leading-relaxed ${bodyLocked ? 'bg-paper' : ''}`}
+            className="font-serif leading-relaxed read-only:bg-paper"
           />
 
           <div className="flex flex-wrap justify-end gap-3 border-t border-line pt-6">
@@ -423,7 +423,11 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
 
           <div className="mt-5 flex flex-wrap gap-3">
             {draft && (
-              <Button onClick={() => openDialog('publish')} disabled={pending || isDirty}>
+              <Button
+                onClick={() => openDialog('publish')}
+                disabled={pending || isDirty}
+                className={isDirty && !pending ? 'disabled:cursor-not-allowed' : ''}
+              >
                 Publish opening
               </Button>
             )}
