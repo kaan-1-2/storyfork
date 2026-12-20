@@ -6,6 +6,7 @@ import { projectRoot } from './config.js';
 import { foundationRoutes } from './routes/foundation.js';
 import { branchingRoutes } from './routes/branching.js';
 import { communityRoutes } from './routes/community.js';
+import { communityAdminRoutes } from './routes/community-admin.js';
 import { requestContext, rejectSafeMethodBodies } from './middleware/request-context.js';
 import { notFound, errorHandler } from './middleware/errors.js';
 import { createAuthentication } from './authentication.js';
@@ -45,6 +46,7 @@ export function createApp({
 
   api.use(branchingRoutes(pool));
   api.use(communityRoutes(pool));
+  api.use(communityAdminRoutes(pool));
   api.use(foundationRoutes(pool));
 
   app.use('/api/v1', api);
