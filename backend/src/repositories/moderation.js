@@ -135,6 +135,8 @@ export function createModerationRepository(pool) {
 
       if (!target) notFound();
 
+      // Every hide or unhide records who acted (moderated_by) and when (updated_at), so the
+      // last moderation action stays known after hidden_at is cleared.
       if (hidden) {
         // Hiding again updates the reason and moderator but keeps the first hidden time.
         const result = await client.query(
@@ -142,7 +144,8 @@ export function createModerationRepository(pool) {
           UPDATE ${table}
           SET hidden_at = COALESCE(hidden_at, now()),
               moderation_reason = $2,
-              moderated_by = $3
+              moderated_by = $3,
+              updated_at = now()
           WHERE id = $1
           RETURNING hidden_at AS "hiddenAt", moderation_reason AS reason
           `,
@@ -161,7 +164,8 @@ export function createModerationRepository(pool) {
         UPDATE ${table}
         SET hidden_at = NULL,
             moderation_reason = NULL,
-            moderated_by = $2
+            moderated_by = $2,
+            updated_at = now()
         WHERE id = $1
         RETURNING hidden_at AS "hiddenAt", moderation_reason AS reason
         `,

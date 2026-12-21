@@ -6,18 +6,7 @@ import { useUnsavedChanges } from '../../hooks/use-unsaved-changes.js';
 import { ConfirmDialog } from '../../components/confirm-dialog.jsx';
 import { SelectField, TextAreaField, TextField } from '../../components/forms.jsx';
 import { Alert, Button, ButtonLink, Card, PageHeader, StatusBadge } from '../../components/ui.jsx';
-
-const FIELDS = ['title', 'description', 'genre', 'coverKey', 'openingBody'];
-
-function toForm(opening) {
-  return {
-    title: opening?.title ?? '',
-    description: opening?.description ?? '',
-    genre: opening?.genre ?? '',
-    coverKey: opening?.coverKey ?? '',
-    openingBody: opening?.openingBody ?? '',
-  };
-}
+import { changedFields, hasUnsavedWork, keepRejectedText, toForm } from './opening-editor-state.js';
 
 // Counts characters the same way as the backend (Unicode code points after trimming).
 function length(value) {
@@ -42,13 +31,16 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
   const [dialog, setDialog] = useState(null);
   const [dialogError, setDialogError] = useState('');
   const [lockedByServer, setLockedByServer] = useState(false);
+  // The opening text the server refused after a member contributed; kept until discarded.
+  const [rejectedBody, setRejectedBody] = useState(null);
+  const [copyState, setCopyState] = useState('');
   const [exit, setExit] = useState(null);
 
   const busy = useRef(false);
 
   const draft = creating || current.status === 'draft';
   const bodyLocked = Boolean(current?.hasContributions) || lockedByServer;
-  const isDirty = !exit && FIELDS.some((field) => values[field] !== saved[field]);
+  const isDirty = !exit && hasUnsavedWork(values, saved, rejectedBody);
 
   const navigation = useUnsavedChanges(isDirty, pending);
 
@@ -92,25 +84,6 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
     }
 
     return nextErrors;
-  }
-
-  // PATCH sends only what changed, and never the opening text once it is locked.
-  function changedFields() {
-    const payload = {};
-
-    for (const field of ['title', 'description', 'openingBody']) {
-      if (field === 'openingBody' && bodyLocked) continue;
-
-      if (values[field].trim() !== saved[field].trim()) payload[field] = values[field].trim();
-    }
-
-    if (values.genre !== saved.genre) payload.genre = values.genre;
-
-    if ((values.coverKey || null) !== (saved.coverKey || null)) {
-      payload.coverKey = values.coverKey || null;
-    }
-
-    return payload;
   }
 
   function acceptServerCopy(updated) {
@@ -158,7 +131,7 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
         return;
       }
 
-      const payload = changedFields();
+      const payload = changedFields(values, saved, bodyLocked);
 
       if (Object.keys(payload).length === 0) {
         setValues(saved);
@@ -168,13 +141,34 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
       acceptServerCopy(await adminApi.updateOpening(current.id, payload));
       setSuccessMessage('Your changes were saved.');
     } catch (error) {
-      if (error.code === 'OPENING_LOCKED') setLockedByServer(true);
+      if (error.code === 'OPENING_LOCKED') {
+        const kept = keepRejectedText({ values, saved, rejectedBody });
+
+        setValues(kept.values);
+        setRejectedBody(kept.rejectedBody);
+        setLockedByServer(true);
+      }
 
       setRequestError(error.message || 'The opening could not be saved. Try again.');
     } finally {
       busy.current = false;
       setPending(false);
     }
+  }
+
+  async function copyRejectedText() {
+    try {
+      await navigator.clipboard.writeText(rejectedBody);
+      setCopyState('copied');
+    } catch {
+      setCopyState('failed');
+    }
+  }
+
+  // The refused text disappears only when the admin explicitly discards it.
+  function discardRejectedText() {
+    setRejectedBody(null);
+    setCopyState('');
   }
 
   function openDialog(type) {
@@ -267,7 +261,7 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
         {bodyLocked && (
           <Alert variant="info" title="Opening text is locked">
             {lockedByServer
-              ? 'A member contributed while you were editing, so the opening text can no longer change. Your text is still in the box below if you want to copy it.'
+              ? 'A member contributed while you were editing, so the opening text can no longer change. Your unsaved version is kept below the opening text until you discard it.'
               : 'Members have already continued this opening, so its text can no longer change. You can still edit the title, description, genre, and cover.'}
           </Alert>
         )}
@@ -392,6 +386,47 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
             disabled={pending}
             className="font-serif leading-relaxed read-only:bg-paper"
           />
+
+          {rejectedBody !== null && (
+            <section
+              aria-labelledby="rejected-text-title"
+              className="space-y-3 rounded-xl border border-amber-700 bg-amber-50 p-4"
+            >
+              <h3 id="rejected-text-title" className="font-semibold text-amber-950">
+                Your unsaved opening text
+              </h3>
+
+              <p className="text-sm leading-relaxed text-amber-950">
+                It could not be saved because the opening is now locked. Copy it if you want to keep
+                it. It stays here until you discard it.
+              </p>
+
+              <TextAreaField
+                label="Your version"
+                name="rejectedOpeningBody"
+                value={rejectedBody}
+                rows={8}
+                readOnly
+                className="font-serif leading-relaxed read-only:bg-paper"
+              />
+
+              <div className="flex flex-wrap gap-3">
+                <Button variant="secondary" onClick={copyRejectedText}>
+                  {copyState === 'copied' ? 'Copied' : 'Copy text'}
+                </Button>
+
+                <Button variant="danger" onClick={discardRejectedText}>
+                  Discard my text
+                </Button>
+              </div>
+
+              {copyState === 'failed' && (
+                <p role="alert" className="text-sm font-medium text-danger">
+                  Copying is not available here. Select the text above and copy it manually.
+                </p>
+              )}
+            </section>
+          )}
 
           <div className="flex flex-wrap justify-end gap-3 border-t border-line pt-6">
             <ButtonLink to="/admin" variant="secondary">
