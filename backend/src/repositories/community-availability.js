@@ -42,7 +42,7 @@ export async function lockOpening(client, id) {
 export async function lockPart(client, id) {
   const result = await client.query(
     `
-    SELECT id, starter_id, parent_part_id, status, hidden_at
+    SELECT id, starter_id, parent_part_id, author_id, depth, is_ending, status, hidden_at
     FROM community_parts
     WHERE id = $1
     FOR UPDATE
