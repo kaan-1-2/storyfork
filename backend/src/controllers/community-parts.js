@@ -20,9 +20,21 @@ export function communityPartControllers(pool) {
     res.status(result.status).json(result.body);
   }
 
+  async function update(req, res) {
+    const part = await service.update(req.params.id, req.user.id, req.body);
+    res.status(200).json({ data: part });
+  }
+
+  async function remove(req, res) {
+    await service.remove(req.params.id, req.user.id);
+    res.status(204).end();
+  }
+
   return {
     listChildren,
     getPath,
     create,
+    update,
+    remove,
   };
 }

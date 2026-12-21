@@ -343,9 +343,104 @@ export function createCommunityPartRepository(pool) {
     });
   }
 
+  // Locks the opening, then the part. Someone else's part looks missing (404), the same
+  // answer the shared requireOwner check gives; admins moderate but never rewrite.
+  async function lockOwnPart(client, partId, userId) {
+    // A part never moves to another opening, so reading its opening first is safe.
+    const owner = await client.query('SELECT starter_id FROM community_parts WHERE id = $1', [
+      partId,
+    ]);
+
+    if (!owner.rows[0]) notFound();
+
+    const opening = await lockOpening(client, owner.rows[0].starter_id);
+
+    if (!opening || opening.status !== 'published' || opening.hidden_at !== null) notFound();
+
+    const part = await lockPart(client, partId);
+
+    if (!part || part.author_id !== userId) notFound();
+
+    return part;
+  }
+
+  // Any child ever written locks editing, including hidden and deleted children.
+  async function hasAnyChild(client, part) {
+    const result = await client.query(
+      `
+      SELECT EXISTS (
+        SELECT 1 FROM community_parts WHERE starter_id = $1 AND parent_part_id = $2
+      ) AS "exists"
+      `,
+      [part.starter_id, part.id],
+    );
+
+    return result.rows[0].exists;
+  }
+
+  async function update(userId, partId, changes) {
+    return withTransaction(pool, async (client) => {
+      const part = await lockOwnPart(client, partId, userId);
+
+      if (part.status !== 'published' || part.hidden_at !== null) notFound();
+
+      if (await hasAnyChild(client, part)) {
+        throw new AppError(
+          409,
+          'PART_LOCKED',
+          'This part already has a continuation, so it can no longer change.',
+        );
+      }
+
+      const isEnding = changes.isEnding ?? part.is_ending;
+
+      if (part.depth === MAX_DEPTH && !isEnding) {
+        rejected('MAX_DEPTH_REACHED', 'A part at the last allowed level must be an ending.');
+      }
+
+      const columns = { title: 'title', body: 'body', isEnding: 'is_ending' };
+      const values = [partId];
+      const assignments = [];
+
+      for (const [field, value] of Object.entries(changes)) {
+        values.push(value);
+        assignments.push(`${columns[field]} = $${values.length}`);
+      }
+
+      await client.query(
+        `
+        UPDATE community_parts
+        SET ${assignments.join(', ')}, updated_at = now()
+        WHERE id = $1
+        `,
+        values,
+      );
+
+      return toPart(await readPart(client, partId), userId);
+    });
+  }
+
+  // Logical deletion: the row stays so descendants keep their place, and the public
+  // view shows a placeholder. Moderation fields stay as an audit trail.
+  async function remove(userId, partId) {
+    await withTransaction(pool, async (client) => {
+      const part = await lockOwnPart(client, partId, userId);
+
+      // Repeating an own delete is safe and keeps answering 204.
+      if (part.status === 'deleted') return;
+
+      await client.query(
+        "UPDATE community_parts SET status = 'deleted', updated_at = now() WHERE id = $1",
+        [partId],
+      );
+    });
+  }
+
   return {
     listChildren,
     listAncestry,
     create,
+    update,
+    remove,
   };
 }

@@ -98,6 +98,34 @@ function validateCreateBody(body) {
   };
 }
 
+const EDIT_FIELDS = ['title', 'body', 'isEnding'];
+
+// An edit may change the text and the ending flag only; a part never moves to a new parent.
+function validateEditBody(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    invalid('A JSON object is required.');
+  }
+
+  const keys = Object.keys(body);
+
+  if (!keys.length || keys.some((key) => !EDIT_FIELDS.includes(key))) {
+    invalid(`Send at least one of these fields: ${EDIT_FIELDS.join(', ')}.`);
+  }
+
+  const changes = {};
+
+  if ('title' in body) changes.title = readText(body.title, 'Title', 1, 120);
+  if ('body' in body) changes.body = readText(body.body, 'Body', 80, 3000);
+
+  if ('isEnding' in body) {
+    if (typeof body.isEnding !== 'boolean') invalid('isEnding must be true or false.');
+
+    changes.isEnding = body.isEnding;
+  }
+
+  return changes;
+}
+
 export function createCommunityPartService(pool) {
   const repository = createCommunityPartRepository(pool);
   const openings = createCommunityRepository(pool);
@@ -142,9 +170,23 @@ export function createCommunityPartService(pool) {
     return repository.create(userId, openingId.toLowerCase(), validateCreateBody(body));
   }
 
+  async function update(partId, userId, body) {
+    validateId(partId, 'part ID');
+
+    return repository.update(userId, partId.toLowerCase(), validateEditBody(body));
+  }
+
+  async function remove(partId, userId) {
+    validateId(partId, 'part ID');
+
+    await repository.remove(userId, partId.toLowerCase());
+  }
+
   return {
     listChildren,
     getPath,
     create,
+    update,
+    remove,
   };
 }

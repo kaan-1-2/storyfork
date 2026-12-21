@@ -102,11 +102,11 @@ async function login(agent, email, password) {
   return response.body.data.csrfToken;
 }
 
-const agents = () => ({ anonymous, mira, rowan, admin });
-
 function write(who, openingId, body) {
-  return agents()
-    [who].post(`${prefix}/community-stories/${openingId}/parts`)
+  const agent = { anonymous, mira, rowan, admin }[who];
+
+  return agent
+    .post(`${prefix}/community-stories/${openingId}/parts`)
     .set('Origin', origin)
     .set('X-CSRF-Token', tokens[who])
     .send(body);
@@ -203,8 +203,11 @@ test('only signed-in users with a valid CSRF token can write', async () => {
 
 test('the body is validated and client-controlled fields are rejected', async () => {
   const openingId = await insertOpening();
-  const { parentPartId: _parent, ...withoutParent } = draft();
-  const { clientRequestId: _key, ...withoutKey } = draft();
+  const withoutParent = draft();
+  const withoutKey = draft();
+
+  delete withoutParent.parentPartId;
+  delete withoutKey.clientRequestId;
 
   const invalidBodies = [
     {},
