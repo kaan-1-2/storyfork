@@ -121,7 +121,8 @@ function list(query) {
 async function auditRow(table, id) {
   const result = await pool.query(
     `
-    SELECT status, hidden_at, moderation_reason, moderated_by, updated_at
+    SELECT status, hidden_at, moderation_reason, moderated_by, updated_at,
+      updated_at::text AS updated_text
     FROM ${table}
     WHERE id = $1
     `,
@@ -129,6 +130,16 @@ async function auditRow(table, id) {
   );
 
   return result.rows[0];
+}
+
+// Compares in PostgreSQL so microsecond timestamps are not rounded to JavaScript milliseconds.
+async function updatedAfter(table, id, previousText) {
+  const result = await pool.query(
+    `SELECT updated_at > $2::timestamptz AS later FROM ${table} WHERE id = $1`,
+    [id, previousText],
+  );
+
+  return result.rows[0].later;
 }
 
 async function partCount(openingId) {
@@ -251,7 +262,7 @@ test('hiding a story records the audit fields and removes it from public routes'
     assert.equal(audit.status, 'published');
     assert.equal(audit.moderated_by, demoIds.admin);
     assert.equal(audit.moderation_reason, 'Contains a spoiler for another story.');
-    assert.equal(audit.updated_at.toISOString(), before.updated_at.toISOString());
+    assert.equal(await updatedAfter('stories', demoIds.publishedStory, before.updated_text), true);
 
     await anonymous.get(`${prefix}/stories/${demoIds.publishedStory}`).expect(404);
 
@@ -283,6 +294,10 @@ test('hiding a story records the audit fields and removes it from public routes'
     assert.equal(rehidden.body.data.reason, 'Updated moderation reason.');
     assert.equal(rehidden.body.data.hiddenAt, hidden.body.data.hiddenAt);
 
+    const rehiddenAudit = await auditRow('stories', demoIds.publishedStory);
+
+    assert.equal(await updatedAfter('stories', demoIds.publishedStory, audit.updated_text), true);
+
     const unhidden = await moderate('story', demoIds.publishedStory, { hidden: false }).expect(200);
 
     assert.deepEqual(unhidden.body.data, {
@@ -298,9 +313,21 @@ test('hiding a story records the audit fields and removes it from public routes'
     assert.equal(cleared.moderation_reason, null);
     assert.equal(cleared.moderated_by, demoIds.admin);
 
+    // Regression: the time of the last moderation action survives the unhide.
+    assert.equal(
+      await updatedAfter('stories', demoIds.publishedStory, rehiddenAudit.updated_text),
+      true,
+    );
+
     await anonymous.get(`${prefix}/stories/${demoIds.publishedStory}`).expect(200);
 
+    // Unhiding content that is already visible is not a moderation action.
     await moderate('story', demoIds.publishedStory, { hidden: false }).expect(200);
+
+    assert.equal(
+      (await auditRow('stories', demoIds.publishedStory)).updated_text,
+      cleared.updated_text,
+    );
   } finally {
     await pool.query(
       `
@@ -489,9 +516,19 @@ test('continuations can be hidden and leave the available part count', async () 
     assert.ok(openingRows.body.data.length > 0);
     assert.ok(openingRows.body.data.every((item) => !('communityStory' in item)));
 
+    const hiddenAudit = await auditRow('community_parts', parts.letTrainPass);
+
     await moderate('community-part', parts.letTrainPass, { hidden: false }).expect(200);
 
     assert.equal(await partCount(demoIds.stationOpening), 4);
+    assert.equal(
+      await updatedAfter('community_parts', parts.letTrainPass, hiddenAudit.updated_text),
+      true,
+    );
+    assert.equal(
+      (await auditRow('community_parts', parts.letTrainPass)).moderated_by,
+      demoIds.admin,
+    );
   } finally {
     await pool.query(
       `

@@ -14,7 +14,7 @@
 
 - `/admin` with Openings and Moderation tabs (arrow-key navigation, selected tab kept in the URL).
 - Openings tab: opening cards with status filter, pagination, and publish/delete confirmations.
-- `/admin/openings/new` and `/admin/openings/:openingId`: editor with field validation, an unsaved-changes guard, publishing blocked while changes are unsaved, and a read-only body once members have contributed.
+- `/admin/openings/new` and `/admin/openings/:openingId`: editor with field validation, an unsaved-changes guard, publishing blocked while changes are unsaved, and a read-only body once members have contributed. If a member contributes while the admin is editing, the refused opening text moves to a separate read-only box with Copy and Discard buttons; later saves never erase it, and it disappears only when the admin discards it.
 - Moderation tab: content type, visibility filter, title search, the opening of each continuation, and a hide dialog with a required reason, character counter, and focus return.
 - Uses the shared API client, `ProtectedRoute admin`, and the shared UI components without modifying them.
 
@@ -30,7 +30,7 @@ These details are not spelled out in the contract; the implementation and tests 
 - `status:"published"` on a published opening changes nothing. Repeating DELETE returns 204; an unknown ID returns 404.
 - Moderation rows have `status` `published` or `hidden`. Stories and openings are ordered by newest `publishedAt`, parts by newest `createdAt`, each with an ID tie-breaker. Parts are listed only while their opening is published.
 - Hiding again keeps the first `hiddenAt` but updates the reason and moderator. Unhiding visible content changes nothing. Unhiding records the acting admin in `moderated_by`. A `reason` with `hidden:false` returns 400. Reasons are trimmed and counted in Unicode code points.
-- Moderation does not change `updated_at`, so an author's My stories order is not affected by moderation.
+- Every hide and unhide records the acting admin in `moderated_by` and the time of the action in `updated_at`, so the last moderation action stays known after `hidden_at` is cleared. Unhiding content that is already visible is not an action and changes nothing.
 - Drafts, deleted content, and parts of deleted openings return 404 from the moderation PATCH.
 - `community-part` moderation rows include `communityStory:{id,title}` (documented in `docs/api-contract.md`).
 
@@ -54,7 +54,7 @@ Windows 11, Node.js 24.24.0, npm 11.21.3, and PostgreSQL 18.7 (`SHOW server_vers
 | ----------------------------------------------------------------------- | ------------ |
 | Lint                                                                    | Passed       |
 | Format check                                                            | Passed       |
-| Unit tests                                                              | 27/27 passed |
+| Unit tests                                                              | 32/32 passed |
 | Integration tests (all suites)                                          | 74/74 passed |
 | SF-06 integration suites (`community`, `community-admin`, `moderation`) | 29/29 passed |
 | Production build                                                        | Passed       |
@@ -63,9 +63,18 @@ The SF-06 integration suites cover:
 
 - Public catalogue: draft, deleted, and hidden openings never public; literal case-insensitive search; genre filter; title order; pagination; malformed queries rejected; hidden parts excluded from `partCount`.
 - Admin management: anonymous 401, member 403, body role spoofing rejected, CSRF token and trusted Origin required, field validation and unknown fields rejected, drafts private, one-way publication, body lock before and after the first contribution, a body edit racing the first contribution, repeatable logical deletion, hidden openings in the management list.
-- Moderation: admin-only access and CSRF, query validation, hide and unhide for all three resource types, reason validation and trimming, audit fields (`hidden_at`, `moderation_reason`, `moderated_by`, unchanged `updated_at`), drafts and deleted or unknown targets return 404, parts of a deleted opening not listed, author-deleted parts never restored, descendants unaffected, `communityStory` on part rows only.
+- Moderation: admin-only access and CSRF, query validation, hide and unhide for all three resource types, reason validation and trimming, audit fields (`hidden_at`, `moderation_reason`, `moderated_by`, and `updated_at` advancing on every hide and unhide but not on a no-op unhide), drafts and deleted or unknown targets return 404, parts of a deleted opening not listed, author-deleted parts never restored, descendants unaffected, `communityStory` on part rows only.
 
 The race test was run three times in a row without failures.
+
+The unit suite `opening-editor-state` covers the editor's save rules: a refused opening text moves to its own copy, a later save sends only the other changed fields and never erases it, and only an explicit discard clears it.
+
+### Changes after review
+
+Kaan's review of PR #18 asked for two fixes, both covered by regression checks above:
+
+1. The opening editor erased the admin's refused text on the next save after a 409 `OPENING_LOCKED`. The text is now kept apart until the admin discards it (`frontend/src/features/admin/opening-editor-state.js`).
+2. Unhiding cleared `hidden_at` without recording when it happened. Hiding and unhiding now update `updated_at`.
 
 ### Manual verification
 
