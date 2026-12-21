@@ -154,6 +154,8 @@ Library `favorites` rows are StorySummary plus `{favoritedAt}`. `progress` rows 
 
 Moderation operates on published, non-deleted content only. Unhide clears the reason and hidden timestamp; deletion cannot be reversed here. Moderation responses and management views are private. Admin actions update moderator ID and audit timestamps. There is no public role-changing API.
 
+For `resourceType=community-part`, each moderation row also includes `communityStory:{id,title}` for the part's opening, so moderators can tell continuations with similar titles apart.
+
 ## Idempotency and concurrency
 
 `clientRequestId` is a UUID generated once per submit attempt and retained for retries. It is mandatory for playthrough creation, choice selection, and part creation. Store `(userId, operation, clientRequestId)`, a hash of the normalized request/route, response status/body, and resource ID atomically with the mutation. Same key and payload replay the original success; same key with different payload returns 409. Retain these records for the lifetime of the demo data. A replay never revives deleted content; unavailable resource replays return 404 instead of stored private content.
