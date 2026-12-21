@@ -14,8 +14,15 @@ export function communityPartControllers(pool) {
     res.status(200).json({ data: path });
   }
 
+  // A replayed retry answers with the stored status and body of the first success.
+  async function create(req, res) {
+    const result = await service.create(req.params.id, req.user.id, req.body);
+    res.status(result.status).json(result.body);
+  }
+
   return {
     listChildren,
     getPath,
+    create,
   };
 }

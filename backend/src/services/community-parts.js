@@ -50,6 +50,54 @@ function parseParentPartId(query) {
   return validateId(query.parentPartId, 'parent part ID');
 }
 
+const CREATE_FIELDS = ['parentPartId', 'title', 'body', 'isEnding', 'clientRequestId'];
+
+// Lengths count Unicode characters after trimming, like the database checks.
+function readText(value, label, min, max) {
+  if (typeof value !== 'string') invalid(`${label} must be text.`);
+
+  const text = value.trim();
+  const length = [...text].length;
+
+  if (text.includes('\u0000')) invalid(`${label} contains an invalid character.`);
+
+  if (length < min || length > max) {
+    invalid(`${label} must contain ${min}-${max} characters.`);
+  }
+
+  return text;
+}
+
+// The server decides author, depth, and status, so the client may send only these fields.
+function validateCreateBody(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    invalid('A JSON object is required.');
+  }
+
+  const keys = Object.keys(body);
+
+  if (
+    keys.some((key) => !CREATE_FIELDS.includes(key)) ||
+    CREATE_FIELDS.some((field) => !keys.includes(field))
+  ) {
+    invalid(`Send exactly these fields: ${CREATE_FIELDS.join(', ')}.`);
+  }
+
+  if (typeof body.isEnding !== 'boolean') invalid('isEnding must be true or false.');
+
+  return {
+    // null continues the opening itself; otherwise the parent is one of its parts.
+    parentPartId:
+      body.parentPartId === null
+        ? null
+        : validateId(body.parentPartId, 'parent part ID').toLowerCase(),
+    title: readText(body.title, 'Title', 1, 120),
+    body: readText(body.body, 'Body', 80, 3000),
+    isEnding: body.isEnding,
+    clientRequestId: validateId(body.clientRequestId, 'client request ID').toLowerCase(),
+  };
+}
+
 export function createCommunityPartService(pool) {
   const repository = createCommunityPartRepository(pool);
   const openings = createCommunityRepository(pool);
@@ -88,8 +136,15 @@ export function createCommunityPartService(pool) {
     };
   }
 
+  async function create(openingId, userId, body) {
+    validateId(openingId, 'community story ID');
+
+    return repository.create(userId, openingId.toLowerCase(), validateCreateBody(body));
+  }
+
   return {
     listChildren,
     getPath,
+    create,
   };
 }

@@ -1,4 +1,94 @@
-import { availableOpening, availablePart, partPublicStatus } from './community-availability.js';
+import { createHash } from 'node:crypto';
+
+import { withTransaction } from './database.js';
+import {
+  availableOpening,
+  availablePart,
+  partPublicStatus,
+  lockOpening,
+  lockPart,
+} from './community-availability.js';
+import { AppError } from '../middleware/errors.js';
+
+const MAX_DEPTH = 20;
+const CREATE_OPERATION = 'community.part.create';
+
+function notFound() {
+  throw new AppError(404, 'NOT_FOUND', 'The requested resource was not found.');
+}
+
+function rejected(code, message) {
+  throw new AppError(400, code, message);
+}
+
+// Same idempotency protocol as the SF-05 playthrough routes: one row per
+// (user, operation, clientRequestId), written in the same transaction as the part,
+// so a failed attempt leaves nothing behind and an exact retry replays the success.
+async function claimRequest(client, userId, operation, clientRequestId, payload) {
+  const requestHash = createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+
+  const inserted = await client.query(
+    `
+    INSERT INTO idempotency_requests (user_id, operation, client_request_id, request_hash)
+    VALUES ($1, $2, $3, $4)
+    ON CONFLICT (user_id, operation, client_request_id) DO NOTHING
+    RETURNING id
+    `,
+    [userId, operation, clientRequestId, requestHash],
+  );
+
+  if (inserted.rows[0]) {
+    return { id: inserted.rows[0].id, replay: null };
+  }
+
+  const existing = await client.query(
+    `
+    SELECT *
+    FROM idempotency_requests
+    WHERE user_id = $1 AND operation = $2 AND client_request_id = $3
+    FOR UPDATE
+    `,
+    [userId, operation, clientRequestId],
+  );
+
+  const record = existing.rows[0];
+
+  if (record.request_hash !== requestHash) {
+    throw new AppError(
+      409,
+      'IDEMPOTENCY_CONFLICT',
+      'This request ID was already used with different data.',
+    );
+  }
+
+  if (record.response_status === null) {
+    throw new AppError(500, 'INTERNAL_ERROR', 'The request could not be completed.');
+  }
+
+  return {
+    id: record.id,
+    replay: {
+      status: record.response_status,
+      body: record.response_body,
+      resourceId: record.resource_id,
+    },
+  };
+}
+
+async function saveResponse(client, requestId, status, resourceId, data) {
+  const body = { data };
+
+  await client.query(
+    `
+    UPDATE idempotency_requests
+    SET response_status = $2, response_body = $3::jsonb, resource_id = $4
+    WHERE id = $1
+    `,
+    [requestId, status, JSON.stringify(body), resourceId],
+  );
+
+  return { status, body };
+}
 
 // Columns for one community part, read through the alias `p` joined to its author `u`.
 // hasChildren counts every child ever written, including hidden and deleted ones,
@@ -168,8 +258,94 @@ export function createCommunityPartRepository(pool) {
     return result.rows;
   }
 
+  async function readPart(client, partId) {
+    const result = await client.query(
+      `
+      SELECT ${partColumns}
+      FROM community_parts p
+      JOIN users u ON u.id = p.author_id
+      WHERE p.id = $1
+      `,
+      [partId],
+    );
+
+    return result.rows[0] ?? null;
+  }
+
+  // Writes one continuation. Lock order: the opening first, then the parent part, the
+  // same order as opening edits, moderation, and part edits, so they never deadlock and
+  // every rule below is checked against the latest committed state.
+  async function create(userId, openingId, input) {
+    return withTransaction(pool, async (client) => {
+      const opening = await lockOpening(client, openingId);
+
+      if (!opening || opening.status !== 'published' || opening.hidden_at !== null) notFound();
+
+      const request = await claimRequest(client, userId, CREATE_OPERATION, input.clientRequestId, {
+        communityStoryId: openingId,
+        parentPartId: input.parentPartId,
+        title: input.title,
+        body: input.body,
+        isEnding: input.isEnding,
+      });
+
+      if (request.replay) {
+        // A retry never revives a part that has since been hidden or deleted.
+        const existing = await readPart(client, request.replay.resourceId);
+
+        if (!existing || existing.status !== 'published') notFound();
+
+        return request.replay;
+      }
+
+      let depth = 1;
+
+      if (input.parentPartId !== null) {
+        const parent = await lockPart(client, input.parentPartId);
+
+        if (!parent) notFound();
+
+        // Do not reveal anything about a part that belongs to another story.
+        if (parent.starter_id !== openingId) {
+          rejected('INVALID_PARENT', 'The selected part does not belong to this story.');
+        }
+
+        if (parent.status !== 'published' || parent.hidden_at !== null) notFound();
+
+        if (parent.is_ending) {
+          rejected('ENDING_HAS_NO_CONTINUATIONS', 'An ending cannot be continued.');
+        }
+
+        depth = parent.depth + 1;
+
+        if (depth > MAX_DEPTH) {
+          rejected('MAX_DEPTH_REACHED', 'This path has reached its maximum length.');
+        }
+      }
+
+      if (depth === MAX_DEPTH && !input.isEnding) {
+        rejected('MAX_DEPTH_REACHED', 'A part at the last allowed level must be an ending.');
+      }
+
+      const inserted = await client.query(
+        `
+        INSERT INTO community_parts
+          (starter_id, parent_part_id, author_id, title, body, depth, is_ending)
+        VALUES ($1, $2, $3, $4, $5, $6, $7)
+        RETURNING id
+        `,
+        [openingId, input.parentPartId, userId, input.title, input.body, depth, input.isEnding],
+      );
+
+      const row = await readPart(client, inserted.rows[0].id);
+
+      return saveResponse(client, request.id, 201, row.id, toPart(row, userId));
+    });
+  }
+
   return {
     listChildren,
     listAncestry,
+    create,
   };
 }

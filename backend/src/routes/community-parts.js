@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { communityPartControllers } from '../controllers/community-parts.js';
+import { requireAuth } from '../middleware/access.js';
 
 export function communityPartRoutes(pool) {
   const router = Router();
@@ -7,6 +8,10 @@ export function communityPartRoutes(pool) {
 
   router.get('/community-stories/:id/parts', controllers.listChildren);
   router.get('/community-parts/:id/path', controllers.getPath);
+
+  // app.js already requires a signed-in user and a CSRF token for every write;
+  // requireAuth here keeps the route safe even if it is mounted elsewhere.
+  router.post('/community-stories/:id/parts', requireAuth, controllers.create);
 
   return router;
 }
