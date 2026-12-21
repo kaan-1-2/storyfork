@@ -125,9 +125,11 @@ export const partColumns = `
 // Builds the public Part for the current viewer (null when signed out). Hidden and
 // deleted parts stay in the tree as placeholders, but their title and body are never
 // sent. Permissions only guide the interface; the write routes check them again.
-// Pass openingAvailable: false when the part's opening is hidden or deleted.
+// Pass openingAvailable: false when the part's opening is hidden, deleted, or a draft:
+// then every part is a placeholder too, so a personal list (SF-09) never shows the text
+// of an unavailable story, while the part's ID, position, author, and status remain.
 export function toPart(row, viewerId = null, { openingAvailable = true } = {}) {
-  const readable = row.status === 'published';
+  const readable = row.status === 'published' && openingAvailable;
   const isAuthor = viewerId !== null && viewerId === row.authorId;
 
   return {
@@ -147,11 +149,10 @@ export function toPart(row, viewerId = null, { openingAvailable = true } = {}) {
     updatedAt: row.updatedAt,
     hasChildren: row.hasChildren,
     availableChildCount: row.availableChildCount,
-    canEdit: isAuthor && readable && openingAvailable && !row.hasChildren,
+    canEdit: isAuthor && readable && !row.hasChildren,
     // An author may still delete an own part that moderation has hidden.
     canDelete: isAuthor && row.status !== 'deleted' && openingAvailable,
-    canContinue:
-      viewerId !== null && readable && openingAvailable && !row.isEnding && row.depth < 20,
+    canContinue: viewerId !== null && readable && !row.isEnding && row.depth < 20,
   };
 }
 

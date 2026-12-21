@@ -10,6 +10,8 @@ import { migrate } from '../../database/migrate.js';
 import { assertSafeTestDatabase } from '../../database/test-safety.js';
 import { seedDemo } from '../../database/seeds/demo.js';
 import { demoIds } from '../../database/seeds/content.js';
+import { partColumns, toPart } from '../../backend/src/repositories/community-parts.js';
+import { availableOpening } from '../../backend/src/repositories/community-availability.js';
 import { testConfig } from '../helpers/config.js';
 
 const origin = 'http://localhost:5173';
@@ -536,4 +538,72 @@ test('authors keep delete rights on an own hidden part, and any child locks edit
   assert.equal(lockedView.hasChildren, true);
   assert.equal(lockedView.availableChildCount, 0);
   assert.deepEqual(flags(lockedView), { canEdit: false, canDelete: true, canContinue: true });
+});
+
+test('the shared serializer redacts every part of a hidden or deleted opening', async () => {
+  for (const state of ['hidden', 'deleted']) {
+    const openingId = await insertOpening();
+    const secretTitle = `A title inside a ${state} story`;
+    const partId = await insertPart({
+      openingId,
+      authorId: demoIds.memberA,
+      title: secretTitle,
+      depth: 1,
+    });
+    const childId = await insertPart({
+      openingId,
+      parentPartId: partId,
+      authorId: demoIds.memberB,
+      title: 'A child part',
+      depth: 2,
+    });
+
+    if (state === 'hidden') {
+      await pool.query(
+        `
+        UPDATE community_starters
+        SET hidden_at = now(), moderation_reason = 'Hidden by an integration test.', moderated_by = $2
+        WHERE id = $1
+        `,
+        [openingId, demoIds.admin],
+      );
+    } else {
+      await pool.query("UPDATE community_starters SET status = 'deleted' WHERE id = $1", [
+        openingId,
+      ]);
+    }
+
+    // The same query shape a personal list (SF-09) uses: parts joined to their opening.
+    const result = await pool.query(
+      `
+      SELECT ${partColumns}, ${availableOpening('cs')} AS "openingAvailable"
+      FROM community_parts p
+      JOIN users u ON u.id = p.author_id
+      JOIN community_starters cs ON cs.id = p.starter_id
+      WHERE p.id = $1
+      `,
+      [partId],
+    );
+    const row = result.rows[0];
+
+    assert.equal(row.openingAvailable, false, state);
+
+    // Regression: even the author sees no title or body once the whole story is unavailable.
+    const part = toPart(row, demoIds.memberA, { openingAvailable: row.openingAvailable });
+
+    assert.equal(part.title, null, state);
+    assert.equal(part.body, null, state);
+    assert.equal(JSON.stringify(part).includes(secretTitle), false, state);
+    assert.equal(part.id, partId);
+    assert.equal(part.communityStoryId, openingId);
+    assert.equal(part.parentPartId, null);
+    assert.equal(part.depth, 1);
+    assert.equal(part.status, 'published');
+    assert.deepEqual(part.author, { id: demoIds.memberA, displayName: 'Mira Vale' });
+    assert.equal(part.hasChildren, true);
+    assert.deepEqual(flags(part), { canEdit: false, canDelete: false, canContinue: false });
+
+    await path(anonymous, childId).expect(404);
+    await children(anonymous, openingId).expect(404);
+  }
 });

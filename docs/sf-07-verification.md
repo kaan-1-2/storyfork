@@ -14,7 +14,7 @@ SF-07 is backend-only. SF-08 builds the community screens on top of these routes
 
 - Every write locks the opening row first, then the parent or target part. Opening edits (SF-06), moderation (SF-06), part creation, editing, and deletion all use this order, so they never deadlock and each rule is checked against the latest committed state.
 - Part creation uses the shared `idempotency_requests` table with the same protocol as the SF-05 playthrough routes. The success is stored in the same transaction as the new part, so a failed attempt leaves nothing behind.
-- Hidden and deleted parts are serialized as placeholders: `title` and `body` are `null`, while position, depth, author, and child counts stay. Permission flags are computed for the current session.
+- Hidden and deleted parts are serialized as placeholders: `title` and `body` are `null`, while position, depth, author, and child counts stay. When the whole opening is unavailable (`openingAvailable: false`), every part is serialized the same way. Permission flags are computed for the current session.
 - `partColumns` and `toPart` in `backend/src/repositories/community-parts.js` form the reusable Part serializer for SF-09.
 
 New files: four `community-parts.js` layer files (route, controller, service, repository) and three test files. Changed SF-06 files: `backend/src/routes/community.js` mounts the SF-07 routes, and `lockPart` in `backend/src/repositories/community-availability.js` also returns the author, depth, and ending flag. No file outside SF-06/SF-07 changed, including `backend/src/app.js`.
@@ -203,7 +203,7 @@ Real responses from the local API; long bodies are shortened with `…`.
 
 ### Environment
 
-Windows 11, Node.js 24.24.0, npm 11.21.3, and PostgreSQL 18.7. Branch `feature/sf-07-community-api`, started from the SF-06 branch; tested code commit `66ee7ce`.
+Windows 11, Node.js 24.24.0, npm 11.21.3, and PostgreSQL 18.7. Branch `feature/sf-07-community-api`, started from the SF-06 branch and updated with the merged SF-06 review fixes; results below are from the branch after the SF-07 review fix.
 
 ### Automated checks
 
@@ -213,14 +213,14 @@ All results below are command exit codes or test counts, run on the real Postgre
 | -------------------------------------------------------------------------------- | --------------- |
 | Lint                                                                             | Passed (exit 0) |
 | Format check                                                                     | Passed (exit 0) |
-| Unit tests                                                                       | 27/27 passed    |
-| Integration tests (all suites)                                                   | 102/102 passed  |
-| SF-07 suites (`community-parts`, `community-part-create`, `community-part-edit`) | 28/28 passed    |
+| Unit tests                                                                       | 32/32 passed    |
+| Integration tests (all suites)                                                   | 103/103 passed  |
+| SF-07 suites (`community-parts`, `community-part-create`, `community-part-edit`) | 29/29 passed    |
 | Production build                                                                 | Passed (exit 0) |
 
 The creation and editing suites, which include the concurrency tests, passed three runs in a row.
 
-- Reading (8 tests): Part shape, no emails, oldest-first order with an ID tie-breaker across pages, malformed input, 404 for unavailable openings and foreign or unknown parents, path order, placeholders that never leak hidden text, and permission flags for signed-out users, authors, other members, and admins.
+- Reading (9 tests): Part shape, no emails, oldest-first order with an ID tie-breaker across pages, malformed input, 404 for unavailable openings and foreign or unknown parents, path order, placeholders that never leak hidden text, permission flags for signed-out users, authors, other members, and admins, and the shared serializer redacting every part of a hidden or deleted opening.
 - Creation (10 tests): sign-in and CSRF, strict body validation, members continuing each other and adding siblings, ending/foreign/unavailable parents and openings with no rows written, the level-20 rules, exact and conflicting retries, five identical requests at once creating one part, three different requests at once creating three branches, retries never reviving content, and the first contribution racing an SF-06 opening edit.
 - Editing and deletion (10 tests): sign-in and CSRF, own-leaf edits, validation without reparenting, 404 for someone else's part (admins included), locks from published, deleted, and hidden children, an edit racing the first child, level-20 edits, deletion keeping descendants readable, deleting an own hidden part, and the real SF-06 moderation routes hiding a part or a whole opening.
 
@@ -261,8 +261,12 @@ A script (not committed) used the three demo accounts against the local developm
 - There is no rate limit on writing continuations; abusive content is handled by SF-06 moderation.
 - The CI run is recorded in the pull request.
 
+### Changes after review
+
+Kaan's review of PR #19 asked for one fix: `toPart` with `openingAvailable: false` disabled the actions but still returned `title` and `body`. Both are now `null` for every part of an unavailable opening, while the ID, position, author, and status stay. A regression test builds hidden and deleted openings and serializes their parts with the same query shape SF-09 uses.
+
 ## Notes for other issues
 
 - SF-06: its dependency-bound check (hidden parts as placeholders with readable descendants) now passes at the API level through the real moderation routes. The screen-level check remains for SF-08/SF-10.
 - SF-08: show "Write another continuation" only when `canContinue` is `true`, and edit/delete controls with `canEdit`/`canDelete`. Keep one `clientRequestId` per submit attempt and reuse it on retry. On 409 `PART_LOCKED`, reload the part and keep the unsaved text for copying.
-- SF-09: reuse `partColumns` and `toPart(row, viewerId, { openingAvailable })`; pass `openingAvailable: false` for contributions to a hidden or deleted opening so that no action is offered.
+- SF-09: reuse `partColumns` and `toPart(row, viewerId, { openingAvailable })`; pass `openingAvailable: false` for contributions to a hidden or deleted opening so that title and body are redacted and no action is offered.
