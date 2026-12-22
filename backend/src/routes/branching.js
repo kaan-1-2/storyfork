@@ -45,8 +45,6 @@ export function branchingRoutes(pool) {
 
   router.post('/playthroughs/:id/choices', requireAuth, playthroughs.choose);
 
-  router.get('/me/library', requireAuth, progress.listProgress);
-
   router.get('/stories/:id/stats', requireAuth, progress.getStatistics);
 
   return router;

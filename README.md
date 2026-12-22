@@ -7,7 +7,7 @@ StoryFork is a full-stack interactive storytelling platform with two complementa
 
 ## Project status
 
-The application includes registration and session recovery, branching-story discovery and authoring, saved branching playthroughs, official-opening administration, and community reading/writing. Community paths preserve authorship, support alternative continuations, and retain drafts during failed saves or edit conflicts. Personal library/bookmark persistence, final integration acceptance, deployment, and the cross-screen design review remain tracked in the backlog. An issue is complete only after its acceptance criteria have been verified and its pull request has been reviewed and merged.
+The application includes registration and session recovery, branching-story discovery and authoring, saved branching playthroughs, official-opening administration, community reading/writing, private library sections, contribution management, and author statistics. Community paths preserve authorship, support alternatives, and retain drafts during failed saves or edit conflicts. Favorites and saved community positions persist in PostgreSQL. Final integration acceptance, deployment, and the cross-screen design review remain tracked in the backlog. An issue is complete only after its acceptance criteria have been verified and its pull request has been reviewed and merged.
 
 Track implementation in the [twelve GitHub issues](https://github.com/kaan-1-2/storyfork/issues). Begin with [SF-01: Runnable Foundation](https://github.com/kaan-1-2/storyfork/issues/1), then follow the dependency table in the backlog.
 
@@ -23,18 +23,19 @@ Exact dependency versions are pinned in the workspace manifests and root `packag
 
 ## Documentation
 
-| Document                                                            | Purpose                                                       |
-| ------------------------------------------------------------------- | ------------------------------------------------------------- |
-| [Product scope](docs/product-scope.md)                              | Features, roles, limits, and domain rules                     |
-| [Collaboration guide](docs/collaboration.md)                        | Ownership, branches, reviews, and completion rules            |
-| [API contract](docs/api-contract.md)                                | Endpoint access, payloads, responses, and errors              |
-| [Database design](docs/database-design.md)                          | Tables, constraints, transactions, and ER diagram             |
-| [UI specification](docs/ui-specification.md)                        | Screens, routes, design rules, and accessibility              |
-| [Acceptance plan](docs/acceptance-plan.md)                          | Reproducible test scenarios and requirement coverage          |
-| [Setup and demo guide](docs/demo-guide.md)                          | Required environment and planned demonstration                |
-| [Community UI verification and handoff](docs/sf-08-verification.md) | Community walkthrough, executed checks, and SF-09 integration |
-| [Submission checklist](docs/submission-checklist.md)                | Academic report, presentation, links, and final package       |
-| [Backlog](docs/backlog/README.md)                                   | Twelve implementation issues and dependencies                 |
+| Document                                                                 | Purpose                                                       |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| [Product scope](docs/product-scope.md)                                   | Features, roles, limits, and domain rules                     |
+| [Collaboration guide](docs/collaboration.md)                             | Ownership, branches, reviews, and completion rules            |
+| [API contract](docs/api-contract.md)                                     | Endpoint access, payloads, responses, and errors              |
+| [Database design](docs/database-design.md)                               | Tables, constraints, transactions, and ER diagram             |
+| [UI specification](docs/ui-specification.md)                             | Screens, routes, design rules, and accessibility              |
+| [Acceptance plan](docs/acceptance-plan.md)                               | Reproducible test scenarios and requirement coverage          |
+| [Setup and demo guide](docs/demo-guide.md)                               | Required environment and planned demonstration                |
+| [Community UI verification and handoff](docs/sf-08-verification.md)      | Community walkthrough, executed checks, and SF-09 integration |
+| [Personal area verification and walkthrough](docs/sf-09-verification.md) | Library, contributions, author statistics, and SF-10 handoff  |
+| [Submission checklist](docs/submission-checklist.md)                     | Academic report, presentation, links, and final package       |
+| [Backlog](docs/backlog/README.md)                                        | Twelve implementation issues and dependencies                 |
 
 ## Repository layout
 
@@ -61,7 +62,7 @@ npm run db:seed:demo
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173`; the backend listens on port 3000. Use Branching stories or Write together to explore the seeded stories. Visitors can read community paths; adding a continuation requires sign-in. Library and Contributions remain coming-soon routes until SF-09.
+Open `http://127.0.0.1:5173`; the backend listens on port 3000. Use Branching stories or Write together to explore the seeded stories. Visitors can read community paths; writing and saving require sign-in. Library contains Favorites, Reading progress, and Community bookmarks. Contributions manages your shared parts; My stories includes per-story aggregate statistics.
 
 Use [the authentication guide](docs/authentication.md) for session/client/middleware integration, rate limits, and the shared member/admin sign-in flow. The seed's account emails are documented in the setup guide; passwords come only from your untracked environment.
 

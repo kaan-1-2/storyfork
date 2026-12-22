@@ -129,16 +129,20 @@ Children lists include placeholder rows so descendants remain discoverable. A hi
 
 ## Personal data (SF-09)
 
-| Method/path                              | Access | Request and response                                                                          |
-| ---------------------------------------- | ------ | --------------------------------------------------------------------------------------------- |
-| PUT `/me/favorites/:storyId`             | Member | No body; 200 `{storyId,favorited:true}`; visible published branching story only               |
-| DELETE `/me/favorites/:storyId`          | Member | 204 even if absent; never affects another user                                                |
-| PUT `/me/bookmarks/:communityStoryId`    | Member | `{partId:UUID                                                                                 | null}`→`{communityStoryId,partId,updatedAt}`; null bookmarks the opening; part must belong to opening and be publicly available at save time |
-| DELETE `/me/bookmarks/:communityStoryId` | Member | 204 even if absent                                                                            |
-| GET `/me/library`                        | Member | Required `section=favorites\|progress\|bookmarks`, normal pagination                          |
-| GET `/me/contributions`                  | Member | Paginated `{part:Part,story:{id,title},openingAvailable:boolean}` for own parts, newest first |
+| Method/path                              | Access | Request and response                                                                                                                                              |
+| ---------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PUT `/me/favorites/:storyId`             | Member | No body; 200 `{storyId,favorited:true}`; visible published branching story only                                                                                   |
+| DELETE `/me/favorites/:storyId`          | Member | 204 even if absent; never affects another user                                                                                                                    |
+| PUT `/me/bookmarks/:communityStoryId`    | Member | `{partId:UUID\|null}` → `{communityStoryId,partId,updatedAt}`; null bookmarks the opening; part must belong to the opening and be publicly available at save time |
+| DELETE `/me/bookmarks/:communityStoryId` | Member | 204 even if absent                                                                                                                                                |
+| GET `/me/library`                        | Member | Required `section=favorites\|progress\|bookmarks`, normal pagination                                                                                              |
+| GET `/me/contributions`                  | Member | Paginated `{part:Part,story:{id,title},openingAvailable:boolean}` for own parts, newest first                                                                     |
 
 Library `favorites` rows are StorySummary plus `{favoritedAt}`. `progress` rows are `{story:StorySummary,playthroughId,status,step,updatedAt}`, latest run per available story. `bookmarks` rows are `{story:CommunitySummary,partId,updatedAt,partUnavailable}`; a previously bookmarked part may now be a placeholder. Hide/delete of a whole story excludes it from all library sections. Contributions to an unavailable opening return `story:{id,title:null}`, placeholder Part fields and disabled navigation; do not disclose its hidden content. Add/remove favorites never change story statistics.
+
+Personal routes always select the signed-in owner and send `Cache-Control: private, no-store`. Only `section`, `page`, and `pageSize` are accepted for library queries; contribution queries accept only pagination. Unknown query/body fields, malformed IDs, and missing/non-UUID/non-null bookmark positions return 400. No-body operations reject request bodies, including attempted owner IDs. Removing an absent or now-unavailable saved resource remains 204.
+
+Favorites order by `favoritedAt DESC, id ASC`; bookmarks order by `updatedAt DESC, communityStoryId ASC`; contributions order by `createdAt DESC, part.id ASC`. Repeating an existing favorite PUT preserves its original timestamp. Repeating a bookmark PUT for the same position preserves `updatedAt`; moving it updates the timestamp. Saves lock the root story/opening and recheck availability; bookmark part validation uses the shared opening-then-part lock order. A foreign-opening part returns 400 without replacing the existing bookmark. An unavailable target returns 404 without writing. Published endings can be bookmarked, even though they cannot receive new continuations.
 
 ## Admin management and moderation (SF-06)
 

@@ -6,6 +6,7 @@ import { useApiQuery } from '../hooks/use-api-query.js';
 import { ConfirmDialog } from '../components/confirm-dialog.jsx';
 import { Pagination } from '../components/pagination.jsx';
 import { StoryMetadataForm } from '../components/story-metadata-form.jsx';
+import { StoryStatistics } from '../features/personal/story-statistics.jsx';
 
 import {
   Alert,
@@ -141,6 +142,7 @@ function AuthorStoryCard({ story, genres, covers, onDelete, onEdit }) {
           </Button>
         </div>
       </div>
+      <StoryStatistics storyId={story.id} />
     </Card>
   );
 }

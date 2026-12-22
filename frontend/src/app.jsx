@@ -9,7 +9,6 @@ import {
 import { Layout } from './components/layout.jsx';
 import { HomePage } from './pages/home-page.jsx';
 import { StatusPage } from './pages/status-page.jsx';
-import { ComingSoonPage } from './pages/coming-soon-page.jsx';
 import { NotFoundPage } from './pages/not-found-page.jsx';
 
 import { AuthProvider } from './features/auth/auth-provider.jsx';
@@ -26,6 +25,9 @@ import { AdminPage } from './pages/admin-page.jsx';
 import { AdminOpeningEditorPage } from './pages/admin-opening-editor-page.jsx';
 import { CommunityDiscoveryPage } from './pages/community-discovery-page.jsx';
 import { CommunityReadingPage } from './pages/community-reading-page.jsx';
+import { LibraryPage } from './pages/library-page.jsx';
+import { ContributionsPage } from './pages/contributions-page.jsx';
+import { BookmarkAction } from './features/personal/saved-actions.jsx';
 
 function AuthLayout() {
   return (
@@ -49,9 +51,23 @@ const router = createBrowserRouter(
 
         <Route path="community" element={<CommunityDiscoveryPage />} />
 
-        <Route path="community/:storyId" element={<CommunityReadingPage />} />
+        <Route
+          path="community/:storyId"
+          element={
+            <CommunityReadingPage
+              renderBookmarkAction={(position) => <BookmarkAction position={position} />}
+            />
+          }
+        />
 
-        <Route path="community/:storyId/parts/:partId" element={<CommunityReadingPage />} />
+        <Route
+          path="community/:storyId/parts/:partId"
+          element={
+            <CommunityReadingPage
+              renderBookmarkAction={(position) => <BookmarkAction position={position} />}
+            />
+          }
+        />
 
         <Route path="login" element={<AuthPage />} />
 
@@ -66,9 +82,9 @@ const router = createBrowserRouter(
 
           <Route path="read/:playthroughId" element={<ReaderPage />} />
 
-          <Route path="library" element={<ComingSoonPage />} />
+          <Route path="library" element={<LibraryPage />} />
 
-          <Route path="contributions" element={<ComingSoonPage />} />
+          <Route path="contributions" element={<ContributionsPage />} />
         </Route>
 
         <Route element={<ProtectedRoute admin />}>

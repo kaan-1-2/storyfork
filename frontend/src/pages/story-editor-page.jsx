@@ -176,7 +176,8 @@ function ChoiceList({
                 </p>
               ) : availableTargets.length === 0 ? (
                 <p className="mt-2 text-sm text-muted">
-                  Create another chapter to add a new choice.
+                  Create and save another chapter first. Then return to this chapter and add a
+                  choice leading to it.
                 </p>
               ) : null}
             </div>

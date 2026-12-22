@@ -47,13 +47,16 @@ export function PartCard({
   onEdit,
   onDelete,
   managingDisabled = false,
+  openingAvailable = true,
 }) {
-  const readable = part.status === 'published';
-  const title = readable
-    ? part.title
-    : part.status === 'hidden'
-      ? 'Hidden continuation'
-      : 'Removed continuation';
+  const readable = part.status === 'published' && openingAvailable;
+  const title = !openingAvailable
+    ? 'Unavailable continuation'
+    : readable
+      ? part.title
+      : part.status === 'hidden'
+        ? 'Hidden continuation'
+        : 'Removed continuation';
   return (
     <Card className={current ? 'border-plum/40' : ''} aria-current={current ? 'step' : undefined}>
       <div className="flex flex-wrap items-center gap-3">
@@ -67,12 +70,12 @@ export function PartCard({
         )}
         {!readable && (
           <span className="rounded-full bg-lilac px-3 py-1 text-sm text-plum">
-            {part.status === 'hidden' ? 'Hidden' : 'Removed'}
+            {!openingAvailable ? 'Unavailable' : part.status === 'hidden' ? 'Hidden' : 'Removed'}
           </span>
         )}
       </div>
       <h3 className="mt-3 break-words font-serif text-2xl sm:text-3xl">
-        {full ? (
+        {full || !openingAvailable ? (
           title
         ) : (
           <Link className="hover:text-plum hover:underline" to={communityPath(storyId, part.id)}>
@@ -89,19 +92,21 @@ export function PartCard({
         </p>
       ) : (
         <p className="mt-5 leading-relaxed text-muted">
-          {part.status === 'hidden'
-            ? 'This text is hidden by moderation.'
-            : 'The author removed this text.'}{' '}
+          {!openingAvailable
+            ? 'This opening is unavailable. Its contribution text is not shown.'
+            : part.status === 'hidden'
+              ? 'This text is hidden by moderation.'
+              : 'The author removed this text.'}{' '}
           Its place in the story and later continuations are preserved.
         </p>
       )}
-      {full && readable && part.hasChildren && (
+      {readable && part.hasChildren && (
         <p className="mt-5 text-sm text-muted">
           Editing is locked because a continuation has already been written.
         </p>
       )}
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        {(!full || !current) && (
+        {openingAvailable && (!full || !current) && (
           <Link
             className="button button-secondary"
             to={communityPath(storyId, part.id)}
