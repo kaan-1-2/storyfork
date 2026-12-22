@@ -1,16 +1,17 @@
 import { useCallback, useEffect } from 'react';
 import { useBlocker } from 'react-router-dom';
 
-export function useUnsavedChanges(isDirty, isSaving = false) {
+export function useUnsavedChanges(isDirty, isSaving = false, { ignoreSearch = false } = {}) {
   const shouldWarn = isDirty || isSaving;
 
   const shouldBlock = useCallback(
     ({ currentLocation, nextLocation }) =>
       shouldWarn &&
       (currentLocation.pathname !== nextLocation.pathname ||
-        currentLocation.search !== nextLocation.search ||
-        currentLocation.hash !== nextLocation.hash),
-    [shouldWarn],
+        (!ignoreSearch &&
+          (currentLocation.search !== nextLocation.search ||
+            currentLocation.hash !== nextLocation.hash))),
+    [shouldWarn, ignoreSearch],
   );
 
   const blocker = useBlocker(shouldBlock);

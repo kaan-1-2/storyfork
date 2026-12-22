@@ -45,6 +45,12 @@ Show the selected path in reading order with authors and clear separators. Displ
 
 Do not draw the whole community tree. Hidden/deleted parts appear as neutral placeholders with accessible descendants. Edit controls use canEdit; delete uses canDelete. On a 409 edit lock or stale state, reload the affected part's state and explain the conflict while retaining unsaved text for copying. A successful create navigates to the new path; a failed/retried request cannot duplicate a contribution.
 
+The community list stores `q`, `genre`, `sort`, and `page` in the URL. Reading routes store only the direct-alternative `page`; changing that page preserves the writing form and selected parent. Changing the pathname with unsaved writing requires an explicit discard decision. Field validation counts trimmed Unicode code points: title 1–120, body 80–3000. The part-20 ending toggle is checked and locked.
+
+An uncertain create retains one `clientRequestId` together with its normalized title/body, ending flag, and parent. Hold those fields read-only until explicit retry resolves the attempt or the writer discards it. Disable pending duplicate submissions. A 400 permits correction; a 404 or edit-lock conflict retains copyable text while the path/permissions refresh. Recovering a session never resubmits automatically. Drafts stay in component memory, not localStorage. On form entry focus the title; on cancel/save return focus to the reading content.
+
+`CommunityReadingPage` exposes an optional `renderBookmarkAction(position)` slot for SF-09. Its descriptor contains `communityStoryId`, nullable `partId`, `available`, and the local `path`. It targets the selected reading position, not an edited ancestor or child-list page. Hidden/deleted selected parts are unavailable; an unavailable root renders no action. SF-09 supplies authenticated persistence and library behavior. The default screen does not show a nonfunctional bookmark button.
+
 ## Responsive and accessibility requirements
 
 - Test 360px phone, 768px tablet, and 1440px desktop widths; no horizontal page overflow. Stack editor panels and navigation on smaller screens.

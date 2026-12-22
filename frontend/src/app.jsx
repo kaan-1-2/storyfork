@@ -24,6 +24,8 @@ import { StoryEditorPage } from './pages/story-editor-page.jsx';
 import { ReaderPage } from './pages/reader-page.jsx';
 import { AdminPage } from './pages/admin-page.jsx';
 import { AdminOpeningEditorPage } from './pages/admin-opening-editor-page.jsx';
+import { CommunityDiscoveryPage } from './pages/community-discovery-page.jsx';
+import { CommunityReadingPage } from './pages/community-reading-page.jsx';
 
 function AuthLayout() {
   return (
@@ -45,9 +47,11 @@ const router = createBrowserRouter(
 
         <Route path="stories/:storyId" element={<StoryDetailsPage />} />
 
-        <Route path="community" element={<ComingSoonPage />} />
+        <Route path="community" element={<CommunityDiscoveryPage />} />
 
-        <Route path="community/:storyId" element={<ComingSoonPage />} />
+        <Route path="community/:storyId" element={<CommunityReadingPage />} />
+
+        <Route path="community/:storyId/parts/:partId" element={<CommunityReadingPage />} />
 
         <Route path="login" element={<AuthPage />} />
 
