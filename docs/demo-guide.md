@@ -1,8 +1,8 @@
 # Setup and Demo Guide
 
-## Available foundation
+## Available application
 
-SF-01 supplies the application shell, connection screen, health/catalogue API, migrations, demo seed, and automated checks. SF-02 adds registration, shared member/admin login, logout, protected routes, read-only account details, and session recovery. Story editors/readers, community writing, and library data remain later issues. Seeded stories are not yet exposed through unimplemented story APIs. See [foundation verification](sf-01-verification.md) and [authentication integration](authentication.md) for actual scope and checks.
+The application supplies the connection screen, health/catalogue API, migrations, demo seed, authentication, branching-story editor/reader, official-opening administration, and community reading/writing. Library/bookmark persistence remains SF-09; full integration and deployment acceptance remain SF-10/SF-11. See [authentication integration](authentication.md) and [community UI verification](sf-08-verification.md) for feature-specific behavior and executed checks.
 
 ## Required environment
 
@@ -100,10 +100,21 @@ Open `http://127.0.0.1:5173`. Vite runs on port 5173 and proxies `/api` to the b
 
 1. Open the exact development origin configured in `.env` (normally `http://127.0.0.1:5173`). Use Create account, or sign in with the seeded `mira@example.test` / `rowan@example.test` and your private `DEMO_MEMBER_PASSWORD`.
 2. Refresh the page and open the account link beside Sign out; verify that account details remain available. Sign out and confirm protected pages lead to login with a safe return path.
-3. Use the same login form with `DEMO_ADMIN_EMAIL` and `DEMO_ADMIN_PASSWORD`. Admin navigation appears only for the administrator. Story management/moderation is still SF-06; its placeholder must not be presented as a completed panel.
+3. Use the same login form with `DEMO_ADMIN_EMAIL` and `DEMO_ADMIN_PASSWORD`. Admin navigation appears only for the administrator and opens official-opening management/moderation. See [SF-06 verification](sf-06-verification.md).
 4. Keep two browser profiles separate when checking member/admin roles. Never paste live passwords into reports or screenshots. Existing demo passwords are not overwritten by reseeding; use the credentials from their first creation.
 
 The [authentication guide](authentication.md) documents CSRF, middleware reuse, session expiry, and rate limits. Production session cookies require HTTPS plus a correctly configured trusted proxy. Add `TRUST_PROXY=false` locally; permitted deployment values are described in that guide.
+
+### Community walkthrough (SF-08)
+
+1. Open Write together (`/community`) without signing in. Search/filter the seeded openings and read The Last Train at 03:17. Read this path follows an existing branch; Write a new continuation creates another child of the selected position.
+2. Sign in as `mira@example.test` using the private seed password. From the opening, publish a new title and 80–3000 characters of text. Copy its resulting part URL and reload it.
+3. In another browser profile, sign in as `rowan@example.test`. Open that URL and add a continuation. Return to Opening and write an alternative first part. Reload both URLs and verify each part's author and position.
+4. In the first profile, the continued parent no longer offers editing. Removing that parent after confirmation leaves a placeholder and preserves the second member's text. Use disposable demo content for removal/moderation checks.
+5. Mark a new leaf as an ending and confirm it cannot be continued. A form at part 20 must be an ending. Alternatives remain accessible from earlier positions.
+6. While writing, switching an alternatives page preserves the draft. Choosing another parent asks whether to discard it. A failed create keeps the original text/request for explicit retry; re-authentication never submits it automatically. Copy valuable text before intentionally reloading or leaving the application.
+
+See [SF-08 verification and handoff](sf-08-verification.md) for error checks, screenshots, and the SF-09 bookmark action slot. Bookmarks are not persisted by SF-08.
 
 ### Automated checks
 
