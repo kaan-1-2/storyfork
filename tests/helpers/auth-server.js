@@ -2,8 +2,8 @@ import { createApp } from '../../backend/src/app.js';
 import { createPool } from '../../backend/src/repositories/database.js';
 
 const schema = process.env.STORYFORK_TEST_SCHEMA;
-if (!/^sf02_[a-f0-9]{32}$/.test(schema || ''))
-  throw new Error('A generated authentication-test schema is required.');
+if (!/^sf(?:02|09)_[a-f0-9]{32}$/.test(schema || ''))
+  throw new Error('A generated authentication or personal-area test schema is required.');
 const pool = createPool(process.env.TEST_DATABASE_URL, {
   options: `-c search_path=${schema},public`,
 });

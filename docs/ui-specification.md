@@ -51,6 +51,16 @@ An uncertain create retains one `clientRequestId` together with its normalized t
 
 `CommunityReadingPage` exposes an optional `renderBookmarkAction(position)` slot for SF-09. Its descriptor contains `communityStoryId`, nullable `partId`, `available`, and the local `path`. It targets the selected reading position, not an edited ancestor or child-list page. Hidden/deleted selected parts are unavailable; an unavailable root renders no action. SF-09 supplies authenticated persistence and library behavior. The default screen does not show a nonfunctional bookmark button.
 
+## Personal area implementation (SF-09)
+
+`/library` uses linked sections for Favorites, Reading progress, and Community bookmarks. The URL stores `section` plus independent `favoritesPage`, `progressPage`, and `bookmarksPage` values. Switching sections retains their pages; invalid or emptied last pages are corrected. Favorites open story details; progress resumes the latest run or views its completed ending; bookmarks open the exact saved opening/part. A now-unavailable saved part is described as a preserved path. Unavailable whole stories are excluded by the server.
+
+Story details includes an authenticated favorite action. Community routes supply `BookmarkAction` through the existing reading-page action slot. Both read the actual private library state, disable duplicate pending actions, distinguish successful state from failures, and retain a failed action for explicit retry. Guests receive a same-origin login return link. No library state is simulated in localStorage; changing accounts discards the previous account's private component state.
+
+`/contributions` displays story/parent context and the shared redacted Part cards. Edit/delete visibility follows server permissions. The shared contribution form preserves typed text on errors and edit-lock conflicts; pagination keeps the selected editor and parent unchanged. Unavailable openings omit their titles/text/navigation. Logical removal requires confirmation and preserves descendants.
+
+My stories provides View statistics on each own story card, using `/stories/:id/stats`. It loads on expansion, supplies explicit retry/refresh and zero-data states, and presents starts, completions, formatted completion rate, and an accessible captioned ending-count table. It shows aggregate outcomes without reader identities or private histories.
+
 ## Responsive and accessibility requirements
 
 - Test 360px phone, 768px tablet, and 1440px desktop widths; no horizontal page overflow. Stack editor panels and navigation on smaller screens.

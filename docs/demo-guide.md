@@ -2,7 +2,7 @@
 
 ## Available application
 
-The application supplies the connection screen, health/catalogue API, migrations, demo seed, authentication, branching-story editor/reader, official-opening administration, and community reading/writing. Library/bookmark persistence remains SF-09; full integration and deployment acceptance remain SF-10/SF-11. See [authentication integration](authentication.md) and [community UI verification](sf-08-verification.md) for feature-specific behavior and executed checks.
+The application supplies the connection screen, health/catalogue API, migrations, demo seed, authentication, branching-story editor/reader, official-opening administration, community reading/writing, private library, contribution management, and author statistics. Full integration and deployment acceptance remain SF-10/SF-11. See [authentication integration](authentication.md), [community UI verification](sf-08-verification.md), and [personal-area verification](sf-09-verification.md) for feature-specific behavior and executed checks.
 
 ## Required environment
 
@@ -114,7 +114,19 @@ The [authentication guide](authentication.md) documents CSRF, middleware reuse, 
 5. Mark a new leaf as an ending and confirm it cannot be continued. A form at part 20 must be an ending. Alternatives remain accessible from earlier positions.
 6. While writing, switching an alternatives page preserves the draft. Choosing another parent asks whether to discard it. A failed create keeps the original text/request for explicit retry; re-authentication never submits it automatically. Copy valuable text before intentionally reloading or leaving the application.
 
-See [SF-08 verification and handoff](sf-08-verification.md) for error checks, screenshots, and the SF-09 bookmark action slot. Bookmarks are not persisted by SF-08.
+See [SF-08 verification and handoff](sf-08-verification.md) for its original reading/writing checks. SF-09 now connects that action slot to persistent bookmarks.
+
+### Personal area walkthrough (SF-09)
+
+1. As member A, open a published branching story and choose Add to favorites. Reload and verify Remove favorite is shown. Open Library → Favorites, follow View story, and remove/re-add the favorite.
+2. Read an official opening or a continuation and choose Save this position. In Library → Community bookmarks, Open saved position returns to that exact part (or the opening when saved there). Saving another position in the same opening replaces the earlier bookmark; it does not add another row.
+3. Start or restart a branching story. Library → Reading progress links to the latest run for that story. An active run offers Resume reading; a completed run offers View ending.
+4. In another browser profile, sign in as member B. Verify A's favorites/bookmarks are absent, B's progress is independent, and Contributions shows only B's own parts.
+5. In Contributions, edit an eligible own leaf, preview plain text, and save. A part with any child cannot be edited. Removing an own part after confirmation preserves descendants; unavailable parts/openings show redacted placeholders and only permitted actions.
+6. Under My stories, expand View statistics. Compare starts, completions, percentage, and per-ending counts with completed runs. Refresh statistics after another reading session. Zero-data stories show zero counts and a clear explanation.
+7. Page each Library section independently and reload its URL. Retrying a failed save/remove repeats the explicit action; authentication recovery never automatically submits it.
+
+Use disposable local content for hide/delete tests. The [personal-area verification record](sf-09-verification.md) includes isolation, restart persistence, lock races, SQL comparisons, and screenshot evidence. No extra migration, seed, dependency, or configuration is required for SF-09.
 
 ### Automated checks
 
