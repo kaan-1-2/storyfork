@@ -2,7 +2,7 @@
 
 ## Available application
 
-The application supplies the connection screen, health/catalogue API, migrations, demo seed, authentication, branching-story editor/reader, official-opening administration, community reading/writing, private library, contribution management, and author statistics. Full integration and deployment acceptance remain SF-10/SF-11. See [authentication integration](authentication.md), [community UI verification](sf-08-verification.md), and [personal-area verification](sf-09-verification.md) for feature-specific behavior and executed checks.
+The application supplies the connection screen, health/catalogue API, migrations, demo seed, authentication, branching-story editor/reader, official-opening administration, community reading/writing, private library, contribution management, and author statistics. See [SF-10 integration results](testing-results.md) and the [repeatable acceptance replay](integration/sf-10-replay.md) for executed checks and remaining blockers. Final integration acceptance still depends on SF-12; deployment acceptance belongs to SF-11. See [authentication integration](authentication.md), [community UI verification](sf-08-verification.md), and [personal-area verification](sf-09-verification.md) for feature-specific behavior and executed checks.
 
 ## Required environment
 
@@ -138,7 +138,7 @@ npm run test:integration
 npm run build
 ```
 
-Integration checks require both database URLs, with different database names and a test name ending `_test`. They fail instead of skipping if configuration is missing/unsafe. Each run creates a random `sf01_...` schema inside the test database, applies migrations from empty state, tests seeds/constraints/transactions/API behavior, and removes only that generated schema afterward. Existing public-schema data is untouched. Never point this configuration at a real user database.
+Integration checks require both database URLs, with different database names and a test name ending `_test`. They fail instead of skipping if configuration is missing/unsafe. Each suite creates a random issue-prefixed schema (such as `sf01_...` or `sf10_...`) inside the test database, applies migrations from empty state, tests seeds/constraints/transactions/API behavior, and removes only that generated schema afterward. Existing public-schema data is untouched. Never point this configuration at a real user database.
 
 Unit/API checks use Node's built-in test runner and Supertest; no global test framework or browser binary is required. CI runs clean install/lint/format/unit/build on Windows and Linux and PostgreSQL 18 integration tests on Linux. Browser acceptance remains a separate documented check.
 

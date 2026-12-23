@@ -1,7 +1,7 @@
 import { useId } from 'react';
 
 const fieldClass =
-  'w-full rounded-xl border border-line bg-white px-4 py-3 text-ink outline-none transition focus:border-plum focus:ring-2 focus:ring-plum/20 disabled:cursor-not-allowed disabled:opacity-60';
+  'w-full rounded-xl border border-control bg-white px-4 py-3 text-ink outline-none transition focus:border-plum focus:ring-2 focus:ring-plum/20 disabled:cursor-not-allowed disabled:opacity-60';
 
 function Field({ id, label, hint, error, required, children }) {
   return (
