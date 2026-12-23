@@ -1,7 +1,10 @@
 import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 
+import { playthroughsApi } from '../api/playthroughs.js';
 import { storiesApi } from '../api/stories.js';
+import { useAuth } from '../features/auth/auth-context.js';
+import { DOORS, storyEntryPath } from '../features/home/doors.js';
 import { useApiQuery } from '../hooks/use-api-query.js';
 import { CinematicScene } from '../components/scenes/cinematic-scene.jsx';
 import { StoryCard } from '../components/story-card.jsx';
@@ -9,38 +12,33 @@ import { StoryCard } from '../components/story-card.jsx';
 import { ButtonLink, LoadingState, EmptyState, ErrorState } from '../components/ui.jsx';
 import { useI18n } from '../i18n/i18n-context.js';
 
-// The landing page plays like the stories do: a choice changes the world behind it.
-const PATHS = [
-  {
-    scene: 'forest',
-    label: 'Follow the red thread',
-    line: 'Every leaf here is a letter nobody sent.',
-  },
-  {
-    scene: 'wolf',
-    label: 'Wake the paper wolf',
-    line: 'It has been looking for someone for fifty years.',
-  },
-  {
-    scene: 'tunnel',
-    label: 'Go down with the lantern',
-    line: 'You are not the only one down here.',
-  },
-];
-
+// The landing page is a set of real doors: each choice shows a story, and the button enters it.
 function Hero() {
-  const { t, language } = useI18n();
-  const [path, setPath] = useState(null);
-  const scene = path?.scene ?? 'village';
+  const { t, tc, language } = useI18n();
+  const { user } = useAuth();
+  const [door, setDoor] = useState(DOORS[0]);
+  const userId = user?.id;
+  const progressQuery = useApiQuery(
+    useCallback(
+      (signal) => {
+        void userId;
+        return playthroughsApi.listProgress({ pageSize: 50 }, { signal });
+      },
+      [userId],
+    ),
+    { enabled: Boolean(userId) },
+  );
+  const progress = progressQuery.data?.data.find((entry) => entry.story.id === door.storyId);
+  const title = tc(door.title);
 
   return (
     <>
       <div className="hero-stage" aria-hidden="true">
-        <CinematicScene key={scene} scene={scene} tension={path ? 0.7 : 0.25} />
+        <CinematicScene key={door.scene} scene={door.scene} tension={0.45} />
       </div>
 
       <section className="page-width hero" aria-labelledby="welcome-title">
-        <p className="eyebrow">{t('A different kind of storytelling')}</p>
+        <p className="eyebrow">{t('Three stories. Which one is calling you?')}</p>
 
         <h1
           id="welcome-title"
@@ -57,41 +55,63 @@ function Hero() {
           )}
         </h1>
 
-        <p className="mt-5 max-w-lg text-lg leading-relaxed text-ink/85" aria-live="polite">
-          {t(path?.line ?? 'The bell is ringing for someone you love. Which way do you go?')}
-        </p>
-
         <div
           className="mt-6 grid w-full max-w-md gap-2.5"
           role="group"
-          aria-label={t('Try a choice')}
+          aria-label={t('Choose a story')}
         >
-          {PATHS.map((option, index) => (
+          {DOORS.map((option, index) => (
             <button
-              key={option.scene}
+              key={option.storyId}
               type="button"
               className="hero-choice"
-              aria-pressed={option === path}
-              onClick={() => setPath(option)}
+              aria-pressed={option === door}
+              onClick={() => setDoor(option)}
             >
               <kbd className="cine-key" aria-hidden="true">
                 {index + 1}
               </kbd>
-              {t(option.label)}
+              <span className="min-w-0">
+                <span className="block">{tc(option.title)}</span>
+                <span className="block font-sans text-sm font-normal text-ink/75">
+                  {t(option.teaser)}
+                </span>
+              </span>
             </button>
           ))}
         </div>
 
-        <div className="mt-7 flex flex-wrap gap-3">
-          <ButtonLink to="/stories">
-            {t('Enter the story')}
+        <p
+          className="mt-5 min-h-[3.5rem] max-w-lg text-lg leading-relaxed text-ink/90"
+          aria-live="polite"
+        >
+          {t(door.line)}
+        </p>
+
+        <div className="mt-5 flex flex-wrap gap-3">
+          <ButtonLink to={storyEntryPath(door.storyId)}>
+            {progress?.status === 'active'
+              ? t('Continue: {title}', { title })
+              : progress?.status === 'completed'
+                ? t('Return to: {title}', { title })
+                : t('Enter: {title}', { title })}
             <span aria-hidden="true">{'\u2192'}</span>
           </ButtonLink>
 
-          <ButtonLink to="/community" variant="secondary">
-            {t('Write the next chapter')}
+          <ButtonLink to="/stories" variant="secondary">
+            {t('View all stories')}
           </ButtonLink>
         </div>
+
+        <p className="mt-3 text-sm text-ink/75">
+          {progress?.status === 'active'
+            ? t('Your progress is saved. {count} choices made.', { count: progress.step })
+            : progress?.status === 'completed'
+              ? t('You reached an ending. See it again or start over.')
+              : user
+                ? t('The story starts right away.')
+                : t('Sign in once, and the story starts right after.')}
+        </p>
       </section>
     </>
   );

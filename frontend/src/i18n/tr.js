@@ -1006,16 +1006,26 @@ export const tr = {
   'Keeper of the Last Echo': 'Son Yankının Bekçisi',
   'The One Who Came Back': 'Geri Dönen',
   'Touched by the Dark': 'Karanlığın Dokunduğu',
-  'Follow the red thread': 'Kırmızı ipliği takip et',
-  'Every leaf here is a letter nobody sent.': 'Buradaki her yaprak, hiç gönderilmemiş bir mektup.',
-  'Wake the paper wolf': 'Kâğıt kurdu uyandır',
-  'It has been looking for someone for fifty years.': 'Elli yıldır birini arıyor.',
-  'Go down with the lantern': 'Fenerle aşağı in',
-  'You are not the only one down here.': 'Burada yalnız değilsin.',
-  'The bell is ringing for someone you love. Which way do you go?':
-    'Çan, sevdiğin biri için çalıyor. Hangi yöne gidersin?',
-  'Try a choice': 'Bir seçim dene',
-  'Enter the story': 'Hikâyeye gir',
+  'Three stories. Which one is calling you?': 'Üç hikâye. Hangisi seni çağırıyor?',
+  'Choose a story': 'Bir hikâye seç',
+  'Your brother is missing': 'Kardeşin kayıp',
+  'The dead train is back': 'Ölü tren geri döndü',
+  'Something circles the island': 'Adanın çevresinde bir şey dolaşıyor',
+  'The village bell is ringing for your little brother, and something is calling you in your own voice.':
+    'Köyün çanı küçük kardeşin için çalıyor ve bir şey seni kendi sesinle çağırıyor.',
+  'The train that killed your mother twenty years ago is running again tonight. Your father is driving it.':
+    'Yirmi yıl önce anneni öldüren tren bu gece yeniden yolda. Makinist koltuğunda baban var.',
+  'Nineteen people drowned on your watch. Tonight the sea has come back to ask why.':
+    'Senin nöbetinde on dokuz kişi boğuldu. Deniz bu gece nedenini sormaya geldi.',
+  'Enter: {title}': 'Hikâyeye gir: {title}',
+  'Continue: {title}': 'Kaldığın yerden devam et: {title}',
+  'Return to: {title}': 'Yeniden aç: {title}',
+  'The story starts right away.': 'Hikâye hemen başlar.',
+  'Sign in once, and the story starts right after.': 'Giriş yaptığın anda hikâye başlar.',
+  'You reached an ending. See it again or start over.':
+    'Bir sona ulaştın. Yeniden görebilir ya da baştan başlayabilirsin.',
+  'The door is opening...': 'Kapı açılıyor...',
+  'This door would not open': 'Bu kapı açılmadı',
   'Hold your breath, run, search the dark with a lantern. At least fifteen choices lie between you and any ending.':
     'Nefesini tut, kaç, karanlığı fenerle tara. Herhangi bir sona varmadan önce seni en az on beş seçim bekliyor.',
   'Original StoryFork artwork, rendered from its own scenes.':
