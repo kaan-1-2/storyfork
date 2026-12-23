@@ -10,13 +10,14 @@ The executable baseline is `database/migrations/001_baseline.sql`, with checksum
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `users`                | id, normalized email UNIQUE, display_name, password_hash, role CHECK member/admin, created_at; never expose hash                                                                                                                                                                                 |
 | `sessions`             | Session-store adapter's ID/data/expiry columns; expiry index; stores only server-side session data                                                                                                                                                                                               |
-| `stories`              | id, author_id FK users, title, description, genre CHECK catalogue, cover_key nullable, status CHECK draft/published/deleted, start_chapter_id nullable, published_at, hidden_at, moderation_reason, moderated_by FK nullable, created_at, updated_at                                             |
+| `stories`              | id, author_id FK users, title, description, genre CHECK catalogue, cover_key nullable, status CHECK draft/published/deleted, start_chapter_id nullable, title_tr nullable (migration 004), published_at, hidden_at, moderation_reason, moderated_by FK nullable, created_at, updated_at          |
+| `story_covers`         | story_id PK and FK stories, version UUID, content_type CHECK jpeg/png/webp, image bytea CHECK at most 1 MB, created_at (migration 003)                                                                                                                                                           |
 | `chapters`             | id, story_id FK, title, body, is_ending, created_at, updated_at; UNIQUE(story_id,id) for same-story FKs                                                                                                                                                                                          |
 | `choices`              | id, story_id, chapter_id, target_chapter_id, label, position CHECK 1..3; same-story composite FKs; source != target; UNIQUE(chapter_id,target_chapter_id), UNIQUE(chapter_id,position) deferrable for reordering                                                                                 |
 | `playthroughs`         | id, user_id, story_id, current_chapter_id, ending_chapter_id nullable, step >=0, status active/completed, started_at, updated_at, completed_at; composite chapter/story FKs                                                                                                                      |
 | `playthrough_choices`  | id, playthrough_id FK, step >=1, choice_id FK, selected_at; UNIQUE(playthrough_id,step)                                                                                                                                                                                                          |
 | `favorites`            | user_id FK, story_id FK, created_at; PK(user_id,story_id)                                                                                                                                                                                                                                        |
-| `community_starters`   | id, author_id FK, title, description, genre, cover_key nullable, opening_body, status draft/published/deleted, published_at, hidden_at, moderation_reason, moderated_by, created_at, updated_at                                                                                                  |
+| `community_starters`   | id, author_id FK, title, description, genre, cover_key nullable, opening_body, status draft/published/deleted, published_at, hidden_at, moderation_reason, moderated_by, source_chapter_id FK nullable (migration 002), title_tr nullable (migration 004), created_at, updated_at                |
 | `community_parts`      | id, starter_id FK, parent_part_id nullable, author_id FK, title, body, is_ending, depth CHECK 1..20, status published/deleted, hidden_at, moderation_reason, moderated_by, created_at, updated_at; UNIQUE(starter_id,id), composite parent FK (starter_id,parent_part_id) referencing same table |
 | `community_bookmarks`  | user_id FK, starter_id FK, part_id nullable, updated_at; PK(user_id,starter_id), composite part FK to same opening                                                                                                                                                                               |
 | `idempotency_requests` | id, user_id FK, operation, client_request_id UUID, request_hash, response_status, response_body JSONB, resource_id UUID, created_at; UNIQUE(user_id,operation,client_request_id)                                                                                                                 |
@@ -55,6 +56,7 @@ Index story author/status/updated_at, public status/published_at, chapter story_
 erDiagram
   USERS ||--o{ STORIES : authors
   STORIES ||--o{ CHAPTERS : contains
+  STORIES ||--o| STORY_COVERS : shows
   CHAPTERS ||--o{ CHOICES : offers
   CHAPTERS ||--o{ CHOICES : targeted_by
   USERS ||--o{ PLAYTHROUGHS : reads
@@ -65,6 +67,7 @@ erDiagram
   STORIES ||--o{ FAVORITES : saved_as
   USERS ||--o{ COMMUNITY_STARTERS : publishes
   COMMUNITY_STARTERS ||--o{ COMMUNITY_PARTS : contains
+  CHAPTERS o|--o{ COMMUNITY_STARTERS : continued_by
   USERS ||--o{ COMMUNITY_PARTS : writes
   COMMUNITY_PARTS o|--o{ COMMUNITY_PARTS : continues
   USERS ||--o{ COMMUNITY_BOOKMARKS : bookmarks
@@ -76,8 +79,16 @@ erDiagram
 
 Use ordered `001_...sql` files and a migration history table. Never change applied migrations. The runner stops on failure, uses transactions where PostgreSQL supports them, and does not print DATABASE_URL. A dedicated test database runs migrations from empty state.
 
-Demo seed identifiers are stable and repeated runs update/create the same records without duplicates. Include admin plus two members; obtain passwords from environment variables, never committed literals. Seed one branching story with a start, two alternatives, and at least two endings, one owner-only draft, two official openings, and a community tree with two authors, siblings, and an ending. Supply long valid bodies and credited cover assets. Test-only fixtures cover hidden/deleted states and depth 20 separately; they need not clutter the demo.
+Demo seed identifiers are stable and repeated runs update/create the same records without duplicates. Include admin plus two members; obtain passwords from environment variables, never committed literals. The seed holds five branching stories, one owner-only draft, five official openings (four continue an ending), and a community tree with two authors, siblings, and an ending. Supply long valid bodies and credited cover assets. Test-only fixtures cover hidden/deleted states and depth 20 separately; they need not clutter the demo.
 
 ## Migration 002: ending continuations
 
 `community_starters.source_chapter_id` (nullable, references `chapters.id`) links an official community opening to the branching-story ending it continues. When a reader completes a playthrough on that ending, the playthrough response includes the opening as `continuation`, and the opening detail shows the source story. This connects Experience A to Experience B: an ending can become a shared story that readers extend one choice at a time.
+
+## Migration 003: covers of an author's own
+
+`story_covers` keeps one uploaded picture per story, apart from `stories` so that lists never read image bytes. Pictures live in PostgreSQL because the free hosting plan has no lasting disk. `version` changes with every upload and is part of the public URL, which lets browsers cache a picture without ever showing an old one.
+
+## Migration 004: Turkish titles
+
+`title_tr` holds the Turkish title of a bundled story or opening and exists for search only. Members write one title, so theirs stays empty, and changing a title clears the Turkish one.

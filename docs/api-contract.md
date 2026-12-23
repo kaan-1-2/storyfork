@@ -1,6 +1,6 @@
 # API Contract v1
 
-This is the implementation contract for the first release. Routes are relative to `/api/v1`. Payload examples illustrate field shapes; IDs in real requests are UUIDs. SF-01 implements GET `/health` and GET `/catalogue`; SF-02 implements all four auth endpoints. Other feature endpoints remain assigned to their respective issues below.
+This is the implementation contract for the first release. Routes are relative to `/api/v1`. Payload examples illustrate field shapes; IDs in real requests are UUIDs. All endpoints below are implemented; the issue numbers in the headings show where each group was built.
 
 ## Transport and conventions
 
@@ -66,7 +66,7 @@ Register/login while already authenticated returns 409 `ALREADY_AUTHENTICATED`; 
 
 ## Core response models
 
-`StorySummary`: `{id,title,description,genre,coverKey,author:{id,displayName},publishedAt}`.
+`StorySummary`: `{id,title,description,genre,coverKey,coverUrl,author:{id,displayName},publishedAt}`.
 
 `StoryDetail`: StorySummary plus `{status,chapterCount,endingCount}`. Published public responses do not include chapter bodies, graph edges, reader histories, or private draft content. An owner's create/update/editor response may include draft metadata.
 
@@ -80,34 +80,42 @@ Register/login while already authenticated returns 409 `ALREADY_AUTHENTICATED`; 
 
 ## Branching story authoring and discovery (SF-03/SF-04)
 
-| Method/path                  | Access      | Request and response                                                                                                     |
-| ---------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------ |
-| GET `/stories`               | Public      | List StorySummary; `q`, `genre`, `sort=newest\|title`; default newest; only published, visible, non-deleted              |
-| GET `/stories/:id`           | Public      | Published StoryDetail; drafts/unavailable 404                                                                            |
-| POST `/stories`              | Member      | `{title,description,genre,coverKey?}` → 201 draft metadata                                                               |
-| GET `/me/stories`            | Member      | Paginated own non-deleted story summaries with status, hiddenAt, updatedAt; optional `status=draft\|published`           |
-| GET `/stories/:id/editor`    | Owner       | Full EditorGraph, including owner-visible moderation status                                                              |
-| PATCH `/stories/:id`         | Owner       | Any metadata fields; `startChapterId` may be UUID or null in draft only; returns metadata                                |
-| DELETE `/stories/:id`        | Owner       | Logical deletion, 204; repeat for own already deleted resource remains 204                                               |
-| POST `/stories/:id/chapters` | Draft owner | `{title,body,isEnding}` → 201 Chapter; max 30                                                                            |
-| PATCH `/chapters/:id`        | Draft owner | `{title?,body?,isEnding?}` → Chapter; reject ending conversion while outgoing choices exist                              |
-| DELETE `/chapters/:id`       | Draft owner | Remove chapter and incoming/outgoing choices, clear start if applicable; 204                                             |
-| POST `/chapters/:id/choices` | Draft owner | `{label,targetChapterId,position}` → 201 Choice; max 3, positions 1–3                                                    |
-| PATCH `/choices/:id`         | Draft owner | `{label?,targetChapterId?,position?}` → Choice                                                                           |
-| DELETE `/choices/:id`        | Draft owner | Delete and normalize remaining positions to 1..n; 204                                                                    |
-| POST `/stories/:id/validate` | Owner       | No body; 200 `{valid:boolean,issues:[{field,resourceId,code,message}]}`; does not publish                                |
-| POST `/stories/:id/publish`  | Owner       | No body; validate atomically → metadata; invalid 400 with issue details; already-published visible own story returns 200 |
+| Method/path                  | Access          | Request and response                                                                                                     |
+| ---------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| GET `/stories`               | Public          | List StorySummary; `q`, `genre`, `sort=newest\|title`; default newest; only published, visible, non-deleted              |
+| GET `/stories/:id`           | Public          | Published StoryDetail; drafts/unavailable 404                                                                            |
+| POST `/stories`              | Member          | `{title,description,genre,coverKey?}` → 201 draft metadata                                                               |
+| GET `/me/stories`            | Member          | Paginated own non-deleted story summaries with status, hiddenAt, updatedAt; optional `status=draft\|published`           |
+| GET `/stories/:id/editor`    | Owner           | Full EditorGraph, including owner-visible moderation status                                                              |
+| PATCH `/stories/:id`         | Owner           | Any metadata fields; `startChapterId` may be UUID or null in draft only; returns metadata                                |
+| DELETE `/stories/:id`        | Owner           | Logical deletion, 204; repeat for own already deleted resource remains 204                                               |
+| GET `/stories/:id/cover`     | Public or owner | The author's own picture as an image; cached under its version; 404 without one or when the story is unavailable         |
+| PUT `/stories/:id/cover`     | Owner           | Raw `image/jpeg`, `image/png` or `image/webp`, at most 1 MB → `{coverUrl}`; the content must match the type              |
+| DELETE `/stories/:id/cover`  | Owner           | Return to the catalogue cover; 204                                                                                       |
+| POST `/stories/:id/chapters` | Draft owner     | `{title,body,isEnding}` → 201 Chapter; max 30                                                                            |
+| PATCH `/chapters/:id`        | Draft owner     | `{title?,body?,isEnding?}` → Chapter; reject ending conversion while outgoing choices exist                              |
+| DELETE `/chapters/:id`       | Draft owner     | Remove chapter and incoming/outgoing choices, clear start if applicable; 204                                             |
+| POST `/chapters/:id/choices` | Draft owner     | `{label,targetChapterId,position}` → 201 Choice; max 3, positions 1–3                                                    |
+| PATCH `/choices/:id`         | Draft owner     | `{label?,targetChapterId?,position?}` → Choice                                                                           |
+| DELETE `/choices/:id`        | Draft owner     | Delete and normalize remaining positions to 1..n; 204                                                                    |
+| POST `/stories/:id/validate` | Owner           | No body; 200 `{valid:boolean,issues:[{field,resourceId,code,message}]}`; does not publish                                |
+| POST `/stories/:id/publish`  | Owner           | No body; validate atomically → metadata; invalid 400 with issue details; already-published visible own story returns 200 |
+
+`coverUrl` is null unless the author uploaded a picture; it then takes precedence over `coverKey`. Title search ignores case and Turkish accents and also matches the Turkish title of the bundled stories.
 
 Adding/inserting/moving a choice shifts siblings and keeps contiguous ordering. Position must be 1..n+1 on create and 1..n on update. Draft graph may be incomplete/cyclic while editing, but cross-story/self targets, more than three choices, and choices on endings are always rejected. Chapter/choice mutation on published content returns 409. All same-story graph writes and publication lock the story row; publication cannot race with editing.
 
 ## Reading, progress, and statistics (SF-05)
 
-| Method/path                      | Access      | Request and response                                                            |
-| -------------------------------- | ----------- | ------------------------------------------------------------------------------- |
-| POST `/stories/:id/playthroughs` | Member      | `{clientRequestId}` → 201 Playthrough at start; published visible stories only  |
-| GET `/playthroughs/:id`          | Run owner   | Playthrough; unavailable story 404                                              |
-| POST `/playthroughs/:id/choices` | Run owner   | `{choiceId,expectedStep,clientRequestId}` → updated Playthrough                 |
-| GET `/stories/:id/stats`         | Story owner | `{storyId,starts,completions,completionRate,endings:[{chapterId,title,count}]}` |
+| Method/path                      | Access      | Request and response                                                                                                                                    |
+| -------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST `/stories/:id/playthroughs` | Member      | `{clientRequestId}` → 201 Playthrough at start; published visible stories only                                                                          |
+| GET `/playthroughs/:id`          | Run owner   | Playthrough; unavailable story 404                                                                                                                      |
+| GET `/playthroughs/:id/map`      | Run owner   | Fate map: nodes, edges and the reader’s path. Titles of unvisited chapters are hidden; `share` (percent of readers) appears only with 5 or more readers |
+| POST `/playthroughs/:id/choices` | Run owner   | `{choiceId,expectedStep,clientRequestId}` → updated Playthrough                                                                                         |
+| GET `/stories/:id/stats`         | Story owner | `{storyId,starts,completions,completionRate,endings:[{chapterId,title,count}]}`                                                                         |
+
+The map answers `{currentChapterId, nodes:[{id,depth,isEnding,visited,known,title}], edges:[{id,from,to,taken,known,label,share}]}`. `title` is null for chapters the reader does not know, `label` is null for forks the reader never stood at, and `share` is null below 5 readers.
 
 Choose only a choice on the current chapter. A choice from another chapter/story returns 400 `VALIDATION_ERROR`. A stale `expectedStep` returns 409 before a second transition. A completed run rejects new requests with 409; a replay of its successful final request still returns the stored success. `completionRate` is completions/starts, 0 when starts=0; frontend formats a percentage. Draft statistics are zero. Logical story deletion prevents stats access; moderation status does not leak reader identities.
 
@@ -118,7 +126,7 @@ Choose only a choice on the current chapter. A choice from another chapter/story
 | GET `/community-stories`            | Public     | Paginated CommunitySummary; `q`, `genre`, `sort=newest\|title`                                                                  |
 | GET `/community-stories/:id`        | Public     | Published available opening detail                                                                                              |
 | GET `/community-stories/:id/parts`  | Public     | Paginated direct child Part list; omit `parentPartId` for opening children, otherwise UUID; oldest first, stable ID tie-breaker |
-| POST `/community-stories/:id/parts` | Member     | `{parentPartId:UUID                                                                                                             | null,title,body,isEnding,clientRequestId}` → 201 Part |
+| POST `/community-stories/:id/parts` | Member     | `{parentPartId:UUID\|null,title,body,isEnding,clientRequestId}` → 201 Part                                                      |
 | GET `/community-parts/:id/path`     | Public     | `{story:CommunityDetail,parts:Part[],currentPartId}` root-to-requested-part ancestry; max 20, includes placeholders             |
 | PATCH `/community-parts/:id`        | Part owner | `{title?,body?,isEnding?}` → Part, only available leaf never having children                                                    |
 | DELETE `/community-parts/:id`       | Part owner | Logical delete, 204; preserve descendants; repeated own delete returns 204                                                      |

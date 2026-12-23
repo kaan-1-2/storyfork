@@ -1,0 +1,1878 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>StoryFork: Project Report</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <section class="cover">
+      <img src="../../frontend/public/logo.svg" alt="" />
+      <h1>StoryFork</h1>
+      <p class="lead">
+        Interactive stories that readers steer, and shared stories that members write together, one
+        choice at a time.
+      </p>
+      <table>
+        <tr>
+          <th>Course</th>
+          <th>Web Programming SE 3355, Final Project</th>
+        </tr>
+        <tr>
+          <td>Group</td>
+          <td><span class="todo">[group name]</span></td>
+        </tr>
+        <tr>
+          <td>Members</td>
+          <td>
+            <span class="todo">[full name, student number]</span> (GitHub kaan-1-2)<br />Atakan
+            Sezginer, <span class="todo">[student number]</span><br />Berat Biçen,
+            <span class="todo">[student number]</span><br /><span class="todo"
+              >[full name, student number]</span
+            >
+            (GitHub nisakocagenis)
+          </td>
+        </tr>
+        <tr>
+          <td>Repository</td>
+          <td>https://github.com/kaan-1-2/storyfork</td>
+        </tr>
+        <tr>
+          <td>Live application</td>
+          <td><span class="todo">[public URL after deployment]</span></td>
+        </tr>
+        <tr>
+          <td>Topic</td>
+          <td>Our own proposal. <span class="todo">[date of the instructor’s approval]</span></td>
+        </tr>
+      </table>
+    </section>
+
+    <h2>1. Introduction</h2>
+    <h3>Problem</h3>
+    <p>
+      Reading on the web is mostly passive. A reader scrolls, and the text stays the same whatever
+      the reader thinks or wants. People who would like to write interactive stories meet the
+      opposite problem: the usual tools ask them to learn a scripting language before they can write
+      a scene. And people who would like to write with others usually end up in a shared document in
+      which one version overwrites another.
+    </p>
+    <h3>Motivation</h3>
+    <p>
+      We wanted one place where a story can truly change. That gave us a project with interesting
+      full-stack problems: a story is a graph and has to be checked like one, a reading journey must
+      survive a closed browser and two open tabs, and a text that many people extend needs clear
+      rules about who may change what, and when.
+    </p>
+    <h3>Target users</h3>
+    <ul>
+      <li>
+        <strong>Readers</strong> who want a story in which their decisions matter, on a phone or a
+        computer.
+      </li>
+      <li><strong>Authors</strong> who want to write a branching story without programming.</li>
+      <li><strong>Members</strong> who like to continue what somebody else began.</li>
+      <li><strong>Administrators</strong> who open new shared stories and keep the site clean.</li>
+    </ul>
+
+    <h2>2. System overview</h2>
+    <p>
+      StoryFork offers two experiences. In <strong>branching stories</strong>, one author writes
+      chapters and connects them by choices, and each reader walks a private path to one of several
+      endings. In <strong>Write together</strong>, an administrator publishes an opening, and
+      members add parts to it. Every part can be continued by anyone, so the story grows as a tree.
+      The two meet: some endings of our own stories are the openings of shared ones.
+    </p>
+    <p>
+      The site is complete in English and Turkish and comes with five stories of our own: 216
+      chapters, 375 choices and 37 endings, with at least fifteen choices on every way to an ending.
+    </p>
+    <figure>
+      <img
+        src="images/home.jpg"
+        alt="Home page. Each card is a real door: it shows a live scene of one story and enters it."
+      />
+      <figcaption>
+        Home page. Each card is a real door: it shows a live scene of one story and enters it.
+      </figcaption>
+    </figure>
+    <h3>User flows</h3>
+    <figure>
+      <svg viewBox="0 0 760 300" role="img" aria-label="User flows">
+        <defs>
+          <marker
+            id="a"
+            viewBox="0 0 8 8"
+            refX="7"
+            refY="4"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto"
+          >
+            <path d="M0 0L8 4L0 8Z" fill="#57346f" />
+          </marker>
+          <marker
+            id="b"
+            viewBox="0 0 8 8"
+            refX="1"
+            refY="4"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto"
+          >
+            <path d="M8 0L0 4L8 8Z" fill="#57346f" />
+          </marker>
+        </defs>
+        <rect
+          x="10"
+          y="120"
+          width="95"
+          height="50"
+          rx="7"
+          fill="#f3eef7"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text
+          x="57.5"
+          y="150.0"
+          text-anchor="middle"
+          font-weight="700"
+          font-size="13"
+          fill="#221c2b"
+        >
+          Home
+        </text>
+        <rect
+          x="150"
+          y="20"
+          width="120"
+          height="50"
+          rx="7"
+          fill="#f3eef7"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text x="210.0" y="39" text-anchor="middle" font-weight="700" font-size="13" fill="#221c2b">
+          Story list
+        </text>
+        <text x="210.0" y="57" text-anchor="middle" font-size="10.6" fill="#221c2b">
+          search, genre
+        </text>
+        <rect
+          x="310"
+          y="20"
+          width="120"
+          height="50"
+          rx="7"
+          fill="#f3eef7"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text x="370.0" y="39" text-anchor="middle" font-weight="700" font-size="13" fill="#221c2b">
+          Story page
+        </text>
+        <text x="370.0" y="57" text-anchor="middle" font-size="10.6" fill="#221c2b">
+          sign in once
+        </text>
+        <rect
+          x="470"
+          y="20"
+          width="120"
+          height="50"
+          rx="7"
+          fill="#f3eef7"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text x="530.0" y="39" text-anchor="middle" font-weight="700" font-size="13" fill="#221c2b">
+          Reader
+        </text>
+        <text x="530.0" y="57" text-anchor="middle" font-size="10.6" fill="#221c2b">
+          choose, play
+        </text>
+        <rect
+          x="630"
+          y="20"
+          width="120"
+          height="50"
+          rx="7"
+          fill="#fff6e6"
+          stroke="#d99a45"
+          stroke-width="1.4"
+        />
+        <text x="690.0" y="39" text-anchor="middle" font-weight="700" font-size="13" fill="#221c2b">
+          Ending
+        </text>
+        <text x="690.0" y="57" text-anchor="middle" font-size="10.6" fill="#221c2b">fate map</text>
+        <rect
+          x="150"
+          y="120"
+          width="120"
+          height="50"
+          rx="7"
+          fill="#f3eef7"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text
+          x="210.0"
+          y="150.0"
+          text-anchor="middle"
+          font-weight="700"
+          font-size="13"
+          fill="#221c2b"
+        >
+          Write together
+        </text>
+        <rect
+          x="310"
+          y="120"
+          width="120"
+          height="50"
+          rx="7"
+          fill="#f3eef7"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text
+          x="370.0"
+          y="150.0"
+          text-anchor="middle"
+          font-weight="700"
+          font-size="13"
+          fill="#221c2b"
+        >
+          Read a path
+        </text>
+        <rect
+          x="470"
+          y="120"
+          width="120"
+          height="50"
+          rx="7"
+          fill="#f3eef7"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text
+          x="530.0"
+          y="150.0"
+          text-anchor="middle"
+          font-weight="700"
+          font-size="13"
+          fill="#221c2b"
+        >
+          Continue it
+        </text>
+        <rect
+          x="630"
+          y="120"
+          width="120"
+          height="50"
+          rx="7"
+          fill="#fff6e6"
+          stroke="#d99a45"
+          stroke-width="1.4"
+        />
+        <text
+          x="690.0"
+          y="139"
+          text-anchor="middle"
+          font-weight="700"
+          font-size="13"
+          fill="#221c2b"
+        >
+          New branch
+        </text>
+        <text x="690.0" y="157" text-anchor="middle" font-size="10.6" fill="#221c2b">
+          open to all
+        </text>
+        <rect
+          x="150"
+          y="220"
+          width="120"
+          height="50"
+          rx="7"
+          fill="#f3eef7"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text
+          x="210.0"
+          y="239"
+          text-anchor="middle"
+          font-weight="700"
+          font-size="13"
+          fill="#221c2b"
+        >
+          My stories
+        </text>
+        <text x="210.0" y="257" text-anchor="middle" font-size="10.6" fill="#221c2b">
+          photo cover
+        </text>
+        <rect
+          x="310"
+          y="220"
+          width="120"
+          height="50"
+          rx="7"
+          fill="#f3eef7"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text
+          x="370.0"
+          y="239"
+          text-anchor="middle"
+          font-weight="700"
+          font-size="13"
+          fill="#221c2b"
+        >
+          Editor
+        </text>
+        <text x="370.0" y="257" text-anchor="middle" font-size="10.6" fill="#221c2b">
+          chapters, choices
+        </text>
+        <rect
+          x="470"
+          y="220"
+          width="120"
+          height="50"
+          rx="7"
+          fill="#f3eef7"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text
+          x="530.0"
+          y="239"
+          text-anchor="middle"
+          font-weight="700"
+          font-size="13"
+          fill="#221c2b"
+        >
+          Validate
+        </text>
+        <text x="530.0" y="257" text-anchor="middle" font-size="10.6" fill="#221c2b">
+          8 kinds of issue
+        </text>
+        <rect
+          x="630"
+          y="220"
+          width="120"
+          height="50"
+          rx="7"
+          fill="#fff6e6"
+          stroke="#d99a45"
+          stroke-width="1.4"
+        />
+        <text
+          x="690.0"
+          y="239"
+          text-anchor="middle"
+          font-weight="700"
+          font-size="13"
+          fill="#221c2b"
+        >
+          Published
+        </text>
+        <text x="690.0" y="257" text-anchor="middle" font-size="10.6" fill="#221c2b">
+          statistics
+        </text>
+        <path
+          d="M105 135L150 55"
+          stroke="#57346f"
+          stroke-width="1.6"
+          fill="none"
+          marker-end="url(#a)"
+        />
+        <path
+          d="M105 145L150 145"
+          stroke="#57346f"
+          stroke-width="1.6"
+          fill="none"
+          marker-end="url(#a)"
+        />
+        <path
+          d="M105 155L150 238"
+          stroke="#57346f"
+          stroke-width="1.6"
+          fill="none"
+          marker-end="url(#a)"
+        />
+        <path
+          d="M270 45L310 45"
+          stroke="#57346f"
+          stroke-width="1.6"
+          fill="none"
+          marker-end="url(#a)"
+        />
+        <path
+          d="M430 45L470 45"
+          stroke="#57346f"
+          stroke-width="1.6"
+          fill="none"
+          marker-end="url(#a)"
+        />
+        <path
+          d="M590 45L630 45"
+          stroke="#57346f"
+          stroke-width="1.6"
+          fill="none"
+          marker-end="url(#a)"
+        />
+        <path
+          d="M270 145L310 145"
+          stroke="#57346f"
+          stroke-width="1.6"
+          fill="none"
+          marker-end="url(#a)"
+        />
+        <path
+          d="M430 145L470 145"
+          stroke="#57346f"
+          stroke-width="1.6"
+          fill="none"
+          marker-end="url(#a)"
+        />
+        <path
+          d="M590 145L630 145"
+          stroke="#57346f"
+          stroke-width="1.6"
+          fill="none"
+          marker-end="url(#a)"
+        />
+        <path
+          d="M270 245L310 245"
+          stroke="#57346f"
+          stroke-width="1.6"
+          fill="none"
+          marker-end="url(#a)"
+        />
+        <path
+          d="M430 245L470 245"
+          stroke="#57346f"
+          stroke-width="1.6"
+          fill="none"
+          marker-end="url(#a)"
+        />
+        <path
+          d="M590 245L630 245"
+          stroke="#57346f"
+          stroke-width="1.6"
+          fill="none"
+          marker-end="url(#a)"
+        />
+        <path
+          d="M690 70L690 120"
+          stroke="#57346f"
+          stroke-width="1.6"
+          fill="none"
+          marker-end="url(#a)"
+        />
+        <text x="684.0" y="99.0" text-anchor="end" font-size="10.5" fill="#57346f">
+          an ending can continue here
+        </text>
+      </svg>
+      <figcaption>The three main flows: read, continue, and write.</figcaption>
+    </figure>
+    <figure>
+      <img
+        src="images/decision.jpg"
+        alt="The reader at a decision. The scene behind the text is drawn live. The line above the choices is the optional timer."
+      />
+      <figcaption>
+        The reader at a decision. The scene behind the text is drawn live. The line above the
+        choices is the optional timer.
+      </figcaption>
+    </figure>
+    <div class="pair">
+      <figure>
+        <img
+          src="images/map.jpg"
+          alt="The fate map: the reader’s path, places from earlier journeys, and doors that stayed closed."
+        />
+        <figcaption>
+          The fate map: the reader’s path, places from earlier journeys, and doors that stayed
+          closed.
+        </figcaption>
+      </figure>
+      <figure>
+        <img src="images/cards.jpg" alt="Story list with search, genre filter and order." />
+        <figcaption>Story list with search, genre filter and order.</figcaption>
+      </figure>
+      <figure>
+        <img
+          src="images/path.jpg"
+          alt="A shared story: the opening and its existing continuations."
+        />
+        <figcaption>A shared story: the opening and its existing continuations.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/owncover.jpg" alt="An author can use a photo of their own as the cover." />
+        <figcaption>An author can use a photo of their own as the cover.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/editor.jpg" alt="The editor of a branching story." />
+        <figcaption>The editor of a branching story.</figcaption>
+      </figure>
+      <figure>
+        <img
+          src="images/stats.jpg"
+          alt="Statistics for the author: totals only, never who read what."
+        />
+        <figcaption>Statistics for the author: totals only, never who read what.</figcaption>
+      </figure>
+    </div>
+
+    <h2>3. Architecture</h2>
+    <figure>
+      <svg viewBox="0 0 760 330" role="img" aria-label="System architecture">
+        <defs>
+          <marker
+            id="a"
+            viewBox="0 0 8 8"
+            refX="7"
+            refY="4"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto"
+          >
+            <path d="M0 0L8 4L0 8Z" fill="#57346f" />
+          </marker>
+          <marker
+            id="b"
+            viewBox="0 0 8 8"
+            refX="1"
+            refY="4"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto"
+          >
+            <path d="M8 0L0 4L8 8Z" fill="#57346f" />
+          </marker>
+        </defs>
+        <rect
+          x="10"
+          y="20"
+          width="215"
+          height="290"
+          rx="7"
+          fill="#fff"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text x="117.5" y="39" text-anchor="middle" font-weight="700" font-size="13" fill="#221c2b">
+          Browser
+        </text>
+        <text x="117.5" y="57" text-anchor="middle" font-size="10.6" fill="#221c2b"></text>
+        <rect
+          x="25"
+          y="55"
+          width="185"
+          height="58"
+          rx="7"
+          fill="#f3eef7"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text x="117.5" y="74" text-anchor="middle" font-weight="700" font-size="13" fill="#221c2b">
+          React 19 pages
+        </text>
+        <text x="117.5" y="92" text-anchor="middle" font-size="10.6" fill="#221c2b">
+          React Router, Tailwind 4
+        </text>
+        <rect
+          x="25"
+          y="123"
+          width="185"
+          height="58"
+          rx="7"
+          fill="#f3eef7"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text
+          x="117.5"
+          y="142"
+          text-anchor="middle"
+          font-weight="700"
+          font-size="13"
+          fill="#221c2b"
+        >
+          Features
+        </text>
+        <text x="117.5" y="160" text-anchor="middle" font-size="10.6" fill="#221c2b">
+          reader, editor, community
+        </text>
+        <rect
+          x="25"
+          y="191"
+          width="185"
+          height="50"
+          rx="7"
+          fill="#f3eef7"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text
+          x="117.5"
+          y="210"
+          text-anchor="middle"
+          font-weight="700"
+          font-size="13"
+          fill="#221c2b"
+        >
+          WebGL 2 + Web Audio
+        </text>
+        <text x="117.5" y="228" text-anchor="middle" font-size="10.6" fill="#221c2b">
+          live scenes and sound
+        </text>
+        <rect
+          x="25"
+          y="251"
+          width="185"
+          height="48"
+          rx="7"
+          fill="#2b1c3b"
+          stroke="#2b1c3b"
+          stroke-width="1.4"
+        />
+        <text x="117.5" y="270" text-anchor="middle" font-weight="700" font-size="13" fill="#fff">
+          API client
+        </text>
+        <text x="117.5" y="288" text-anchor="middle" font-size="10.6" fill="#fff">
+          fetch, CSRF token, errors
+        </text>
+        <rect
+          x="300"
+          y="20"
+          width="235"
+          height="290"
+          rx="7"
+          fill="#fff"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text x="417.5" y="39" text-anchor="middle" font-weight="700" font-size="13" fill="#221c2b">
+          Express 5 server (Node.js 24)
+        </text>
+        <text x="417.5" y="57" text-anchor="middle" font-size="10.6" fill="#221c2b"></text>
+        <rect
+          x="315"
+          y="55"
+          width="205"
+          height="48"
+          rx="7"
+          fill="#f3eef7"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text x="417.5" y="74" text-anchor="middle" font-weight="700" font-size="13" fill="#221c2b">
+          Middleware
+        </text>
+        <text x="417.5" y="92" text-anchor="middle" font-size="10.6" fill="#221c2b">
+          Helmet, session, CSRF, limits
+        </text>
+        <rect
+          x="315"
+          y="113"
+          width="205"
+          height="40"
+          rx="7"
+          fill="#f3eef7"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text
+          x="417.5"
+          y="138.0"
+          text-anchor="middle"
+          font-weight="700"
+          font-size="13"
+          fill="#221c2b"
+        >
+          Routes and access rules
+        </text>
+        <rect
+          x="315"
+          y="163"
+          width="205"
+          height="40"
+          rx="7"
+          fill="#f3eef7"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text
+          x="417.5"
+          y="188.0"
+          text-anchor="middle"
+          font-weight="700"
+          font-size="13"
+          fill="#221c2b"
+        >
+          Controllers
+        </text>
+        <rect
+          x="315"
+          y="213"
+          width="205"
+          height="40"
+          rx="7"
+          fill="#f3eef7"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text
+          x="417.5"
+          y="238.0"
+          text-anchor="middle"
+          font-weight="700"
+          font-size="13"
+          fill="#221c2b"
+        >
+          Services: rules
+        </text>
+        <rect
+          x="315"
+          y="263"
+          width="205"
+          height="38"
+          rx="7"
+          fill="#2b1c3b"
+          stroke="#2b1c3b"
+          stroke-width="1.4"
+        />
+        <text x="417.5" y="287.0" text-anchor="middle" font-weight="700" font-size="13" fill="#fff">
+          Repositories: models, SQL
+        </text>
+        <rect
+          x="610"
+          y="95"
+          width="140"
+          height="140"
+          rx="7"
+          fill="#fff6e6"
+          stroke="#d99a45"
+          stroke-width="1.4"
+        />
+        <text
+          x="680.0"
+          y="114"
+          text-anchor="middle"
+          font-weight="700"
+          font-size="13"
+          fill="#221c2b"
+        >
+          PostgreSQL 18
+        </text>
+        <text x="680.0" y="132" text-anchor="middle" font-size="10.6" fill="#221c2b">
+          13 tables
+        </text>
+        <text x="680.0" y="147" text-anchor="middle" font-size="10.6" fill="#221c2b">sessions</text>
+        <text x="680.0" y="162" text-anchor="middle" font-size="10.6" fill="#221c2b">
+          transactions
+        </text>
+        <text x="680.0" y="177" text-anchor="middle" font-size="10.6" fill="#221c2b">
+          row locks
+        </text>
+        <path
+          d="M210 275L313 80"
+          stroke="#57346f"
+          stroke-width="1.6"
+          fill="none"
+          marker-end="url(#a)"
+          marker-start="url(#b)"
+        />
+        <text x="263.5" y="137.5" text-anchor="middle" font-size="10.5" fill="#57346f">
+          HTTPS JSON
+        </text>
+        <path
+          d="M520 282L640 236"
+          stroke="#57346f"
+          stroke-width="1.6"
+          fill="none"
+          marker-end="url(#a)"
+          marker-start="url(#b)"
+        />
+        <text x="594.0" y="251.0" text-anchor="middle" font-size="10.5" fill="#57346f">
+          pg pool
+        </text>
+      </svg>
+      <figcaption>One HTTPS origin serves the React application and the JSON API.</figcaption>
+    </figure>
+    <h3>Technologies, and why</h3>
+    <table>
+      <tr>
+        <th>Technology</th>
+        <th>Reason</th>
+      </tr>
+      <tr>
+        <td>React 19, Vite 7, React Router 7</td>
+        <td>Components for a large interactive interface; fast builds; pages load on demand.</td>
+      </tr>
+      <tr>
+        <td>Tailwind CSS 4</td>
+        <td>One set of colours and sizes for all members, with four themes on top of it.</td>
+      </tr>
+      <tr>
+        <td>Node.js 24, Express 5</td>
+        <td>One language on both sides. Express 5 passes errors of async handlers on by itself.</td>
+      </tr>
+      <tr>
+        <td>PostgreSQL 18</td>
+        <td>
+          Our data is relational. Foreign keys, checks, transactions and row locks protect it even
+          when the code makes a mistake.
+        </td>
+      </tr>
+      <tr>
+        <td>WebGL 2 and Web Audio</td>
+        <td>
+          Moving scenes and sound without video files. They can react to the story while it is read.
+        </td>
+      </tr>
+      <tr>
+        <td>node:test, Supertest, Playwright, axe-core</td>
+        <td>
+          Tests for rules, for the API with a real database, for whole journeys in a browser, and
+          for accessibility.
+        </td>
+      </tr>
+    </table>
+    <h3>Folder structure</h3>
+    <pre>
+frontend/src/pages/         one file per screen
+frontend/src/components/    shared interface parts, scenes
+frontend/src/features/      reader, community, personal, admin logic
+frontend/src/api/           calls to our API (the services layer of the frontend)
+backend/src/routes/         URLs and access rules
+backend/src/controllers/    HTTP in, HTTP out
+backend/src/services/       rules and validation
+backend/src/repositories/   the models: every SQL query lives here
+backend/src/middleware/     context, access, CSRF, errors
+database/migrations, seeds  schema history and demo data
+tests/unit, integration, e2e</pre>
+    <p>
+      The assignment names the third backend folder <code>models/</code>. Ours is called
+      <code>repositories/</code>, because we use SQL directly rather than an object mapper: each
+      file holds the queries of one resource and returns plain objects.
+    </p>
+
+    <h2>4. Frontend</h2>
+    <h3>Key pages</h3>
+    <table>
+      <tr>
+        <th>Page</th>
+        <th>Purpose</th>
+        <th>Access</th>
+      </tr>
+      <tr>
+        <td><code>/</code></td>
+        <td>Doors into the five stories, newest stories</td>
+        <td>Everybody</td>
+      </tr>
+      <tr>
+        <td><code>/stories</code>, <code>/stories/:id</code></td>
+        <td>Search, filter, details, start or resume</td>
+        <td>Everybody</td>
+      </tr>
+      <tr>
+        <td><code>/read/:playthroughId</code></td>
+        <td>The reader</td>
+        <td>Owner of the journey</td>
+      </tr>
+      <tr>
+        <td><code>/community</code>, <code>/community/:id/parts/:partId</code></td>
+        <td>Shared stories and their paths</td>
+        <td>Everybody; writing for members</td>
+      </tr>
+      <tr>
+        <td><code>/my-stories</code>, <code>/editor/:id</code></td>
+        <td>Create, edit, validate, publish, statistics</td>
+        <td>Members, own stories</td>
+      </tr>
+      <tr>
+        <td><code>/library</code>, <code>/contributions</code></td>
+        <td>Favourites, progress, bookmarks, own parts</td>
+        <td>Members</td>
+      </tr>
+      <tr>
+        <td><code>/admin</code></td>
+        <td>Openings and moderation</td>
+        <td>Administrators</td>
+      </tr>
+    </table>
+    <h3>Components</h3>
+    <p>
+      Shared parts such as <code>Button</code>, <code>Alert</code>, form fields,
+      <code>ConfirmDialog</code> and the loading, empty and error states live in
+      <code>components/</code>, so that every member’s screen looks and behaves alike. A form that
+      is refused moves the focus to its first mistake.
+    </p>
+    <h3>Data fetching</h3>
+    <p>
+      All requests go through one client in <code>api/client.js</code>. It sends the session cookie,
+      keeps the CSRF token and turns failures into errors the interface understands. The hook
+      <code>useApiQuery</code> loads data for a page, cancels the request when the page is left, and
+      offers a retry:
+    </p>
+    <pre>
+const loadStories = useCallback(
+  (signal) =&gt; storiesApi.listStories({ q, genre, sort, page }, { signal }),
+  [q, genre, sort, page],
+);
+const { data, loading, error, retry } = useApiQuery(loadStories);</pre>
+    <p>
+      Filters and page numbers live in the address, so that a search can be shared or reloaded. When
+      a session expires in the middle of writing, a dialog asks for the password and the text stays.
+    </p>
+    <h3>The reader</h3>
+    <p>
+      The reader is our largest frontend feature. It shows a chapter sentence by sentence over a
+      scene that is computed on the graphics card.
+    </p>
+    <ul>
+      <li>
+        <strong>Director.</strong> <code>director.js</code> reads each sentence, in English or
+        Turkish, and decides on weather, light, camera, and the speed of the pulse in the sound. A
+        calm sentence slows the picture down, and danger quickens it. Negations are understood:
+        “there is no flame” lights no fire.
+      </li>
+      <li>
+        <strong>Playable moments.</strong> Four kinds: hold on, find with a light, act at the right
+        time, and act fast. Each works with keyboard, mouse and touch, and can be skipped.
+      </li>
+      <li>
+        <strong>Memory.</strong> The same chapter can add a line that follows from something the
+        reader chose much earlier.
+      </li>
+      <li>
+        <strong>Consideration.</strong> Timer, sound and full text can be switched. Without WebGL 2
+        an illustration is shown, and the system’s “reduce motion” setting is respected.
+      </li>
+    </ul>
+
+    <h2>5. Backend</h2>
+    <figure>
+      <svg viewBox="0 0 760 150" role="img" aria-label="Request pipeline">
+        <defs>
+          <marker
+            id="a"
+            viewBox="0 0 8 8"
+            refX="7"
+            refY="4"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto"
+          >
+            <path d="M0 0L8 4L0 8Z" fill="#57346f" />
+          </marker>
+          <marker
+            id="b"
+            viewBox="0 0 8 8"
+            refX="1"
+            refY="4"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto"
+          >
+            <path d="M8 0L0 4L8 8Z" fill="#57346f" />
+          </marker>
+        </defs>
+        <rect
+          x="8"
+          y="30"
+          width="112"
+          height="82"
+          rx="7"
+          fill="#f3eef7"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text x="64.0" y="49" text-anchor="middle" font-weight="700" font-size="13" fill="#221c2b">
+          1 Context
+        </text>
+        <text x="64.0" y="67" text-anchor="middle" font-size="10.6" fill="#221c2b">request ID</text>
+        <text x="64.0" y="82" text-anchor="middle" font-size="10.6" fill="#221c2b">
+          safe headers
+        </text>
+        <rect
+          x="133"
+          y="30"
+          width="112"
+          height="82"
+          rx="7"
+          fill="#f3eef7"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text x="189.0" y="49" text-anchor="middle" font-weight="700" font-size="13" fill="#221c2b">
+          2 Session
+        </text>
+        <text x="189.0" y="67" text-anchor="middle" font-size="10.6" fill="#221c2b">
+          cookie to user
+        </text>
+        <text x="189.0" y="82" text-anchor="middle" font-size="10.6" fill="#221c2b">
+          in PostgreSQL
+        </text>
+        <rect
+          x="258"
+          y="30"
+          width="112"
+          height="82"
+          rx="7"
+          fill="#f3eef7"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text x="314.0" y="49" text-anchor="middle" font-weight="700" font-size="13" fill="#221c2b">
+          3 Access
+        </text>
+        <text x="314.0" y="67" text-anchor="middle" font-size="10.6" fill="#221c2b">
+          role, Origin,
+        </text>
+        <text x="314.0" y="82" text-anchor="middle" font-size="10.6" fill="#221c2b">
+          CSRF token
+        </text>
+        <rect
+          x="383"
+          y="30"
+          width="112"
+          height="82"
+          rx="7"
+          fill="#2b1c3b"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text x="439.0" y="49" text-anchor="middle" font-weight="700" font-size="13" fill="#fff">
+          4 Controller
+        </text>
+        <text x="439.0" y="67" text-anchor="middle" font-size="10.6" fill="#fff">reads input</text>
+        <text x="439.0" y="82" text-anchor="middle" font-size="10.6" fill="#fff">answers JSON</text>
+        <rect
+          x="508"
+          y="30"
+          width="112"
+          height="82"
+          rx="7"
+          fill="#f3eef7"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text x="564.0" y="49" text-anchor="middle" font-weight="700" font-size="13" fill="#221c2b">
+          5 Service
+        </text>
+        <text x="564.0" y="67" text-anchor="middle" font-size="10.6" fill="#221c2b">
+          validates,
+        </text>
+        <text x="564.0" y="82" text-anchor="middle" font-size="10.6" fill="#221c2b">decides</text>
+        <rect
+          x="633"
+          y="30"
+          width="112"
+          height="82"
+          rx="7"
+          fill="#f3eef7"
+          stroke="#57346f"
+          stroke-width="1.4"
+        />
+        <text x="689.0" y="49" text-anchor="middle" font-weight="700" font-size="13" fill="#221c2b">
+          6 Repository
+        </text>
+        <text x="689.0" y="67" text-anchor="middle" font-size="10.6" fill="#221c2b">
+          locks rows,
+        </text>
+        <text x="689.0" y="82" text-anchor="middle" font-size="10.6" fill="#221c2b">
+          one transaction
+        </text>
+        <path
+          d="M120 71L132 71"
+          stroke="#57346f"
+          stroke-width="1.6"
+          fill="none"
+          marker-end="url(#a)"
+        />
+        <path
+          d="M245 71L257 71"
+          stroke="#57346f"
+          stroke-width="1.6"
+          fill="none"
+          marker-end="url(#a)"
+        />
+        <path
+          d="M370 71L382 71"
+          stroke="#57346f"
+          stroke-width="1.6"
+          fill="none"
+          marker-end="url(#a)"
+        />
+        <path
+          d="M495 71L507 71"
+          stroke="#57346f"
+          stroke-width="1.6"
+          fill="none"
+          marker-end="url(#a)"
+        />
+        <path
+          d="M620 71L632 71"
+          stroke="#57346f"
+          stroke-width="1.6"
+          fill="none"
+          marker-end="url(#a)"
+        />
+        <text x="380" y="138" text-anchor="middle" font-size="11" fill="#57346f">
+          Any error leaves the pipeline at once and becomes { "error": { code, message, details } }
+          in the error handler
+        </text>
+      </svg>
+      <figcaption>The way of a request through the server.</figcaption>
+    </figure>
+    <h3>Endpoints</h3>
+    <p>
+      All paths begin with <code>/api/v1</code>. The complete contract, with every field and error,
+      is in <code>docs/api-contract.md</code>.
+    </p>
+    <table>
+      <tr>
+        <th>Area</th>
+        <th>Methods</th>
+        <th>Paths</th>
+        <th>Access</th>
+      </tr>
+      <tr>
+        <td>Accounts</td>
+        <td>POST</td>
+        <td>
+          <code>/auth/register</code><br /><code>/auth/login</code><br /><code>/auth/logout</code>
+        </td>
+        <td>Anonymous or session</td>
+      </tr>
+      <tr>
+        <td>Accounts</td>
+        <td>GET</td>
+        <td><code>/auth/session</code></td>
+        <td>Public</td>
+      </tr>
+      <tr>
+        <td>Stories</td>
+        <td>GET</td>
+        <td><code>/stories</code><br /><code>/stories/:id</code></td>
+        <td>Public</td>
+      </tr>
+      <tr>
+        <td>Stories</td>
+        <td>POST PATCH DELETE</td>
+        <td><code>/stories</code><br /><code>/stories/:id</code></td>
+        <td>Member, owner</td>
+      </tr>
+      <tr>
+        <td>Covers</td>
+        <td>GET PUT DELETE</td>
+        <td><code>/stories/:id/cover</code></td>
+        <td>Public; owner</td>
+      </tr>
+      <tr>
+        <td>Graph</td>
+        <td>POST PATCH DELETE</td>
+        <td>
+          <code>/stories/:id/chapters</code><br /><code>/chapters/:id</code><br /><code
+            >/chapters/:id/choices</code
+          ><br /><code>/choices/:id</code>
+        </td>
+        <td>Owner of a draft</td>
+      </tr>
+      <tr>
+        <td>Publishing</td>
+        <td>POST</td>
+        <td><code>/stories/:id/validate</code><br /><code>/stories/:id/publish</code></td>
+        <td>Owner</td>
+      </tr>
+      <tr>
+        <td>Statistics</td>
+        <td>GET</td>
+        <td><code>/stories/:id/stats</code></td>
+        <td>Owner</td>
+      </tr>
+      <tr>
+        <td>Reading</td>
+        <td>POST GET</td>
+        <td>
+          <code>/stories/:id/playthroughs</code><br /><code>/playthroughs/:id</code><br /><code
+            >/playthroughs/:id/choices</code
+          ><br /><code>/playthroughs/:id/map</code>
+        </td>
+        <td>Member, own journey</td>
+      </tr>
+      <tr>
+        <td>Community</td>
+        <td>GET</td>
+        <td>
+          <code>/community-stories</code><br /><code>/community-stories/:id/parts</code><br /><code
+            >/community-parts/:id/path</code
+          >
+        </td>
+        <td>Public</td>
+      </tr>
+      <tr>
+        <td>Community</td>
+        <td>POST PATCH DELETE</td>
+        <td><code>/community-stories/:id/parts</code><br /><code>/community-parts/:id</code></td>
+        <td>Member, author</td>
+      </tr>
+      <tr>
+        <td>Library</td>
+        <td>GET PUT DELETE</td>
+        <td>
+          <code>/me/library</code><br /><code>/me/stories</code><br /><code>/me/contributions</code
+          ><br /><code>/me/favorites/:id</code><br /><code>/me/bookmarks/:id</code>
+        </td>
+        <td>Member</td>
+      </tr>
+      <tr>
+        <td>Admin</td>
+        <td>GET POST PATCH DELETE</td>
+        <td><code>/admin/community-stories</code><br /><code>/admin/moderation</code></td>
+        <td>Administrator</td>
+      </tr>
+      <tr>
+        <td>Service</td>
+        <td>GET</td>
+        <td><code>/health</code><br /><code>/catalogue</code></td>
+        <td>Public</td>
+      </tr>
+    </table>
+    <h3>Example responses</h3>
+    <p>
+      These answers were recorded from the running application; long texts are shortened with “…”.
+    </p>
+    <p>
+      <code>GET /api/v1/stories?q=alacakaranlik&amp;pageSize=1</code> → 200. The search also finds
+      the Turkish title.
+    </p>
+    <pre>
+{
+  "data": [{
+    "id": "20000000-0000-4000-8000-000000000001",
+    "title": "The Bell at Dusk",
+    "description": "Your little brother called you once, and you said …",
+    "genre": "fantasy", "coverKey": "paper-wolf", "coverUrl": null,
+    "author": { "id": "10000000-0000-4000-8000-000000000002", "displayName": "Mira Vale" },
+    "publishedAt": "2026-12-23T14:05:42.727Z"
+  }],
+  "pagination": { "page": 1, "pageSize": 1, "total": 1, "totalPages": 1 }
+}</pre>
+    <p>
+      <code>POST /api/v1/playthroughs/:id/choices</code> → 200. One choice was made; the next
+      chapter comes back.
+    </p>
+    <pre>
+{
+  "data": {
+    "id": "d3c658bd-9dba-426f-b843-dc0115d80412",
+    "storyId": "20000000-0000-4000-8000-000000000001",
+    "step": 1, "status": "active",
+    "currentChapter": {
+      "id": "30000000-0000-4000-8000-000000000002",
+      "title": "A Forest of Letters",
+      "body": "The red thread leads you under trees …", "isEnding": false
+    },
+    "choices": [{ "id": "40000000-0000-4000-8000-000000000003",
+      "label": "Hurry on to the river, where his footprints lead", "position": 1 }, …]
+  }
+}</pre>
+    <p>The same request once more, as from a second tab → 409:</p>
+    <pre>
+{ "error": { "code": "STALE_STEP",
+  "message": "Your reading progress has changed. Reload and try again.", "details": [] } }</pre>
+    <p>
+      A new story without a description → 400 <code>VALIDATION_ERROR</code>. A write without the
+      CSRF token → 403 <code>CSRF_INVALID</code>. A member at an administrator’s address → 403
+      <code>FORBIDDEN</code>.
+    </p>
+    <h3>Validation</h3>
+    <p>
+      Every input is checked on the server, whatever the browser did before: types, lengths, unknown
+      fields, UUIDs, and the state of the resource. The most interesting check is the one before
+      publication. <code>graph-validation.js</code> walks the story depth-first. It reports a
+      missing start, a missing ending, wrong numbers of choices, chapters nobody can reach, circles,
+      and paths that never end. The check runs inside the same transaction that publishes the story,
+      so nobody can slip a change in between.
+    </p>
+    <h3>Three problems worth explaining</h3>
+    <ol>
+      <li>
+        <strong>Two tabs, one journey.</strong> The row of the journey is locked with
+        <code>SELECT … FOR UPDATE</code>, and the request names the step it expects. The later tab
+        receives 409 and nothing is lost.
+      </li>
+      <li>
+        <strong>The same request twice.</strong> Networks repeat requests. Each important write
+        carries a <code>clientRequestId</code>. A unique key and a hash of the content let the
+        server return the first answer again instead of creating a second part.
+      </li>
+      <li>
+        <strong>A part that somebody already continued.</strong> Its author may no longer change it,
+        or the continuation would lose its meaning. Editing and continuing lock the same rows in the
+        same order, so the two can never overlap or wait for each other forever.
+      </li>
+    </ol>
+    <h3>Security</h3>
+    <table>
+      <tr>
+        <th>Risk</th>
+        <th>Protection</th>
+      </tr>
+      <tr>
+        <td>Stolen passwords</td>
+        <td>
+          bcrypt with cost 12; a login with an unknown address takes as long as one with a wrong
+          password
+        </td>
+      </tr>
+      <tr>
+        <td>Stolen sessions</td>
+        <td>
+          Sessions in PostgreSQL; HttpOnly, SameSite and, in production, Secure cookie; new ID at
+          login; at most seven days
+        </td>
+      </tr>
+      <tr>
+        <td>Cross-site requests</td>
+        <td>Exact Origin check and a token for every write</td>
+      </tr>
+      <tr>
+        <td>SQL injection</td>
+        <td>Bound parameters in every query</td>
+      </tr>
+      <tr>
+        <td>Script injection</td>
+        <td>
+          All stories are plain text rendered by React; strict Content Security Policy through
+          Helmet
+        </td>
+      </tr>
+      <tr>
+        <td>Dangerous uploads</td>
+        <td>
+          Only JPEG, PNG and WebP, recognised by their content and not their name; at most 1 MB
+        </td>
+      </tr>
+      <tr>
+        <td>Access to others’ data</td>
+        <td>
+          Owner and role are checked on the server; somebody else’s private resource answers 404
+        </td>
+      </tr>
+      <tr>
+        <td>Guessing and flooding</td>
+        <td>Rate limits on session, login and registration; 64 kB limit for JSON</td>
+      </tr>
+      <tr>
+        <td>Leaks</td>
+        <td>
+          Secrets only in environment variables; the log holds error places, never user content
+        </td>
+      </tr>
+    </table>
+
+    <h2>6. Database design</h2>
+    <figure>
+      <svg viewBox="0 0 760 560" role="img" aria-label="Entity relationship diagram">
+        <defs>
+          <marker
+            id="a"
+            viewBox="0 0 8 8"
+            refX="7"
+            refY="4"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto"
+          >
+            <path d="M0 0L8 4L0 8Z" fill="#57346f" />
+          </marker>
+          <marker
+            id="b"
+            viewBox="0 0 8 8"
+            refX="1"
+            refY="4"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto"
+          >
+            <path d="M8 0L0 4L8 8Z" fill="#57346f" />
+          </marker>
+        </defs>
+        <path d="M182 60H294" stroke="#d99a45" stroke-width="1.7" fill="none" />
+        <text x="187" y="55" font-size="10.5" font-weight="700" fill="#9a5b12">1</text>
+        <text x="282" y="55" font-size="10.5" font-weight="700" fill="#9a5b12">n</text>
+        <path d="M466 60H578" stroke="#d99a45" stroke-width="1.7" fill="none" />
+        <text x="471" y="55" font-size="10.5" font-weight="700" fill="#9a5b12">1</text>
+        <text x="566" y="55" font-size="10.5" font-weight="700" fill="#9a5b12">n</text>
+        <path d="M664 91V160" stroke="#d99a45" stroke-width="1.7" fill="none" />
+        <text x="669" y="104" font-size="10.5" font-weight="700" fill="#9a5b12">1</text>
+        <text x="669" y="155" font-size="10.5" font-weight="700" fill="#9a5b12">n</text>
+        <path d="M380 119V160" stroke="#d99a45" stroke-width="1.7" fill="none" />
+        <text x="385" y="132" font-size="10.5" font-weight="700" fill="#9a5b12">1</text>
+        <text x="385" y="156" font-size="10.5" font-weight="700" fill="#9a5b12">0..1</text>
+        <path d="M96 118V270" stroke="#d99a45" stroke-width="1.7" fill="none" />
+        <text x="101" y="131" font-size="10.5" font-weight="700" fill="#9a5b12">1</text>
+        <text x="101" y="265" font-size="10.5" font-weight="700" fill="#9a5b12">n</text>
+        <path d="M320 119V145H240V300H182" stroke="#d99a45" stroke-width="1.7" fill="none" />
+        <text x="309" y="133" font-size="10.5" font-weight="700" fill="#9a5b12">1</text>
+        <text x="187" y="295" font-size="10.5" font-weight="700" fill="#9a5b12">n</text>
+        <path d="M182 330H294" stroke="#d99a45" stroke-width="1.7" fill="none" />
+        <text x="187" y="325" font-size="10.5" font-weight="700" fill="#9a5b12">1</text>
+        <text x="282" y="325" font-size="10.5" font-weight="700" fill="#9a5b12">n</text>
+        <path d="M664 245V320H466" stroke="#d99a45" stroke-width="1.7" fill="none" />
+        <text x="669" y="258" font-size="10.5" font-weight="700" fill="#9a5b12">1</text>
+        <text x="471" y="315" font-size="10.5" font-weight="700" fill="#9a5b12">n</text>
+        <path d="M294 100H250V400H182" stroke="#d99a45" stroke-width="1.7" fill="none" />
+        <text x="284" y="95" font-size="10.5" font-weight="700" fill="#9a5b12">1</text>
+        <text x="187" y="395" font-size="10.5" font-weight="700" fill="#9a5b12">n</text>
+        <path d="M40 118V395" stroke="#d99a45" stroke-width="1.7" fill="none" />
+        <text x="28" y="131" font-size="10.5" font-weight="700" fill="#9a5b12">1</text>
+        <text x="28" y="390" font-size="10.5" font-weight="700" fill="#9a5b12">n</text>
+        <path d="M750 60H757V395H700V420" stroke="#d99a45" stroke-width="1.7" fill="none" />
+        <text x="728" y="55" font-size="10.5" font-weight="700" fill="#9a5b12">0..1</text>
+        <text x="705" y="415" font-size="10.5" font-weight="700" fill="#9a5b12">n</text>
+        <path d="M578 470H466" stroke="#d99a45" stroke-width="1.7" fill="none" />
+        <text x="566" y="465" font-size="10.5" font-weight="700" fill="#9a5b12">1</text>
+        <text x="471" y="465" font-size="10.5" font-weight="700" fill="#9a5b12">n</text>
+        <path d="M330 420V395H380V420" stroke="#d99a45" stroke-width="1.7" fill="none" />
+        <text x="306" y="412" font-size="10.5" font-weight="700" fill="#9a5b12">0..1</text>
+        <text x="385" y="412" font-size="10.5" font-weight="700" fill="#9a5b12">n</text>
+        <path d="M640 505V545H96V525" stroke="#d99a45" stroke-width="1.7" fill="none" />
+        <text x="645" y="520" font-size="10.5" font-weight="700" fill="#9a5b12">1</text>
+        <text x="101" y="538" font-size="10.5" font-weight="700" fill="#9a5b12">n</text>
+        <rect
+          x="10"
+          y="20"
+          width="172"
+          height="99"
+          rx="5"
+          fill="#fff"
+          stroke="#57346f"
+          stroke-width="1.2"
+        />
+        <path d="M10 40V25q0 -5 5 -5H177q5 0 5 5V40Z" fill="#2b1c3b" />
+        <text x="18" y="34" font-size="11.5" font-weight="700" fill="#fff">users</text>
+        <text x="18" y="54" font-size="9.6" fill="#221c2b">id PK</text>
+        <text x="18" y="68" font-size="9.6" fill="#221c2b">email UNIQUE</text>
+        <text x="18" y="82" font-size="9.6" fill="#221c2b">password_hash</text>
+        <text x="18" y="96" font-size="9.6" fill="#221c2b">role: member, admin</text>
+        <text x="18" y="110" font-size="9.6" fill="#221c2b">display_name</text>
+        <rect
+          x="294"
+          y="20"
+          width="172"
+          height="99"
+          rx="5"
+          fill="#fff"
+          stroke="#57346f"
+          stroke-width="1.2"
+        />
+        <path d="M294 40V25q0 -5 5 -5H461q5 0 5 5V40Z" fill="#2b1c3b" />
+        <text x="302" y="34" font-size="11.5" font-weight="700" fill="#fff">stories</text>
+        <text x="302" y="54" font-size="9.6" fill="#221c2b">id PK, author_id FK</text>
+        <text x="302" y="68" font-size="9.6" fill="#221c2b">title, title_tr, genre</text>
+        <text x="302" y="82" font-size="9.6" fill="#221c2b">status: draft, published…</text>
+        <text x="302" y="96" font-size="9.6" fill="#221c2b">start_chapter_id FK</text>
+        <text x="302" y="110" font-size="9.6" fill="#221c2b">hidden_at, moderated_by FK</text>
+        <rect
+          x="578"
+          y="20"
+          width="172"
+          height="71"
+          rx="5"
+          fill="#fff"
+          stroke="#57346f"
+          stroke-width="1.2"
+        />
+        <path d="M578 40V25q0 -5 5 -5H745q5 0 5 5V40Z" fill="#2b1c3b" />
+        <text x="586" y="34" font-size="11.5" font-weight="700" fill="#fff">chapters</text>
+        <text x="586" y="54" font-size="9.6" fill="#221c2b">id PK, story_id FK</text>
+        <text x="586" y="68" font-size="9.6" fill="#221c2b">title, body</text>
+        <text x="586" y="82" font-size="9.6" fill="#221c2b">is_ending</text>
+        <rect
+          x="578"
+          y="160"
+          width="172"
+          height="85"
+          rx="5"
+          fill="#fff"
+          stroke="#57346f"
+          stroke-width="1.2"
+        />
+        <path d="M578 180V165q0 -5 5 -5H745q5 0 5 5V180Z" fill="#2b1c3b" />
+        <text x="586" y="174" font-size="11.5" font-weight="700" fill="#fff">choices</text>
+        <text x="586" y="194" font-size="9.6" fill="#221c2b">id PK, chapter_id FK</text>
+        <text x="586" y="208" font-size="9.6" fill="#221c2b">target_chapter_id FK</text>
+        <text x="586" y="222" font-size="9.6" fill="#221c2b">label</text>
+        <text x="586" y="236" font-size="9.6" fill="#221c2b">position 1 to 3</text>
+        <rect
+          x="294"
+          y="160"
+          width="172"
+          height="71"
+          rx="5"
+          fill="#fff"
+          stroke="#57346f"
+          stroke-width="1.2"
+        />
+        <path d="M294 180V165q0 -5 5 -5H461q5 0 5 5V180Z" fill="#2b1c3b" />
+        <text x="302" y="174" font-size="11.5" font-weight="700" fill="#fff">story_covers</text>
+        <text x="302" y="194" font-size="9.6" fill="#221c2b">story_id PK, FK</text>
+        <text x="302" y="208" font-size="9.6" fill="#221c2b">version, content_type</text>
+        <text x="302" y="222" font-size="9.6" fill="#221c2b">image (at most 1 MB)</text>
+        <rect
+          x="10"
+          y="270"
+          width="172"
+          height="85"
+          rx="5"
+          fill="#fff"
+          stroke="#57346f"
+          stroke-width="1.2"
+        />
+        <path d="M10 290V275q0 -5 5 -5H177q5 0 5 5V290Z" fill="#2b1c3b" />
+        <text x="18" y="284" font-size="11.5" font-weight="700" fill="#fff">playthroughs</text>
+        <text x="18" y="304" font-size="9.6" fill="#221c2b">id PK, user_id, story_id FK</text>
+        <text x="18" y="318" font-size="9.6" fill="#221c2b">current_chapter_id FK</text>
+        <text x="18" y="332" font-size="9.6" fill="#221c2b">ending_chapter_id FK</text>
+        <text x="18" y="346" font-size="9.6" fill="#221c2b">step, status</text>
+        <rect
+          x="294"
+          y="290"
+          width="172"
+          height="71"
+          rx="5"
+          fill="#fff"
+          stroke="#57346f"
+          stroke-width="1.2"
+        />
+        <path d="M294 310V295q0 -5 5 -5H461q5 0 5 5V310Z" fill="#2b1c3b" />
+        <text x="302" y="304" font-size="11.5" font-weight="700" fill="#fff">
+          playthrough_choices
+        </text>
+        <text x="302" y="324" font-size="9.6" fill="#221c2b">playthrough_id FK, step</text>
+        <text x="302" y="338" font-size="9.6" fill="#221c2b">UNIQUE together</text>
+        <text x="302" y="352" font-size="9.6" fill="#221c2b">choice_id FK</text>
+        <rect
+          x="10"
+          y="395"
+          width="172"
+          height="43"
+          rx="5"
+          fill="#fff"
+          stroke="#57346f"
+          stroke-width="1.2"
+        />
+        <path d="M10 415V400q0 -5 5 -5H177q5 0 5 5V415Z" fill="#2b1c3b" />
+        <text x="18" y="409" font-size="11.5" font-weight="700" fill="#fff">favorites</text>
+        <text x="18" y="429" font-size="9.6" fill="#221c2b">user_id, story_id: PK</text>
+        <rect
+          x="10"
+          y="468"
+          width="172"
+          height="57"
+          rx="5"
+          fill="#fff"
+          stroke="#57346f"
+          stroke-width="1.2"
+        />
+        <path d="M10 488V473q0 -5 5 -5H177q5 0 5 5V488Z" fill="#2b1c3b" />
+        <text x="18" y="482" font-size="11.5" font-weight="700" fill="#fff">
+          community_bookmarks
+        </text>
+        <text x="18" y="502" font-size="9.6" fill="#221c2b">user_id, starter_id: PK</text>
+        <text x="18" y="516" font-size="9.6" fill="#221c2b">part_id FK</text>
+        <rect
+          x="294"
+          y="420"
+          width="172"
+          height="85"
+          rx="5"
+          fill="#fff"
+          stroke="#57346f"
+          stroke-width="1.2"
+        />
+        <path d="M294 440V425q0 -5 5 -5H461q5 0 5 5V440Z" fill="#2b1c3b" />
+        <text x="302" y="434" font-size="11.5" font-weight="700" fill="#fff">community_parts</text>
+        <text x="302" y="454" font-size="9.6" fill="#221c2b">id PK, starter_id FK</text>
+        <text x="302" y="468" font-size="9.6" fill="#221c2b">parent_part_id FK (self)</text>
+        <text x="302" y="482" font-size="9.6" fill="#221c2b">author_id FK, title, body</text>
+        <text x="302" y="496" font-size="9.6" fill="#221c2b">depth 1 to 20, is_ending</text>
+        <rect
+          x="578"
+          y="420"
+          width="172"
+          height="85"
+          rx="5"
+          fill="#fff"
+          stroke="#57346f"
+          stroke-width="1.2"
+        />
+        <path d="M578 440V425q0 -5 5 -5H745q5 0 5 5V440Z" fill="#2b1c3b" />
+        <text x="586" y="434" font-size="11.5" font-weight="700" fill="#fff">
+          community_starters
+        </text>
+        <text x="586" y="454" font-size="9.6" fill="#221c2b">id PK, author_id FK</text>
+        <text x="586" y="468" font-size="9.6" fill="#221c2b">source_chapter_id FK</text>
+        <text x="586" y="482" font-size="9.6" fill="#221c2b">opening_body</text>
+        <text x="586" y="496" font-size="9.6" fill="#221c2b">status, hidden_at</text>
+      </svg>
+      <figcaption>
+        Main tables and relations. Not drawn: <code>sessions</code> and
+        <code>idempotency_requests</code>, and the links from authors to openings and parts.
+      </figcaption>
+    </figure>
+    <table>
+      <tr>
+        <th>Table</th>
+        <th>Role</th>
+      </tr>
+      <tr>
+        <td><code>users</code></td>
+        <td>Accounts and roles. The e-mail address is unique.</td>
+      </tr>
+      <tr>
+        <td><code>stories</code>, <code>chapters</code>, <code>choices</code></td>
+        <td>
+          The story graph. Composite foreign keys make sure that a choice can only lead to a chapter
+          of the same story.
+        </td>
+      </tr>
+      <tr>
+        <td><code>story_covers</code></td>
+        <td>
+          Uploaded pictures, apart from <code>stories</code>, so that lists never load image data.
+        </td>
+      </tr>
+      <tr>
+        <td><code>playthroughs</code>, <code>playthrough_choices</code></td>
+        <td>
+          Where a reader stands and how they got there. Statistics are counted from these rows, so
+          they cannot drift.
+        </td>
+      </tr>
+      <tr>
+        <td><code>community_starters</code>, <code>community_parts</code></td>
+        <td>
+          Openings and the tree of parts. Each part points to its parent. A recursive query reads a
+          whole path.
+        </td>
+      </tr>
+      <tr>
+        <td><code>favorites</code>, <code>community_bookmarks</code></td>
+        <td>Personal library, one row per member and story.</td>
+      </tr>
+      <tr>
+        <td><code>idempotency_requests</code></td>
+        <td>Remembers answers to repeated requests.</td>
+      </tr>
+      <tr>
+        <td><code>sessions</code></td>
+        <td>Signed-in browsers.</td>
+      </tr>
+    </table>
+    <p>
+      Deleting a story or part marks the row instead of removing it, because other people’s texts
+      may depend on it. The schema grows through numbered migration files. Each is applied once, and
+      its checksum is stored, so an applied file cannot be changed unnoticed.
+    </p>
+
+    <h2>7. Testing</h2>
+    <table>
+      <tr>
+        <th>Level</th>
+        <th>What it covers</th>
+        <th>Result</th>
+      </tr>
+      <tr>
+        <td>Unit</td>
+        <td>Graph rules, all five stories, director, memory, passwords, API client</td>
+        <td>86 passed</td>
+      </tr>
+      <tr>
+        <td>Integration</td>
+        <td>
+          The API with a real PostgreSQL: rights, validation, locks, competing requests, uploads
+        </td>
+        <td>130 passed</td>
+      </tr>
+      <tr>
+        <td>End to end</td>
+        <td>Three journeys in Chrome against the production build, with accessibility checks</td>
+        <td>3 passed</td>
+      </tr>
+      <tr>
+        <td>Static</td>
+        <td>ESLint without warnings, Prettier, production build</td>
+        <td>Passed</td>
+      </tr>
+    </table>
+    <p>
+      Measured on 23 December 2026. GitHub Actions repeats these checks for every pull request. Each
+      integration file builds its own database schema and removes it afterwards, so tests cannot
+      disturb each other.
+    </p>
+    <p>
+      The tests also check content. For each bundled story they prove that it passes the same
+      validation as a member’s story, that no reader reaches an ending with fewer than fifteen
+      choices, that every text has a Turkish version, and that every remembered choice can really
+      have been made.
+    </p>
+    <h3>By hand</h3>
+    <p>
+      We played stories to their endings on desktop and phone sizes, and walked through the complete
+      demonstration as visitor, member and administrator. This found problems no unit test had
+      shown. A search for a Turkish title found nothing. An empty form looked like a dead button,
+      because its messages were far above the visible area. Both are corrected, and so are the other
+      findings in <code>docs/design-review.md</code>.
+    </p>
+    <h3>Limits</h3>
+    <p>
+      We tested with Chrome only, and measured the animation on one kind of computer.
+      <span class="todo">[Add the checks on the public address after deployment.]</span>
+    </p>
+
+    <h2>8. Challenges and lessons learned</h2>
+    <table>
+      <tr>
+        <th>Challenge</th>
+        <th>What we did</th>
+        <th>What we learned</th>
+      </tr>
+      <tr>
+        <td>Four people, one application</td>
+        <td>
+          We wrote the API contract and the database design before the code, and split the work into
+          twelve issues with clear borders.
+        </td>
+        <td>
+          An agreed contract saves more time than it costs. Frontend and backend could grow in
+          parallel.
+        </td>
+      </tr>
+      <tr>
+        <td>Requests that compete</td>
+        <td>
+          Row locks in a fixed order, expected steps, request IDs, and tests that send two requests
+          at once.
+        </td>
+        <td>
+          “It works when I click it” says nothing about two people clicking at the same moment.
+        </td>
+      </tr>
+      <tr>
+        <td>Animation that stays smooth</td>
+        <td>
+          Scenes compile in the background, and the resolution adapts to the speed of the computer.
+        </td>
+        <td>Measure on a real screen first, then optimise.</td>
+      </tr>
+      <tr>
+        <td>A picture that fits the words</td>
+        <td>
+          First the same scene moved behind every sentence. Then we wrote the director, separately
+          for English and Turkish.
+        </td>
+        <td>
+          Languages need their own rules. In Turkish, “altın” (gold) is also the beginning of
+          “altında” (under).
+        </td>
+      </tr>
+      <tr>
+        <td>A growing download</td>
+        <td>
+          The first visit loaded 1,569 kB. Pages and Turkish texts now load on demand: 457 kB, or
+          131 kB compressed.
+        </td>
+        <td>Look at the size of the build regularly, not at the end.</td>
+      </tr>
+    </table>
+    <h3>Who did what</h3>
+    <table>
+      <tr>
+        <th>Member</th>
+        <th>Main responsibility, according to the repository</th>
+      </tr>
+      <tr>
+        <td>kaan-1-2</td>
+        <td>
+          Specification and issues, foundation, authentication and sessions, community reading and
+          writing, library and statistics, integration tests
+        </td>
+      </tr>
+      <tr>
+        <td>Berat Biçen</td>
+        <td>
+          Branching stories: authoring API, discovery, editor, validation and publication,
+          playthroughs and the first reader
+        </td>
+      </tr>
+      <tr>
+        <td>Atakan Sezginer</td>
+        <td>
+          Official openings, moderation, community API: continuations, safe retries, edit locks
+        </td>
+      </tr>
+      <tr>
+        <td>nisakocagenis</td>
+        <td>
+          Cinematic reader with scenes, sound and playable moments, the bundled stories, both
+          languages, landing page and visual theme, covers, end-to-end tests
+        </td>
+      </tr>
+    </table>
+    <p>
+      <span class="todo"
+        >[Each member: check this table and add your part in testing, documentation and the
+        presentation.]</span
+      >
+    </p>
+    <h3>Tools</h3>
+    <p>
+      We used AI coding assistants in this project, among them Claude Code, for code, story texts,
+      tests and the draft of this report. The commits written with it are marked in the repository.
+      <span class="todo"
+        >[Team: confirm this paragraph, name every tool that was used, and check that it agrees with
+        the instructor’s rules.]</span
+      >
+    </p>
+
+    <h2>9. Conclusion</h2>
+    <p>
+      StoryFork does what we set out to do. A visitor can enter a story within seconds, a member can
+      write and publish one without programming, and several people can build a story together
+      without overwriting each other. Behind it stands a complete system: a React interface, a
+      layered Express API, and a PostgreSQL schema that guards its own rules.
+    </p>
+    <p>
+      It goes beyond the required minimum in several places: live scenes and sound that follow the
+      text, a fate map, validation of story graphs, protection against competing and repeated
+      requests, moderation, two languages, four themes, uploaded covers, and automatic accessibility
+      checks.
+    </p>
+    <p>
+      Next we would show the author the story graph while they write, let readers follow an author,
+      and test with more browsers and with real screen readers.
+    </p>
+    <h3>References</h3>
+    <ul>
+      <li>
+        React, react.dev; Vite, vite.dev; Tailwind CSS, tailwindcss.com; React Router,
+        reactrouter.com
+      </li>
+      <li>Express, expressjs.com; PostgreSQL 18 documentation, postgresql.org/docs/18</li>
+      <li>
+        OWASP Cheat Sheet Series (sessions, CSRF, password storage), cheatsheetseries.owasp.org
+      </li>
+      <li>Web Content Accessibility Guidelines 2.1, w3.org/TR/WCAG21</li>
+      <li>Origins of pictures and artwork: <code>docs/assets.md</code> in the repository</li>
+    </ul>
+  </body>
+</html>

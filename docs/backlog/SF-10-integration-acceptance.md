@@ -38,4 +38,4 @@ Deliver the execution report, automated regression tests, failure fixes, and rep
 
 ## Execution evidence
 
-The [local integration report](../testing-results.md) records the executed functional/security checks, focused control-contrast fix, browser/SQL evidence, and unexecuted checks. Follow the [acceptance replay](../integration/sf-10-replay.md) for reproducible fixtures and commands. Final acceptance remains blocked on the integrated SF-12 design review and required reruns; this evidence does not mark the issue complete.
+The [local integration report](../integration/sf-10-results.md) records the executed functional/security checks, focused control-contrast fix, browser/SQL evidence, and unexecuted checks. Follow the [acceptance replay](../integration/sf-10-replay.md) for reproducible fixtures and commands. Final acceptance remains blocked on the integrated SF-12 design review and required reruns; this evidence does not mark the issue complete.
