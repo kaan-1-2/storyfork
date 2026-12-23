@@ -22,6 +22,13 @@ export const SCENE_META = {
   book: { label: 'Inside a book', mood: 'light' },
   hollow: { label: 'Something watching in the dark', mood: 'night' },
   space: { label: 'Signal beyond the moon', mood: 'night' },
+  corridor: { label: 'Corridor of a sleeping ship', mood: 'night' },
+  sleepers: { label: 'Hall of the sleepers', mood: 'deep' },
+  alongside: { label: 'Between two ships', mood: 'night' },
+  garden: { label: 'Garden under glass', mood: 'forest' },
+  courtyard: { label: 'Courtyard in the rain', mood: 'night' },
+  oldroom: { label: 'A room by lamplight', mood: 'warm' },
+  stairwell: { label: 'The old staircase', mood: 'dusk' },
 };
 
 const BY_TITLE = {
@@ -118,6 +125,11 @@ const KEYWORDS = [
     ['space', 'moon', 'planet', 'orbit', 'signal', 'rocket'],
     ['uzay', 'gezegen', 'yörünge', 'sinyal', 'roket'],
   ],
+  ['corridor', ['spaceship', 'starship', 'airlock', 'corridor'], ['uzay gemisi', 'koridor']],
+  ['stairwell', ['stairs', 'staircase', 'landing'], ['merdiven', 'sahanlık']],
+  ['courtyard', ['courtyard', 'neighbour', 'neighbor'], ['avlu', 'komşu', 'apartman']],
+  ['oldroom', ['grandmother', 'armchair', 'living room'], ['anneanne', 'babaanne', 'koltuk']],
+  ['garden', ['garden', 'greenhouse'], ['bahçe', 'sera']],
   ['well', ['well'], ['kuyu']],
   ['tunnel', ['tunnel', 'cave', 'cellar', 'underground'], ['tünel', 'mağara', 'mahzen']],
   ['river', ['river', 'boat', 'ink', 'lake'], ['nehir', 'nehr', 'kayık', 'mürekkep', 'göl']],
@@ -135,9 +147,9 @@ const KEYWORDS = [
 const BY_GENRE = {
   fantasy: 'forest',
   mystery: 'station',
-  'science-fiction': 'space',
+  'science-fiction': 'corridor',
   adventure: 'road',
-  'slice-of-life': 'dawn',
+  'slice-of-life': 'courtyard',
 };
 
 function hasWord(text, word, prefix) {

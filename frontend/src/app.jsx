@@ -1,3 +1,4 @@
+import { lazy } from 'react';
 import {
   createBrowserRouter,
   createRoutesFromElements,
@@ -8,27 +9,41 @@ import {
 
 import { Layout } from './components/layout.jsx';
 import { HomePage } from './pages/home-page.jsx';
-import { StatusPage } from './pages/status-page.jsx';
 import { NotFoundPage } from './pages/not-found-page.jsx';
+import { PageError } from './components/page-error.jsx';
 
 import { AuthProvider } from './features/auth/auth-provider.jsx';
 import { ProtectedRoute } from './features/auth/protected-route.jsx';
-import { AuthPage } from './pages/auth-page.jsx';
-import { AccountPage } from './pages/account-page.jsx';
 
-import { DiscoveryPage } from './pages/discovery-page.jsx';
-import { StoryDetailsPage } from './pages/story-details-page.jsx';
-import { MyStoriesPage } from './pages/my-stories-page.jsx';
-import { StoryEditorPage } from './pages/story-editor-page.jsx';
-import { EnterStoryPage } from './pages/enter-story-page.jsx';
-import { ReaderPage } from './pages/reader-page.jsx';
-import { AdminPage } from './pages/admin-page.jsx';
-import { AdminOpeningEditorPage } from './pages/admin-opening-editor-page.jsx';
-import { CommunityDiscoveryPage } from './pages/community-discovery-page.jsx';
-import { CommunityReadingPage } from './pages/community-reading-page.jsx';
-import { LibraryPage } from './pages/library-page.jsx';
-import { ContributionsPage } from './pages/contributions-page.jsx';
 import { BookmarkAction } from './features/personal/saved-actions.jsx';
+
+// Every page is its own download, so the first visit only fetches what it shows.
+const page = (load, name) => lazy(async () => ({ default: (await load())[name] }));
+
+const StatusPage = page(() => import('./pages/status-page.jsx'), 'StatusPage');
+const AuthPage = page(() => import('./pages/auth-page.jsx'), 'AuthPage');
+const AccountPage = page(() => import('./pages/account-page.jsx'), 'AccountPage');
+const DiscoveryPage = page(() => import('./pages/discovery-page.jsx'), 'DiscoveryPage');
+const StoryDetailsPage = page(() => import('./pages/story-details-page.jsx'), 'StoryDetailsPage');
+const MyStoriesPage = page(() => import('./pages/my-stories-page.jsx'), 'MyStoriesPage');
+const StoryEditorPage = page(() => import('./pages/story-editor-page.jsx'), 'StoryEditorPage');
+const EnterStoryPage = page(() => import('./pages/enter-story-page.jsx'), 'EnterStoryPage');
+const ReaderPage = page(() => import('./pages/reader-page.jsx'), 'ReaderPage');
+const AdminPage = page(() => import('./pages/admin-page.jsx'), 'AdminPage');
+const AdminOpeningEditorPage = page(
+  () => import('./pages/admin-opening-editor-page.jsx'),
+  'AdminOpeningEditorPage',
+);
+const CommunityDiscoveryPage = page(
+  () => import('./pages/community-discovery-page.jsx'),
+  'CommunityDiscoveryPage',
+);
+const CommunityReadingPage = page(
+  () => import('./pages/community-reading-page.jsx'),
+  'CommunityReadingPage',
+);
+const LibraryPage = page(() => import('./pages/library-page.jsx'), 'LibraryPage');
+const ContributionsPage = page(() => import('./pages/contributions-page.jsx'), 'ContributionsPage');
 
 function AuthLayout() {
   return (
@@ -41,7 +56,7 @@ function AuthLayout() {
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route element={<AuthLayout />}>
-      <Route element={<Layout />}>
+      <Route element={<Layout />} errorElement={<PageError />}>
         <Route index element={<HomePage />} />
 
         <Route path="status" element={<StatusPage />} />

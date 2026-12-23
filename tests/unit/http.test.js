@@ -37,7 +37,7 @@ test('health succeeds only when its database query succeeds', async () => {
 test('catalogue responds independently of database availability and exposes only local cover URLs', async () => {
   const response = await request(app).get('/api/v1/catalogue').expect(200);
   assert.equal(response.body.data.genres.length, 5);
-  assert.equal(response.body.data.covers.length, 10);
+  assert.equal(response.body.data.covers.length, 14);
   assert.ok(
     response.body.data.covers.every(
       (cover) => cover.url.startsWith('/covers/') && cover.attribution,
@@ -127,4 +127,36 @@ test('explicit application errors retain only their documented envelope', () => 
   assert.equal(response.statusCode, 409);
   assert.deepEqual(response.body.error.details, []);
   assert.equal(response.body.error.code, 'PART_LOCKED');
+});
+
+test('unreadable requests are the caller’s mistake, not a server failure', async () => {
+  const api = request(app);
+  for (const url of ['/api/v1/stories?q=%00', '/api/v1/stories/%E0%A4%A']) {
+    const response = await api.get(url).expect(400);
+    assert.equal(response.body.error.code, 'VALIDATION_ERROR');
+  }
+  const nested = await api.post('/api/v1/stories').send({ a: [{ title: 'abc\0def' }] });
+  assert.equal(nested.status, 400);
+  for (const header of [
+    ['Content-Type', 'application/json; charset=foo'],
+    ['Content-Encoding', 'foo'],
+  ]) {
+    const response = await api
+      .post('/api/v1/stories')
+      .set('Content-Type', 'application/json')
+      .set(...header)
+      .send('{}');
+    assert.equal(response.status, 415);
+    assert.equal(response.body.error.code, 'UNSUPPORTED_MEDIA_TYPE');
+  }
+});
+
+test('an unexpected error is logged with its place but never with its message', async (t) => {
+  const lines = [];
+  t.mock.method(console, 'error', (line) => lines.push(line));
+  const response = { locals: { requestId: 'request-1' }, status: () => response, json() {} };
+  errorHandler(new TypeError('password=must-not-leak'), {}, response, () => {});
+  assert.match(lines[0], /TypeError/);
+  assert.match(lines[0], /http\.test\.js/);
+  assert.ok(!lines[0].includes('must-not-leak'));
 });

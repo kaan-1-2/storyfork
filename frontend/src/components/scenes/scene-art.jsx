@@ -1045,6 +1045,223 @@ function Hollow({ id }) {
   );
 }
 
+function Corridor({ id }) {
+  return (
+    <>
+      <Sky id={id} top="#0b1118" mid="#1a2732" bottom="#0a0e14" />
+      {[0, 1, 2, 3].map((step) => {
+        const inset = 90 + step * 105;
+        const top = 10 + step * 45;
+        return (
+          <path
+            key={step}
+            d={`M${inset} ${470 - step * 45}V${top + 50}L${inset + 60} ${top}H${1140 - inset}L${1200 - inset} ${top + 50}V${470 - step * 45}`}
+            fill="none"
+            stroke="#3b5061"
+            strokeWidth={16 - step * 3}
+          />
+        );
+      })}
+      <path d="M0 480L480 300H720L1200 480Z" fill="#101a22" />
+      <Glow id={id} cx={600} cy={90} r={190} color="#a9d8ff" opacity={0.5} />
+      <circle cx="600" cy="238" r="62" fill="#5a1713" stroke="#c49b2f" strokeWidth="7" />
+      <circle cx="600" cy="238" r="20" fill="none" stroke="#a88" strokeWidth="5" />
+      <Glow id={id} cx={600} cy={160} r={60} color="#ff4433" opacity={0.7} />
+    </>
+  );
+}
+
+function Sleepers({ id }) {
+  return (
+    <>
+      <Sky id={id} top="#04101a" mid="#0a2838" bottom="#0d3a4a" />
+      {[0, 1, 2, 3, 4].map((row) => {
+        const y = 230 + row * row * 12 + row * 10;
+        const size = 0.35 + row * 0.22;
+        return [-1, 1].map((side) => (
+          <g
+            key={`${row}-${side}`}
+            transform={`translate(${600 + side * (90 + row * 95)} ${y}) scale(${size})`}
+          >
+            <rect x="-95" y="0" width="190" height="62" rx="12" fill="#1c2c35" />
+            <ellipse cx="0" cy="2" rx="85" ry="38" fill="#8fd6dc" opacity="0.75" />
+            <Glow id={`${id}-${row}-${side}`} cx={0} cy={0} r={120} color="#6fd0e0" opacity={0.4} />
+          </g>
+        ));
+      })}
+      <path d="M585 230L520 480H680L615 230Z" fill="#050c12" opacity="0.7" />
+    </>
+  );
+}
+
+function Alongside({ id }) {
+  return (
+    <>
+      <Sky id={id} top="#04040a" mid="#0c0d1c" bottom="#171527" />
+      <Stars seed={83} count={130} height={420} />
+      <path d="M0 400Q600 310 1200 400V480H0Z" fill="#232a35" />
+      <path d="M430 190Q600 350 800 340" fill="none" stroke="#d0a02c" strokeWidth="3" />
+      <g className="sc-bob">
+        <rect x="250" y="130" width="220" height="82" rx="41" fill="#c78a1a" />
+        <path d="M270 134L250 88H300L320 131Z" fill="#8d8f96" />
+        <rect x="372" y="146" width="42" height="50" rx="6" fill="#ffd9a0" />
+        <Glow id={id} cx={393} cy={171} r={80} color="#ffb45a" opacity={0.7} />
+      </g>
+      <rect
+        x="820"
+        y="250"
+        width="110"
+        height="120"
+        rx="14"
+        fill="#39424f"
+        stroke="#c49b2f"
+        strokeWidth="6"
+      />
+      <Glow id={id} cx={875} cy={244} r={46} color="#ff3a2d" opacity={0.8} />
+      <circle cx="800" cy="318" r="17" fill="#eceae4" />
+      <path d="M784 334H816L822 372H780Z" fill="#dcdad4" />
+    </>
+  );
+}
+
+function Garden({ id }) {
+  const random = seeded(17);
+  return (
+    <>
+      <Sky id={id} top="#13201a" mid="#26392c" bottom="#101a14" />
+      <Glow id={id} cx={600} cy={30} r={330} color="#ffe6b0" opacity={0.55} />
+      {[190, 300, 410].map((y) =>
+        [0, 860].map((x) => (
+          <g key={`${x}-${y}`}>
+            <rect x={x} y={y} width="340" height="12" fill="#47524c" />
+            {Array.from({ length: 12 }, (_, index) => (
+              <path
+                key={index}
+                className="sc-breathe"
+                d={`M${x + 14 + index * 28} ${y}q${random() * 30 - 15} ${-20 - random() * 46} ${random() * 44 - 22} ${-30 - random() * 40}`}
+                fill="none"
+                stroke={index % 2 ? '#5c8a35' : '#3e6b2b'}
+                strokeWidth="9"
+                strokeLinecap="round"
+              />
+            ))}
+          </g>
+        )),
+      )}
+      <path d="M598 380V210" stroke="#5a3d22" strokeWidth="7" />
+      {Array.from({ length: 14 }, (_, index) => (
+        <ellipse
+          key={index}
+          cx={598 + (index % 2 ? 26 : -26)}
+          cy={364 - index * 12}
+          rx="28"
+          ry="9"
+          transform={`rotate(${index % 2 ? -32 : 32} ${598 + (index % 2 ? 26 : -26)} ${364 - index * 12})`}
+          fill="#4f8a34"
+        />
+      ))}
+      <path d="M545 376H651L642 446H554Z" fill="#8a9698" />
+    </>
+  );
+}
+
+function Courtyard({ id }) {
+  return (
+    <>
+      <Sky id={id} top="#161a28" mid="#2a2a36" bottom="#17171f" />
+      <path d="M0 0H300V480H0Z" fill="#2d2925" />
+      <path d="M900 0H1200V480H900Z" fill="#2a2623" />
+      <rect x="300" width="600" height="440" fill="#3a342d" />
+      {[0, 1, 2].map((row) =>
+        [0, 1, 2, 3, 4].map((column) => {
+          const lit = (row === 1 && column === 2) || (row * 5 + column) % 7 === 3;
+          return (
+            <rect
+              key={`${row}-${column}`}
+              className={row === 1 && column === 2 ? 'sc-blink' : undefined}
+              x={345 + column * 112}
+              y={40 + row * 135}
+              width="62"
+              height="92"
+              fill={lit ? '#ffd48a' : '#12151f'}
+              stroke="#1d1a18"
+              strokeWidth="6"
+            />
+          );
+        }),
+      )}
+      <Glow id={id} cx={600} cy={220} r={150} color="#ffc46a" opacity={0.6} />
+      <path d="M300 330Q600 352 900 330" fill="none" stroke="#9a948a" strokeWidth="2" />
+      {[380, 470, 560, 650, 740].map((x, index) => (
+        <rect
+          key={x}
+          x={x}
+          y="341"
+          width="52"
+          height="70"
+          fill={index % 2 ? '#3c5583' : '#b9b7b2'}
+          className="sc-sway"
+        />
+      ))}
+    </>
+  );
+}
+
+function OldRoom({ id }) {
+  return (
+    <>
+      <Sky id={id} top="#2b2115" mid="#4a3820" bottom="#241708" />
+      <rect y="390" width="1200" height="90" fill="#3b2110" />
+      <rect
+        x="480"
+        y="70"
+        width="230"
+        height="250"
+        fill="#101728"
+        stroke="#8a7454"
+        strokeWidth="14"
+      />
+      <path d="M595 70V320M480 180H710" stroke="#8a7454" strokeWidth="8" />
+      <path d="M430 50H476V350H420Z M714 50H760L772 350H714Z" fill="#a08a62" />
+      <Glow id={id} cx={330} cy={230} r={260} color="#ffc061" opacity={0.7} />
+      <path d="M290 250H370L352 190H308Z" fill="#ffe2a8" />
+      <path d="M326 250H334V320H326ZM260 320H400V332H260ZM322 332H338V420H322Z" fill="#5b3216" />
+      <path
+        d="M800 200Q800 170 840 170H930Q965 170 965 205V330H1000Q1020 330 1020 350V420H790V350Q790 330 800 330Z"
+        fill="#34502f"
+      />
+      <rect x="60" y="330" width="140" height="100" fill="#8a5d33" />
+      <rect x="85" y="260" width="110" height="70" fill="#9b6c3e" />
+    </>
+  );
+}
+
+function Stairwell({ id }) {
+  return (
+    <>
+      <Sky id={id} top="#1b1b22" mid="#38352f" bottom="#141216" />
+      {[0, 1, 2, 3, 4].map((turn) => {
+        const size = 420 - turn * 82;
+        return (
+          <g key={turn} transform={`translate(600 240) rotate(${turn * 7 + 12})`}>
+            <rect
+              x={-size}
+              y={-size * 0.62}
+              width={size * 2}
+              height={size * 1.24}
+              fill={turn % 2 ? '#2a2622' : '#3d3730'}
+              stroke="#6b3719"
+              strokeWidth={11 - turn * 2}
+            />
+          </g>
+        );
+      })}
+      <Glow id={id} cx={600} cy={240} r={170} color="#bcd4ff" opacity={0.7} />
+      <rect x="565" y="215" width="70" height="50" fill="#dce8ff" transform="rotate(45 600 240)" />
+    </>
+  );
+}
+
 const ART = {
   village: Village,
   forest: Forest,
@@ -1063,6 +1280,13 @@ const ART = {
   book: Book,
   space: Space,
   hollow: Hollow,
+  corridor: Corridor,
+  sleepers: Sleepers,
+  alongside: Alongside,
+  garden: Garden,
+  courtyard: Courtyard,
+  oldroom: OldRoom,
+  stairwell: Stairwell,
 };
 
 export function SceneArt({ scene, id }) {

@@ -18,15 +18,17 @@ const ISSUE_TITLES = {
 
 export function StoryValidation({
   graph,
+  initialResult = null,
+  onResult,
   disabled = false,
   onSelectChapter,
   onPublished,
   onBusyChange,
 }) {
-  const { t } = useI18n();
+  const { t, tc } = useI18n();
   const { story, chapters, choices } = graph;
 
-  const [result, setResult] = useState(null);
+  const [result, setResult] = useState(initialResult);
   const [validating, setValidating] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -64,6 +66,7 @@ export function StoryValidation({
       const response = await storiesApi.validateStory(story.id);
 
       setResult(response);
+      onResult?.(response);
     } catch (error) {
       setRequestError(error.message || 'Story validation failed.');
     } finally {
@@ -192,7 +195,7 @@ export function StoryValidation({
                           disabled={disabled || busy}
                           onClick={() => onSelectChapter(chapter.id)}
                         >
-                          {t('View chapter: {title}', { title: chapter.title })}
+                          {t('View chapter: {title}', { title: tc(chapter.title) })}
                         </Button>
                       )}
                     </li>

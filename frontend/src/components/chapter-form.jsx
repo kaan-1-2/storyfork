@@ -1,3 +1,4 @@
+import { focusFirstError } from './focus-first-error.js';
 import { useRef, useState } from 'react';
 
 import { storiesApi } from '../api/stories.js';
@@ -99,6 +100,7 @@ export function ChapterForm({ storyId, chapter, hasChoices = false, onSaved, onC
     const validationErrors = validate();
 
     setErrors(validationErrors);
+    focusFirstError(event.currentTarget);
     setRequestError('');
 
     if (Object.keys(validationErrors).length > 0) {

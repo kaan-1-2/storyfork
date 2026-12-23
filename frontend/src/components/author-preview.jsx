@@ -6,7 +6,7 @@ import { StoryScene } from './scenes/story-scene.jsx';
 import { pickScene } from './scenes/scene-picker.js';
 
 export function AuthorPreview({ graph, onClose }) {
-  const { t } = useI18n();
+  const { t, tc } = useI18n();
   const { story, chapters, choices } = graph;
 
   const [history, setHistory] = useState(story.startChapterId ? [story.startChapterId] : []);
@@ -64,7 +64,7 @@ export function AuthorPreview({ graph, onClose }) {
           </p>
 
           <h2 className="mt-3 break-words font-serif text-3xl text-ink sm:text-4xl">
-            {story.title}
+            {tc(story.title)}
           </h2>
         </header>
 
@@ -86,8 +86,8 @@ export function AuthorPreview({ graph, onClose }) {
               <StoryScene
                 key={currentChapter.id}
                 scene={pickScene({
-                  title: currentChapter.title,
-                  body: currentChapter.body,
+                  title: tc(currentChapter.title),
+                  body: tc(currentChapter.body),
                   isEnding: currentChapter.isEnding,
                 })}
                 className="scene-compact"
@@ -100,11 +100,11 @@ export function AuthorPreview({ graph, onClose }) {
               </p>
 
               <h3 className="mt-3 break-words text-center font-serif text-3xl text-ink">
-                {currentChapter.title}
+                {tc(currentChapter.title)}
               </h3>
 
               <div className="mt-8 whitespace-pre-wrap break-words text-base leading-loose text-ink sm:text-lg">
-                {currentChapter.body}
+                {tc(currentChapter.body)}
               </div>
             </section>
 
@@ -158,7 +158,7 @@ export function AuthorPreview({ graph, onClose }) {
                             disabled={!targetExists}
                             onClick={() => handleChoice(choice)}
                           >
-                            {choice.label}
+                            {tc(choice.label)}
                           </Button>
 
                           {!targetExists && (

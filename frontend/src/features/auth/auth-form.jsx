@@ -1,3 +1,4 @@
+import { focusFirstError } from '../../components/focus-first-error.js';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from './auth-context.js';
@@ -35,6 +36,7 @@ export function AuthForm({ mode = 'login', onSuccess, fixedEmail }) {
     const size = new TextEncoder().encode(values.password).length;
     if (size < 8 || size > 72) nextErrors.password = 'Use 8 to 72 UTF-8 bytes; spaces are kept.';
     setErrors(nextErrors);
+    focusFirstError(event.currentTarget);
     setFailure('');
     if (Object.keys(nextErrors).length) {
       setFailure('Please check the highlighted fields.');
@@ -140,7 +142,11 @@ export function AuthForm({ mode = 'login', onSuccess, fixedEmail }) {
             onChange={change}
             required
             aria-invalid={Boolean(errors.password)}
-            aria-describedby={errors.password ? 'password-help password-error' : 'password-help'}
+            aria-describedby={
+              [registering && 'password-help', errors.password && 'password-error']
+                .filter(Boolean)
+                .join(' ') || undefined
+            }
             disabled={pending}
           />
           <button
@@ -153,9 +159,11 @@ export function AuthForm({ mode = 'login', onSuccess, fixedEmail }) {
             {showPassword ? t('Hide') : t('Show')}
           </button>
         </div>
-        <p id="password-help" className="mt-2 text-xs text-muted">
-          {t('8–72 UTF-8 bytes. Your password is never trimmed.')}
-        </p>
+        {registering && (
+          <p id="password-help" className="mt-2 text-xs text-muted">
+            {t('At least 8 characters. Spaces count too.')}
+          </p>
+        )}
         {errors.password && (
           <p id="password-error" className="field-error">
             {t(errors.password)}

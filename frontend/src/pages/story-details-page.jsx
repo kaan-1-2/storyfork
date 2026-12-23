@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { coverOf } from '../components/story-cover.js';
 import { storiesApi } from '../api/stories.js';
 import { playthroughsApi } from '../api/playthroughs.js';
 import { useAuth } from '../features/auth/auth-context.js';
@@ -114,7 +115,7 @@ function ReadingActions({ storyId, user }) {
         <Alert variant="info">
           {progress.status === 'completed'
             ? t('You have completed this story.')
-            : t('Your progress is saved. {count} choices made.', { count: progress.step })}
+            : t('Your progress is saved. Choices made: {count}.', { count: progress.step })}
         </Alert>
       )}
 
@@ -219,7 +220,7 @@ function StoryDetailsContent({ storyId }) {
 
   const genre = catalogue.genres.find((item) => item.key === story.genre);
 
-  const cover = catalogue.covers.find((item) => item.key === story.coverKey);
+  const cover = coverOf(story, catalogue.covers);
 
   const publishedDate = story.publishedAt
     ? new Intl.DateTimeFormat(locale, {
@@ -233,10 +234,10 @@ function StoryDetailsContent({ storyId }) {
         <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
           <div className="overflow-hidden rounded-2xl bg-lilac">
             {cover ? (
-              <img src={cover.url} alt="" className="h-full min-h-56 w-full object-cover" />
+              <img src={cover} alt="" className="h-full min-h-56 w-full object-cover" />
             ) : (
               <div className="flex min-h-64 flex-col items-center justify-center gap-3 text-plum">
-                <span className="brand-mark">Y</span>
+                <img src="/logo.svg" alt="" className="h-20 w-20" />
                 <span className="font-serif text-xl">StoryFork</span>
               </div>
             )}

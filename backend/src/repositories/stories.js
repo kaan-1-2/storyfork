@@ -1,4 +1,5 @@
 import { withTransaction } from './database.js';
+import { coverUrlColumn } from './story-covers.js';
 import { AppError } from '../middleware/errors.js';
 
 const metadata = `
@@ -7,6 +8,7 @@ const metadata = `
   description,
   genre,
   cover_key AS "coverKey",
+  ${coverUrlColumn('stories')} AS "coverUrl",
   status,
   start_chapter_id AS "startChapterId",
   created_at AS "createdAt",
@@ -85,7 +87,12 @@ export function createStoryRepository(pool) {
 
       for (const [key, value] of Object.entries(input)) {
         values.push(value);
-        assignments.push(`${columns[key]} = $${values.length}`);
+        assignments.push(`${columns[key]} = $${values.length}${key === 'title' ? '::text' : ''}`);
+        // The Turkish title belongs to the bundled title only.
+        if (key === 'title')
+          assignments.push(
+            `title_tr = CASE WHEN title = $${values.length}::text THEN title_tr END`,
+          );
       }
 
       const result = await client.query(

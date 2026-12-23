@@ -6,7 +6,7 @@ import { rateLimit } from 'express-rate-limit';
 import { Router } from 'express';
 import { userRepository, privateUser } from './repositories/users.js';
 import { authenticationService } from './services/authentication.js';
-import { AppError } from './middleware/errors.js';
+import { AppError, logUnexpected } from './middleware/errors.js';
 import { authBody } from './middleware/auth-validation.js';
 import { csrfProtection } from './middleware/csrf.js';
 
@@ -98,8 +98,9 @@ export function createAuthentication(pool, config, options = {}) {
   const router = Router();
   const limits = {
     session: { limit: 60, windowMs: 60000 },
-    login: { limit: 10, windowMs: 15 * 60000 },
-    register: { limit: 5, windowMs: 60 * 60000 },
+    // A whole classroom can share one address, so the limits leave room for it.
+    login: { limit: 30, windowMs: 15 * 60000 },
+    register: { limit: 40, windowMs: 60 * 60000 },
     ...options.limits,
   };
   function limiter(key) {
@@ -125,7 +126,9 @@ export function createAuthentication(pool, config, options = {}) {
       try {
         await handler(req, res);
       } catch (error) {
-        next(error instanceof AppError ? error : unavailable());
+        if (error instanceof AppError) return next(error);
+        logUnexpected(error, res.locals.requestId);
+        next(unavailable());
       }
     };
   }

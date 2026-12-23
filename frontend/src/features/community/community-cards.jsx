@@ -81,7 +81,7 @@ export function PartCard({
           <Link
             className="button button-secondary"
             to={communityPath(storyId, part.id)}
-            aria-label={t('Read path: {title}', { title })}
+            aria-label={`${full ? t('Branch from here') : t('Read this path')}: ${title}`}
           >
             {full ? t('Branch from here') : t('Read this path')}
           </Link>

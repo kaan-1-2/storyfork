@@ -1,6 +1,8 @@
 import { chapters, choices, demoIds } from './content.js';
 import { nightTrain } from './stories/night-train.js';
 import { drownedLight } from './stories/drowned-light.js';
+import { fifteenthWaking } from './stories/fifteenth-waking.js';
+import { threeFlashes } from './stories/three-flashes.js';
 
 // Every published branching story that ships with StoryFork.
 export const bundledStories = [
@@ -17,4 +19,6 @@ export const bundledStories = [
   },
   nightTrain,
   drownedLight,
+  fifteenthWaking,
+  threeFlashes,
 ];

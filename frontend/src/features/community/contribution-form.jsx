@@ -1,3 +1,4 @@
+import { focusFirstError } from '../../components/focus-first-error.js';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { communityApi } from '../../api/community.js';
@@ -81,6 +82,7 @@ export function ContributionForm({
     if (busy.current || !signedIn || blocked || refreshing) return;
     const nextErrors = draftErrors(values);
     setErrors(nextErrors);
+    focusFirstError(event.currentTarget);
     if (Object.keys(nextErrors).length) {
       event.currentTarget.elements.namedItem(Object.keys(nextErrors)[0])?.focus();
       return;

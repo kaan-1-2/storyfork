@@ -2,6 +2,8 @@
 // are no audio files to download or license. Each scene mixes a few layers, and the mix
 // grows darker as the reader's tension (0 to 1) rises.
 
+import { tempoFor } from './director.js';
+
 const DEFAULT_PROFILE = { root: 55, wind: 0.5 };
 
 const PROFILES = {
@@ -21,6 +23,13 @@ const PROFILES = {
   lighthouse: { root: 49, wind: 0.6, water: 1 },
   book: { root: 58, wind: 0.2, whisper: 0.5 },
   space: { root: 39, wind: 0.3 },
+  corridor: { root: 41, wind: 0.35, tick: true },
+  sleepers: { root: 44, wind: 0.3, whisper: 0.3 },
+  alongside: { root: 37, wind: 0.2 },
+  garden: { root: 58, water: 0.35, drip: true, calm: true },
+  courtyard: { root: 52, wind: 0.3, water: 0.6, drip: true },
+  oldroom: { root: 58, wind: 0.15, tick: true },
+  stairwell: { root: 46, wind: 0.45, drip: true },
   hollow: { root: 37, wind: 0.4, whisper: 1, growl: true },
 };
 
@@ -62,6 +71,13 @@ export function createSoundscape(AudioContextClass) {
   let ambience = null;
   let heartbeat = null;
   let enabled = false;
+  // How fast the story breathes (see director.js): where it is, and where it is heading.
+  let pace = 0.2;
+  let wantedPace = 0.2;
+  let pulse = null;
+  let beats = 0;
+  // Sounds of one sentence share a bus, so the next sentence can fade them out.
+  let foley = null;
 
   function oscillator(type, frequency, target, start = context.currentTime) {
     const node = context.createOscillator();
@@ -78,13 +94,16 @@ export function createSoundscape(AudioContextClass) {
     gain.gain.setValueAtTime(0.0001, start);
     gain.gain.exponentialRampToValueAtTime(level, start + attack);
     gain.gain.exponentialRampToValueAtTime(0.0001, start + attack + release);
-    gain.connect(master);
-    gain.connect(reverb);
+    if (foley?.open) gain.connect(foley.gain);
+    else {
+      gain.connect(master);
+      gain.connect(reverb);
+    }
     return gain;
   }
 
-  function noiseBurst({ level, attack, release, type = 'bandpass', from, to, q = 1 }) {
-    const now = context.currentTime;
+  function noiseBurst({ level, attack, release, type = 'bandpass', from, to, q = 1, delay = 0 }) {
+    const now = context.currentTime + delay;
     const source = context.createBufferSource();
     source.buffer = noise;
     source.loop = true;
@@ -174,7 +193,7 @@ export function createSoundscape(AudioContextClass) {
     gain.gain.linearRampToValueAtTime(1, now + 2.5);
     gain.connect(master);
     const sources = [];
-    ambience = { gain, sources, timers: new Set() };
+    ambience = { gain, sources, timers: new Set(), dread };
 
     const droneFilter = context.createBiquadFilter();
     droneFilter.type = 'lowpass';
@@ -182,6 +201,7 @@ export function createSoundscape(AudioContextClass) {
     const droneLevel = context.createGain();
     droneLevel.gain.value = 0.13 + dread * 0.07;
     droneFilter.connect(droneLevel).connect(gain);
+    Object.assign(ambience, { droneFilter, droneLevel });
 
     // Calm scenes rest on a fifth; dread slides the upper voice to a sour tritone.
     const upper = profile.root * (dread > 0.4 ? Math.SQRT2 : 1.5);
@@ -211,13 +231,230 @@ export function createSoundscape(AudioContextClass) {
     if (profile.wind) noiseLayer('bandpass', 420, profile.wind * 0.11, 220, 0.09);
     if (profile.water) noiseLayer('lowpass', 520, profile.water * 0.1, 260, 0.23);
 
-    if (profile.tick) repeat(() => 1000, effects.tick);
+    // A clock that hurries and drags along with the story.
+    if (profile.tick) repeat(() => 1500 - pace * 1100, effects.tick);
     if (profile.drip) repeat(() => 1800 + Math.random() * 3500, effects.drip);
     if (profile.growl) repeat(() => 6000 + Math.random() * 6000, effects.growl);
     if (profile.whisper) {
       repeat(() => (5000 + Math.random() * 9000) / (profile.whisper + dread), effects.whisper);
     }
   }
+
+  // The pulse under the story: a low heartbeat that gains plucked strings as it speeds up.
+  function beat() {
+    pace += (wantedPace - pace) * 0.3;
+    const tempo = tempoFor(pace);
+    const running = context.state === 'running' && enabled && !heartbeat && ambience;
+    if (tempo && running) {
+      const level = 0.07 + pace * 0.17;
+      tone({ from: 62, to: 36, level, release: 0.2 });
+      const gap = 60 / tempo;
+      if (pace < 0.6)
+        tone({ from: 54, to: 33, level: level * 0.6, release: 0.2, delay: gap * 0.27 });
+      if (pace > 0.42) {
+        const notes = [1, 1, Math.SQRT2, 1, 1.5, 1, Math.SQRT2, 1.06];
+        for (let index = 0; index < (pace > 0.68 ? 4 : 2); index += 1) {
+          tone({
+            type: 'sawtooth',
+            from: 98 * notes[(beats * 2 + index) % notes.length],
+            level: (pace - 0.36) * 0.075,
+            attack: 0.004,
+            release: 0.13,
+            delay: (gap * index) / (pace > 0.68 ? 4 : 2),
+          });
+        }
+      }
+      beats += 1;
+    }
+    pulse = setTimeout(beat, tempo ? 60000 / tempo : 700);
+  }
+
+  const seconds = (count, gap, start = 0) =>
+    Array.from({ length: count }, (_, index) => start + index * gap);
+  const thud = (delay, level = 0.4) => {
+    tone({ from: 150, to: 58, level, attack: 0.003, release: 0.14, delay });
+    noiseBurst({ level: level * 0.5, attack: 0.002, release: 0.06, from: 700, to: 240, delay });
+  };
+  const step = (delay, level) =>
+    noiseBurst({ level, attack: 0.004, release: 0.09, type: 'lowpass', from: 520, to: 130, delay });
+
+  // What a moment of the story sounds like, in time with the picture (components/scenes/gl/direct.js).
+  const moments = {
+    flash: () =>
+      seconds(3, 1.05, 0.35).forEach((delay) => {
+        noiseBurst({
+          level: 0.09,
+          attack: 0.002,
+          release: 0.04,
+          from: 3800,
+          to: 2200,
+          q: 4,
+          delay,
+        });
+        tone({ type: 'sawtooth', from: 100, level: 0.035, attack: 0.02, release: 0.5, delay });
+      }),
+    knock: () => [0.15, 1.05, 1.95, 2.28, 2.61].forEach((delay) => thud(delay, 0.5)),
+    thunder: () => {
+      const rumble = { type: 'lowpass', level: 0.5, attack: 0.08, release: 1.4, delay: 0.85 };
+      noiseBurst({ ...rumble, from: 900, to: 90 });
+      noiseBurst({
+        ...rumble,
+        level: 0.35,
+        attack: 0.9,
+        release: 3,
+        from: 160,
+        to: 60,
+        delay: 1.3,
+      });
+    },
+    crash: () => {
+      noiseBurst({
+        level: 0.42,
+        attack: 0.004,
+        release: 1.3,
+        from: 2600,
+        to: 160,
+        q: 0.6,
+        delay: 0.2,
+      });
+      tone({ from: 84, to: 27, level: 0.6, attack: 0.004, release: 1.6, delay: 0.2 });
+      seconds(6, 0.17, 0.5).forEach((delay) => thud(delay + Math.random() * 0.1, 0.12));
+    },
+    run: () => seconds(13, 0.413, 0.1).forEach((delay) => step(delay, 0.26)),
+    bell,
+    eyes: () =>
+      [233, 247, 330].forEach((from, index) =>
+        tone({ from, to: from * 1.05, level: 0.045, attack: 2, release: 2, delay: index * 0.3 }),
+      ),
+    dark: () => {
+      noiseBurst({
+        level: 0.2,
+        attack: 0.002,
+        release: 0.05,
+        from: 2400,
+        to: 900,
+        q: 3,
+        delay: 0.12,
+      });
+      tone({
+        type: 'triangle',
+        from: 120,
+        to: 28,
+        level: 0.3,
+        attack: 0.02,
+        release: 1.6,
+        delay: 0.14,
+      });
+    },
+    fire: () => {
+      noiseBurst({ type: 'lowpass', level: 0.13, attack: 1.2, release: 3.6, from: 260, to: 520 });
+      seconds(16, 0.27).forEach((delay) =>
+        noiseBurst({
+          level: 0.03 + Math.random() * 0.09,
+          attack: 0.001,
+          release: 0.025,
+          from: 1800 + Math.random() * 2600,
+          to: 1200,
+          q: 3,
+          delay: delay + Math.random() * 0.25,
+        }),
+      );
+    },
+    water: () =>
+      seconds(2, 2.4).forEach((delay) =>
+        noiseBurst({
+          type: 'lowpass',
+          level: 0.2,
+          attack: 1.2,
+          release: 1.7,
+          from: 260,
+          to: 900,
+          delay,
+        }),
+      ),
+    shadow: () => seconds(5, 0.78, 0.3).forEach((delay, index) => step(delay, 0.12 + index * 0.05)),
+    heart: () =>
+      seconds(6, 0.924, 0.15).forEach((delay) => {
+        tone({ from: 70, to: 38, level: 0.42, release: 0.17, delay });
+        tone({ from: 60, to: 34, level: 0.3, release: 0.18, delay: delay + 0.18 });
+      }),
+    frost: () =>
+      seconds(9, 0.3, 0.1).forEach((delay) =>
+        tone({
+          from: 2400 + Math.random() * 2600,
+          level: 0.014,
+          attack: 0.002,
+          release: 0.5,
+          delay: delay + Math.random() * 0.25,
+        }),
+      ),
+    breath: () => {
+      noiseBurst({ level: 0.13, attack: 1.1, release: 0.5, from: 700, to: 1700, q: 0.8 });
+      noiseBurst({
+        level: 0.15,
+        attack: 0.4,
+        release: 1.9,
+        from: 1300,
+        to: 420,
+        q: 0.8,
+        delay: 1.8,
+      });
+    },
+    whisper: () =>
+      seconds(8, 0.21).forEach((delay) =>
+        noiseBurst({
+          level: 0.075,
+          attack: 0.05,
+          release: 0.15,
+          from: 1100 + Math.random() * 1700,
+          to: 900 + Math.random() * 900,
+          q: 5,
+          delay: delay + Math.random() * 0.08,
+        }),
+      ),
+    light: () =>
+      [262, 330, 392, 523].forEach((from, index) =>
+        tone({ from, level: 0.035, attack: 1.1, release: 3.4, delay: index * 0.22 }),
+      ),
+    hush: () => {},
+  };
+
+  // Follows the story sentence by sentence.
+  function setMood({ pace: next, kind = null }) {
+    wantedPace = next;
+    // Haste is felt at once; calm returns gradually.
+    if (next > pace) pace += (next - pace) * 0.5;
+    const now = context.currentTime;
+
+    if (ambience) {
+      const quiet = kind === 'hush' ? 0.32 : 1;
+      ambience.gain.gain.cancelScheduledValues(now);
+      ambience.gain.gain.setTargetAtTime(quiet, now, 0.5);
+      ambience.droneFilter.frequency.setTargetAtTime(
+        120 + ambience.dread * 200 + next * 520,
+        now,
+        0.9,
+      );
+      ambience.droneLevel.gain.setTargetAtTime(0.1 + next * 0.11, now, 0.9);
+    }
+
+    if (foley) {
+      const old = foley.gain;
+      foley = null;
+      old.gain.setTargetAtTime(0, now, 0.25);
+      setTimeout(() => old.disconnect(), 2000);
+    }
+    // Sounds asked for while the audio is still locked would all play later, at once.
+    if (!moments[kind] || !enabled || context.state !== 'running') return;
+    const gain = context.createGain();
+    gain.connect(master);
+    gain.connect(reverb);
+    foley = { gain, open: true };
+    moments[kind]();
+    foley.open = false;
+  }
+
+  beat();
 
   function bell() {
     // Inharmonic partials are what make a bell sound like metal.
@@ -289,6 +526,7 @@ export function createSoundscape(AudioContextClass) {
   }
 
   function destroy() {
+    clearTimeout(pulse);
     stopHeartbeat();
     stopAmbience(0);
     context.close().catch(() => {});
@@ -296,6 +534,7 @@ export function createSoundscape(AudioContextClass) {
 
   return {
     setScene,
+    setMood,
     bell,
     choose,
     collect,

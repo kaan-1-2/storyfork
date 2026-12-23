@@ -17,7 +17,7 @@ const CONSEQUENCES = {
 // return), with a required reason. The <dialog> element stays mounted between items:
 // the browser can only return focus to the Hide button if the dialog closes in place.
 export function HideReasonDialog({ item, pending = false, error = '', onConfirm, onCancel }) {
-  const { t } = useI18n();
+  const { t, tc } = useI18n();
   const dialogRef = useRef(null);
   const reasonRef = useRef(null);
   const titleId = useId();
@@ -89,7 +89,7 @@ export function HideReasonDialog({ item, pending = false, error = '', onConfirm,
     >
       <form onSubmit={handleSubmit} noValidate>
         <h2 id={titleId} className="break-words font-serif text-2xl font-semibold">
-          {t('Hide "{title}"?', { title: item?.title ?? '' })}
+          {t('Hide "{title}"?', { title: tc(item?.title) ?? '' })}
         </h2>
 
         <p id={descriptionId} className="mt-3 leading-relaxed text-muted">

@@ -62,10 +62,14 @@ export function createApiClient({ fetchImpl = globalThis.fetch } = {}) {
         credentials: 'include',
         headers: {
           Accept: 'application/json',
-          ...(input !== undefined ? { 'Content-Type': 'application/json' } : {}),
+          ...(input !== undefined
+            ? { 'Content-Type': input instanceof Blob ? input.type : 'application/json' }
+            : {}),
           ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {}),
         },
-        ...(input !== undefined ? { body: JSON.stringify(input) } : {}),
+        ...(input !== undefined
+          ? { body: input instanceof Blob ? input : JSON.stringify(input) }
+          : {}),
         signal,
       });
     } catch (error) {

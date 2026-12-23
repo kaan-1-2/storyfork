@@ -24,13 +24,85 @@
   --color-amber-700: #b07a2c;
   --color-amber-900: #f7cf8c;
   --color-amber-950: #fbe0b4;
+  --night: 11 9 16;
+  --glow: 237 178 92;
   --font-sans: 'Segoe UI', system-ui, sans-serif;
   --font-serif: Georgia, 'Times New Roman', serif;
+}
+
+/* Other looks of the site; the visitor picks one in the header (src/theme). */
+[data-theme='deep'] {
+  --color-paper: #060d14;
+  --color-surface: #0e1a24;
+  --color-ink: #e9f3f4;
+  --color-plum: #7fd6cf;
+  --color-amber: #58c3d6;
+  --color-muted: #a5bac2;
+  --color-line: #21384a;
+  --color-control: #68899a;
+  --color-lilac: #142836;
+  --night: 6 13 20;
+  --glow: 88 195 214;
+}
+[data-theme='crimson'] {
+  --color-paper: #120608;
+  --color-surface: #210d11;
+  --color-ink: #f8ebe2;
+  --color-plum: #ff9d84;
+  --color-amber: #ef6a55;
+  --color-muted: #c9aca9;
+  --color-line: #4a1f26;
+  --color-control: #a3777a;
+  --color-lilac: #33141a;
+  --night: 18 6 8;
+  --glow: 239 106 85;
+}
+[data-theme='paper'] {
+  --color-paper: #f4ead8;
+  --color-surface: #fdf7ea;
+  --color-ink: #2a1c12;
+  --color-plum: #86401a;
+  --color-amber: #a4541a;
+  --color-muted: #665243;
+  --color-line: #dcc9a9;
+  --color-control: #8f7759;
+  --color-lilac: #ecdcc0;
+  --color-danger: #a3271c;
+  --color-red-50: #fbe3dc;
+  --color-red-200: #7d1f16;
+  --color-green-50: #e2efdd;
+  --color-green-100: #d3e6cd;
+  --color-green-200: #a6c79f;
+  --color-green-700: #3a7350;
+  --color-green-800: #24593a;
+  --color-green-900: #1c4a2f;
+  --color-amber-50: #f9e6c0;
+  --color-amber-700: #a86f1f;
+  --color-amber-900: #6f420c;
+  --color-amber-950: #55320a;
+  --night: 244 234 216;
+  --glow: 164 84 26;
+}
+/* Scenes are always dark, so what is written on them keeps the candlelight colours. */
+[data-theme='paper'] :is(.immersive, .scene-caption) {
+  --color-paper: #0b0910;
+  --color-surface: #16121c;
+  --color-ink: #f4ecdf;
+  --color-plum: #edc27c;
+  --color-amber: #f0a94a;
+  --color-muted: #b8adb8;
+  --color-line: #342b3c;
+  --color-control: #8b7b90;
+  --color-lilac: #241c2c;
+  --color-danger: #ff9486;
 }
 
 @layer base {
   :root {
     color-scheme: dark;
+  }
+  :root[data-theme='paper'] {
+    color-scheme: light;
   }
   body {
     margin: 0;
@@ -100,11 +172,11 @@
     color: var(--color-danger);
   }
   .form-alert {
-    border: 1px solid #8f4a48;
+    border: 1px solid color-mix(in srgb, var(--color-danger) 55%, transparent);
     border-radius: 8px;
     padding: 12px;
     font-size: 14px;
-    background: #35181a;
+    background: var(--color-red-50);
     color: var(--color-danger);
   }
   .password-field {
@@ -157,18 +229,6 @@
     background: var(--color-lilac);
     color: var(--color-plum);
   }
-  .brand-mark {
-    display: grid;
-    width: 38px;
-    height: 38px;
-    place-items: center;
-    border-radius: 12px;
-    background: var(--color-plum);
-    color: var(--color-paper);
-    font-family: Georgia, serif;
-    font-size: 30px;
-    transform: rotate(-8deg);
-  }
   .button {
     display: inline-flex;
     min-height: 46px;
@@ -183,16 +243,20 @@
     text-decoration: none;
   }
   .button-primary {
-    background: linear-gradient(180deg, #f6d598, #dda14e);
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-plum) 72%, white),
+      color-mix(in srgb, var(--color-plum) 88%, var(--color-amber))
+    );
     color: #1d1206;
-    box-shadow: 0 0 24px rgb(237 178 92 / 0.25);
+    box-shadow: 0 0 24px rgb(var(--glow) / 0.25);
     transition:
       box-shadow 0.25s ease,
       filter 0.25s ease;
   }
   .button-primary:hover {
     filter: brightness(1.08);
-    box-shadow: 0 0 36px rgb(237 178 92 / 0.5);
+    box-shadow: 0 0 36px rgb(var(--glow) / 0.5);
   }
   .button-secondary {
     background: transparent;
@@ -291,9 +355,33 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to right, rgb(11 9 16 / 0.86), rgb(11 9 16 / 0.35) 55%, transparent 80%),
+    linear-gradient(
+      to right,
+      rgb(var(--night) / 0.86),
+      rgb(var(--night) / 0.35) 55%,
+      transparent 80%
+    ),
     linear-gradient(to top, var(--color-paper) 2%, transparent 38%),
-    linear-gradient(to bottom, rgb(11 9 16 / 0.8), transparent 22%);
+    linear-gradient(to bottom, rgb(var(--night) / 0.8), transparent 22%);
+}
+/* By daylight the picture has to step back further before dark text can stand on it. */
+[data-theme='paper'] .hero-stage::after {
+  background:
+    linear-gradient(
+      to right,
+      rgb(var(--night) / 0.97) 25%,
+      rgb(var(--night) / 0.8) 50%,
+      rgb(var(--night) / 0.12) 85%
+    ),
+    linear-gradient(to top, var(--color-paper) 4%, transparent 40%),
+    linear-gradient(to bottom, var(--color-paper) 13%, transparent 26%);
+}
+[data-theme='paper'] .site-backdrop img {
+  opacity: 0.22;
+}
+[data-theme='paper'] .button-primary {
+  background: var(--color-plum);
+  color: #fffaf0;
 }
 .hero {
   display: flex;
@@ -301,34 +389,122 @@
   flex-direction: column;
   justify-content: center;
   padding-block: 2.5rem 4rem;
-  text-shadow: 0 2px 24px rgb(0 0 0 / 0.75);
+  text-shadow: 0 2px 24px rgb(var(--night) / 0.9);
 }
 .hero .button {
   text-shadow: none;
 }
-.hero-choice {
-  display: flex;
-  min-height: 3.4rem;
-  align-items: center;
-  gap: 0.8rem;
-  border: 1px solid rgb(255 255 255 / 0.22);
-  border-radius: 0.9rem;
-  background: rgb(14 10 20 / 0.6);
-  padding: 0.7rem 1.1rem;
-  text-align: left;
-  font-family: var(--font-serif);
-  font-weight: 600;
-  backdrop-filter: blur(8px);
-  transition:
-    border-color 0.2s ease,
-    background 0.2s ease,
-    transform 0.2s ease;
+.hero-doors {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-top: 2.2rem;
 }
-.hero-choice:hover,
-.hero-choice[aria-pressed='true'] {
+.hero-door {
+  position: relative;
+  display: flex;
+  min-height: 11.5rem;
+  align-items: flex-end;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 1rem;
+  padding: 0.9rem;
+  text-align: left;
+  color: #fffaf0;
+  isolation: isolate;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.hero-door > img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.8;
+  transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.hero-door::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, rgb(8 6 12 / 0.94) 18%, rgb(8 6 12 / 0.1) 85%);
+}
+.hero-door-text {
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.9);
+}
+.hero-door:hover > img,
+.hero-door[aria-pressed='true'] > img {
+  opacity: 1;
+  transform: scale(1.08);
+}
+.hero-door[aria-pressed='true'] {
   border-color: var(--color-plum);
-  background: rgb(237 194 124 / 0.18);
-  transform: translateX(5px);
+  box-shadow:
+    0 0 0 1px var(--color-plum),
+    0 10px 44px rgb(var(--glow) / 0.35);
+  transform: translateY(-6px);
+}
+@media (max-width: 1023px) {
+  .hero-doors {
+    grid-auto-columns: min(14rem, 62vw);
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    margin-inline: -20px;
+    overflow-x: auto;
+    padding: 0.6rem 20px 1rem;
+    scroll-snap-type: x proximity;
+  }
+  .hero-door {
+    scroll-snap-align: center;
+  }
+}
+
+.theme-switcher {
+  display: inline-flex;
+  gap: 0.15rem;
+}
+.theme-swatch {
+  display: grid;
+  height: 2.75rem;
+  width: 2.1rem;
+  place-items: center;
+}
+.theme-swatch::before {
+  content: '';
+  height: 1.3rem;
+  width: 1.3rem;
+  border: 2px solid var(--color-control);
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--from) 50%, var(--to) 50%);
+  transition: transform 0.2s ease;
+}
+.theme-swatch:hover::before {
+  transform: scale(1.15);
+}
+.theme-swatch[aria-pressed='true']::before {
+  border-color: var(--color-plum);
+  box-shadow: 0 0 0 3px rgb(var(--glow) / 0.35);
+}
+.theme-candle {
+  --from: #0b0910;
+  --to: #edc27c;
+}
+.theme-deep {
+  --from: #060d14;
+  --to: #58c3d6;
+}
+.theme-crimson {
+  --from: #120608;
+  --to: #ef6a55;
+}
+.theme-paper {
+  --from: #f4ead8;
+  --to: #86401a;
 }
 .poster {
   position: relative;
@@ -359,7 +535,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(to top, rgb(11 9 16 / 0.96) 25%, rgb(11 9 16 / 0.35) 75%);
+  background: linear-gradient(to top, rgb(var(--night) / 0.96) 25%, rgb(var(--night) / 0.35) 75%);
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -404,7 +580,7 @@
   }
   .story-segment.is-current .story-dot {
     background: var(--color-plum);
-    box-shadow: 0 0 0 6px #edc27c33;
+    box-shadow: 0 0 0 6px rgb(var(--glow) / 0.2);
   }
   .story-segment:not(.is-current) .story-prose {
     color: var(--color-muted);
@@ -421,8 +597,8 @@
   }
   .continuation-invite {
     background:
-      radial-gradient(circle at 15% 0%, #f0a94a2e, transparent 60%),
-      linear-gradient(135deg, #1f1716, #1b1524);
+      radial-gradient(circle at 15% 0%, rgb(var(--glow) / 0.18), transparent 60%),
+      linear-gradient(135deg, var(--color-surface), var(--color-lilac));
   }
   .fade-up {
     animation: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
@@ -834,6 +1010,15 @@
     transform-origin: 50% 60%;
     animation: immersive-drift 28s ease-in-out infinite alternate;
   }
+  .scene-fallback {
+    position: absolute;
+    inset: 0;
+  }
+  .scene-fallback .scene-full,
+  .scene-fallback .scene-art {
+    height: 100%;
+    border-radius: 0;
+  }
   .cinematic {
     position: absolute;
     inset: 0;
@@ -1115,6 +1300,7 @@
   .immersive-stage .scene-full .scene-art,
   .immersive-ui * {
     animation-duration: 1ms !important;
+    animation-delay: 0s !important;
   }
   .immersive:has(.cine.is-timed) .immersive-dread {
     animation: none;
@@ -1135,7 +1321,6 @@
     position: fixed;
     left: 0;
     right: 0;
-    z-index: -1;
     height: 6vh;
     background: #07050a;
     pointer-events: none;
@@ -1182,6 +1367,10 @@
     text-shadow: 0 1px 6px rgb(0 0 0 / 0.8);
     box-decoration-break: clone;
     animation: cine-subtitle 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .cine-word {
+    display: inline-block;
+    animation: cine-word 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
   .cine-subtitle.is-transition {
     background: none;
@@ -1233,6 +1422,13 @@
     min-height: 5rem;
     justify-content: center;
     font-size: 1.15rem;
+  }
+  .cine-late {
+    margin-bottom: 0.75rem;
+    text-align: center;
+    font-family: var(--font-serif);
+    font-style: italic;
+    color: #f3c9a4;
   }
   .cine-timer {
     height: 0.35rem;
@@ -1296,6 +1492,13 @@
   from {
     opacity: 0;
     transform: translateY(8px);
+  }
+}
+@keyframes cine-word {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+    transform: translateY(5px);
   }
 }
 @keyframes cine-decision {
@@ -1529,5 +1732,170 @@
   .immersive-scare,
   .immersive:has(.immersive-scare) .immersive-stage {
     animation: none;
+  }
+}
+
+/* Fate map: the paths of a story as a night sky, and the doors that stayed closed. */
+@layer components {
+  .fate-dialog {
+    margin: auto;
+    width: min(66rem, calc(100% - 1.5rem));
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-radius: 1.4rem;
+    background: rgb(12 9 20 / 0.95);
+    color: #fffaf0;
+  }
+  .fate-dialog::backdrop {
+    background: rgb(4 2 8 / 0.7);
+    backdrop-filter: blur(6px);
+  }
+  .fate-dialog[open] {
+    animation: cine-decision 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .fate-dialog-body {
+    padding: clamp(1rem, 3vw, 2rem);
+  }
+  .fate-map {
+    text-align: left;
+  }
+  .fate-summary {
+    margin-top: 0.75rem;
+    color: rgb(255 250 240 / 0.8);
+  }
+  .fate-sky {
+    margin-top: 0.75rem;
+    overflow-x: auto;
+    border-radius: 1rem;
+    background: radial-gradient(ellipse at 30% 20%, rgb(60 48 100 / 0.45), rgb(6 4 12 / 0.6) 70%);
+  }
+  .fate-sky svg {
+    display: block;
+    width: 100%;
+    max-height: 46vh;
+  }
+  .fate-line {
+    fill: none;
+    stroke: rgb(255 255 255 / 0.13);
+    stroke-width: 1;
+  }
+  .fate-line.is-known {
+    stroke: rgb(168 190 255 / 0.5);
+  }
+  .fate-line.is-taken {
+    stroke: #f3d9a4;
+    stroke-width: 2.4;
+    stroke-dasharray: 1;
+    filter: drop-shadow(0 0 5px rgb(255 190 90 / 0.8));
+    animation: fate-draw 0.5s ease-out both;
+  }
+  .fate-hit {
+    fill: transparent;
+  }
+  .fate-star {
+    fill: rgb(168 190 255 / 0.85);
+  }
+  .fate-star.is-visited {
+    fill: #ffe3a3;
+    filter: drop-shadow(0 0 7px rgb(255 190 90 / 0.9));
+  }
+  .fate-star.is-visited,
+  .fate-star.is-known {
+    cursor: pointer;
+  }
+  .fate-star.is-secret {
+    fill: rgb(255 255 255 / 0.1);
+  }
+  .fate-star.is-secret text {
+    fill: rgb(255 255 255 / 0.55);
+    font-family: var(--font-serif);
+    font-size: 13px;
+    text-anchor: middle;
+  }
+  .fate-star.is-here > :nth-child(2) {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fate-pulse 1.6s ease-in-out infinite alternate;
+  }
+  .fate-name {
+    min-height: 1.8rem;
+    margin-top: 0.5rem;
+    text-align: center;
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    color: #f3d9a4;
+  }
+  .fate-doors {
+    margin-top: 0.75rem;
+  }
+  .fate-doors ul {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 0.6rem;
+  }
+  @media (min-width: 640px) {
+    .fate-doors ul {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .fate-doors li {
+    display: grid;
+    gap: 0.15rem;
+    border: 1px dashed rgb(255 255 255 / 0.22);
+    border-radius: 0.8rem;
+    padding: 0.6rem 0.9rem;
+  }
+  .fate-door {
+    font-family: var(--font-serif);
+    font-weight: 600;
+  }
+  .fate-place,
+  .fate-more {
+    font-size: 0.82rem;
+    color: rgb(255 250 240 / 0.65);
+  }
+  .fate-more {
+    margin-top: 0.5rem;
+  }
+  .share-note {
+    position: absolute;
+    top: 5.5rem;
+    left: 50%;
+    z-index: 2;
+    width: max-content;
+    max-width: calc(100% - 2rem);
+    transform: translateX(-50%);
+    border-radius: 999px;
+    background: rgb(12 9 20 / 0.65);
+    padding: 0.45rem 1.1rem;
+    font-size: 0.9rem;
+    color: #f3d9a4;
+    pointer-events: none;
+    animation: share-note 6s ease both;
+  }
+}
+@keyframes fate-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fate-pulse {
+  to {
+    transform: scale(1.7);
+  }
+}
+@keyframes share-note {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  85% {
+    opacity: 1;
   }
 }

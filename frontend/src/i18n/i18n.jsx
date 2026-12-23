@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   getLanguage,
   getLocale,
+  loadContent,
   setCurrentLanguage,
   translate,
   translateContent,
@@ -11,11 +12,12 @@ import { I18nContext, LANGUAGES, useI18n } from './i18n-context.js';
 export function I18nProvider({ children }) {
   const [language, setLanguageState] = useState(getLanguage);
 
-  const setLanguage = useCallback((next) => {
+  const setLanguage = useCallback(async (next) => {
     if (next !== 'tr' && next !== 'en') {
       return;
     }
 
+    await loadContent(next);
     setCurrentLanguage(next);
     setLanguageState(next);
   }, []);

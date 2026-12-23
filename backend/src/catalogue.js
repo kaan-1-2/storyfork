@@ -24,6 +24,20 @@ export const covers = [
   { key: 'river-of-ink', label: 'The River of Ink', url: '/covers/river-of-ink.jpg', attribution },
   { key: 'open-book', label: 'The Open Book', url: '/covers/open-book.jpg', attribution },
   { key: 'quiet-dawn', label: 'Quiet Dawn', url: '/covers/quiet-dawn.jpg', attribution },
+  {
+    key: 'silent-corridor',
+    label: 'The Silent Corridor',
+    url: '/covers/silent-corridor.jpg',
+    attribution,
+  },
+  { key: 'yellow-ship', label: 'The Yellow Ship', url: '/covers/yellow-ship.jpg', attribution },
+  { key: 'lit-courtyard', label: 'Lit Courtyard', url: '/covers/lit-courtyard.jpg', attribution },
+  {
+    key: 'lamplight-room',
+    label: 'Room by Lamplight',
+    url: '/covers/lamplight-room.jpg',
+    attribution,
+  },
 ];
 
 export function isGenre(key) {

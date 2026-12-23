@@ -34,15 +34,15 @@ function Hero() {
   return (
     <>
       <div className="hero-stage" aria-hidden="true">
-        <CinematicScene key={door.scene} scene={door.scene} tension={0.45} />
+        <CinematicScene scene={door.scene} tension={0.45} />
       </div>
 
       <section className="page-width hero" aria-labelledby="welcome-title">
-        <p className="eyebrow">{t('Three stories. Which one is calling you?')}</p>
+        <p className="eyebrow">{t('Five stories. Which one is calling you?')}</p>
 
         <h1
           id="welcome-title"
-          className="mt-4 max-w-2xl font-serif text-5xl leading-[1.05] tracking-tight text-ink md:text-7xl"
+          className="mt-4 max-w-2xl font-serif text-5xl leading-[1.05] tracking-tight text-ink md:text-6xl"
         >
           {language === 'tr' ? (
             <>
@@ -55,34 +55,9 @@ function Hero() {
           )}
         </h1>
 
-        <div
-          className="mt-6 grid w-full max-w-md gap-2.5"
-          role="group"
-          aria-label={t('Choose a story')}
-        >
-          {DOORS.map((option, index) => (
-            <button
-              key={option.storyId}
-              type="button"
-              className="hero-choice"
-              aria-pressed={option === door}
-              onClick={() => setDoor(option)}
-            >
-              <kbd className="cine-key" aria-hidden="true">
-                {index + 1}
-              </kbd>
-              <span className="min-w-0">
-                <span className="block">{tc(option.title)}</span>
-                <span className="block font-sans text-sm font-normal text-ink/75">
-                  {t(option.teaser)}
-                </span>
-              </span>
-            </button>
-          ))}
-        </div>
-
         <p
-          className="mt-5 min-h-[3.5rem] max-w-lg text-lg leading-relaxed text-ink/90"
+          key={door.storyId}
+          className="fade-up mt-5 min-h-[3.5rem] max-w-xl text-lg leading-relaxed text-ink/90"
           aria-live="polite"
         >
           {t(door.line)}
@@ -101,17 +76,40 @@ function Hero() {
           <ButtonLink to="/stories" variant="secondary">
             {t('View all stories')}
           </ButtonLink>
+
+          <ButtonLink to="/my-stories" variant="secondary">
+            {t('Write your own story')}
+          </ButtonLink>
         </div>
 
         <p className="mt-3 text-sm text-ink/75">
           {progress?.status === 'active'
-            ? t('Your progress is saved. {count} choices made.', { count: progress.step })
+            ? t('Your progress is saved. Choices made: {count}.', { count: progress.step })
             : progress?.status === 'completed'
               ? t('You reached an ending. See it again or start over.')
               : user
                 ? t('The story starts right away.')
                 : t('Sign in once, and the story starts right after.')}
         </p>
+        <div className="hero-doors" role="group" aria-label={t('Choose a story')}>
+          {DOORS.map((option) => (
+            <button
+              key={option.storyId}
+              type="button"
+              className="hero-door"
+              aria-pressed={option === door}
+              onClick={() => setDoor(option)}
+            >
+              <img src={`/covers/${option.cover}.jpg`} alt="" />
+              <span className="hero-door-text">
+                <span className="block font-serif text-lg font-bold leading-tight">
+                  {tc(option.title)}
+                </span>
+                <span className="mt-1 block text-sm">{t(option.teaser)}</span>
+              </span>
+            </button>
+          ))}
+        </div>
       </section>
     </>
   );

@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 
 import { bundledStories } from '../../database/seeds/stories.js';
 import { DOORS, savedEntryPath, storyEntryPath } from '../../frontend/src/features/home/doors.js';
-import { translate, translateContent } from '../../frontend/src/i18n/translate.js';
+import { loadContent, translate, translateContent } from '../../frontend/src/i18n/translate.js';
+
+await loadContent('tr');
 
 test('every door on the landing page opens the bundled story it names', () => {
   assert.deepEqual(

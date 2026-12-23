@@ -1,3 +1,4 @@
+import { titleMatches } from './title-search.js';
 import { availableOpening, availablePart } from './community-availability.js';
 
 // An opening is publicly available only when it is published and not hidden by moderation.
@@ -37,7 +38,7 @@ export function createCommunityRepository(pool) {
 
     if (q) {
       params.push(q);
-      conditions.push(`strpos(lower(cs.title), lower($${params.length})) > 0`);
+      conditions.push(titleMatches('cs', `$${params.length}`));
     }
 
     if (genre) {

@@ -1,9 +1,13 @@
+import { titleMatches } from './title-search.js';
+import { coverUrlColumn } from './story-covers.js';
+
 const summaryColumns = `
   s.id,
   s.title,
   s.description,
   s.genre,
   s.cover_key AS "coverKey",
+  ${coverUrlColumn('s')} AS "coverUrl",
   json_build_object(
     'id', u.id,
     'displayName', u.display_name
@@ -25,7 +29,7 @@ export function createBranchingRepository(pool) {
 
     if (q) {
       params.push(q);
-      conditions.push(`strpos(lower(s.title), lower($${params.length})) > 0`);
+      conditions.push(titleMatches('s', `$${params.length}`));
     }
 
     if (genre) {

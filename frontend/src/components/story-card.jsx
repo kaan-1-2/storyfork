@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { coverOf } from './story-cover.js';
 import { useI18n } from '../i18n/i18n-context.js';
 
 export function StoryCard({ story, genres = [], covers = [], to, actionLabel, meta }) {
@@ -6,7 +7,7 @@ export function StoryCard({ story, genres = [], covers = [], to, actionLabel, me
   const genre = genres.find((item) => item.key === story.genre);
   const label = actionLabel ?? t('Explore story');
 
-  const cover = covers.find((item) => item.key === story.coverKey);
+  const cover = coverOf(story, covers);
 
   const storyPath = to || `/stories/${encodeURIComponent(story.id)}`;
 
@@ -15,7 +16,7 @@ export function StoryCard({ story, genres = [], covers = [], to, actionLabel, me
       <div className="relative aspect-[16/10] overflow-hidden bg-lilac">
         {cover ? (
           <img
-            src={cover.url}
+            src={cover}
             alt=""
             loading="lazy"
             decoding="async"
@@ -26,7 +27,7 @@ export function StoryCard({ story, genres = [], covers = [], to, actionLabel, me
             className="flex h-full flex-col items-center justify-center gap-3 bg-lilac p-6 text-center text-plum"
             aria-hidden="true"
           >
-            <span className="font-serif text-6xl">Y</span>
+            <img src="/logo.svg" alt="" className="h-20 w-20" />
 
             <span className="text-xs font-semibold uppercase tracking-[0.25em]">StoryFork</span>
           </div>

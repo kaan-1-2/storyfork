@@ -1,5 +1,6 @@
 import { AppError } from '../middleware/errors.js';
 import { createPlaythroughRepository } from '../repositories/playthroughs.js';
+import { buildFateMap } from './fate-map.js';
 
 function invalid(message) {
   throw new AppError(400, 'VALIDATION_ERROR', message);
@@ -48,6 +49,12 @@ export function createPlaythroughService(pool) {
     return repository.get(userId, playthroughId);
   }
 
+  async function getMap(userId, playthroughId) {
+    playthroughId = validateId(playthroughId, 'playthrough ID');
+
+    return buildFateMap(await repository.readMap(userId, playthroughId));
+  }
+
   async function choose(userId, playthroughId, body) {
     playthroughId = validateId(playthroughId, 'playthrough ID');
 
@@ -72,5 +79,5 @@ export function createPlaythroughService(pool) {
     });
   }
 
-  return { start, get, choose };
+  return { start, get, getMap, choose };
 }

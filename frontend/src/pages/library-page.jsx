@@ -170,7 +170,7 @@ export function LibraryPage() {
                     {section === 'progress' ? (
                       <p className="mt-4 text-sm text-muted">
                         {entry.status === 'completed' ? t('Completed journey') : t('In progress')} ·{' '}
-                        {t('{count} choices made', { count: entry.step })} ·{' '}
+                        {t('Choices made: {count}', { count: entry.step })} ·{' '}
                         {t('Updated {date}', { date: dateLabel(entry.updatedAt, locale) })}
                       </p>
                     ) : (

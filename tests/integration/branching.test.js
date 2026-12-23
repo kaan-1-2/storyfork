@@ -594,6 +594,16 @@ test('public discovery supports filters and excludes unavailable stories', async
   await request(app).get(`${prefix}/stories/${story.id}`).expect(404);
 });
 
+test('a bundled story is found by its Turkish title, whatever the accents', async () => {
+  for (const q of ['Alacakaranlık', 'alacakaranlik', 'ALACAKARANLIK ÇANI']) {
+    const { body } = await request(app).get(`${prefix}/stories`).query({ q }).expect(200);
+    assert.deepEqual(
+      body.data.map((item) => item.title),
+      ['The Bell at Dusk'],
+    );
+  }
+});
+
 test('hidden stories cannot become public through republishing', async () => {
   const { story } = await validStory('Hidden Story Test');
 
@@ -627,4 +637,43 @@ test('invalid publication returns the documented error code', async () => {
   assert.equal(response.body.error.code, 'STORY_NOT_PUBLISHABLE');
 
   assert.ok(response.body.error.details.length > 0);
+});
+
+test('an author can upload, replace and remove a cover picture, and only the author', async () => {
+  const story = await createStory('Story With My Own Cover');
+  assert.equal(story.coverUrl, null);
+  const jpeg = (fill) =>
+    Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(400, fill)]);
+  const put = (body, type = 'image/jpeg', agent = owner, token = ownerToken) =>
+    write('put', `/stories/${story.id}/cover`, undefined, agent, token)
+      .set('Content-Type', type)
+      .send(body);
+
+  const saved = await put(jpeg(1)).expect(200);
+  const { coverUrl } = saved.body.data;
+  assert.match(coverUrl, new RegExp(`^/api/v1/stories/${story.id}/cover\\?v=`));
+  const picture = await owner.get(coverUrl).expect(200).expect('Content-Type', 'image/jpeg');
+  assert.deepEqual(picture.body, jpeg(1));
+
+  // A draft is private, and nobody else may change its cover.
+  await other.get(coverUrl).expect(404);
+  await request(app).get(coverUrl).expect(404);
+  await put(jpeg(2), 'image/jpeg', other, otherToken).expect(404);
+  await write('delete', `/stories/${story.id}/cover`, undefined, other, otherToken).expect(404);
+  await request(app).put(`${prefix}/stories/${story.id}/cover`).send(jpeg(2)).expect(401);
+
+  // The declared type is not trusted, and size and kind are limited.
+  await put(Buffer.from(`<svg onload="alert(1)">${' '.repeat(300)}</svg>`)).expect(400);
+  await put(jpeg(1), 'image/svg+xml').expect(400);
+  await put(Buffer.concat([jpeg(1), Buffer.alloc(1024 * 1024)])).expect(413);
+
+  const replaced = await put(jpeg(3)).expect(200);
+  assert.notEqual(replaced.body.data.coverUrl, coverUrl);
+  const listed = await owner.get(`${prefix}/me/stories?pageSize=50`).expect(200);
+  const own = listed.body.data.find((item) => item.id === story.id);
+  assert.equal(own.coverUrl, replaced.body.data.coverUrl);
+
+  const removed = await write('delete', `/stories/${story.id}/cover`).expect(200);
+  assert.equal(removed.body.data.coverUrl, null);
+  await owner.get(coverUrl).expect(404);
 });

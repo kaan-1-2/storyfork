@@ -57,6 +57,17 @@ export const storiesApi = {
     });
   },
 
+  uploadCover(storyId, picture) {
+    return api.request(`${BASE}/stories/${resourceId(storyId)}/cover`, {
+      method: 'PUT',
+      body: picture,
+    });
+  },
+
+  removeCover(storyId) {
+    return api.request(`${BASE}/stories/${resourceId(storyId)}/cover`, { method: 'DELETE' });
+  },
+
   deleteStory(storyId) {
     return api.request(`${BASE}/stories/${resourceId(storyId)}`, {
       method: 'DELETE',

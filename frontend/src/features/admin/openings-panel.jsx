@@ -44,7 +44,7 @@ function formatDate(value) {
 }
 
 function OpeningCard({ opening, genres, covers, onPublish, onDelete }) {
-  const { t } = useI18n();
+  const { t, tc } = useI18n();
   const genre = genres.find((item) => item.key === opening.genre);
   const cover = covers.find((item) => item.key === opening.coverKey);
   const updatedDate = formatDate(opening.updatedAt);
@@ -71,7 +71,7 @@ function OpeningCard({ opening, genres, covers, onPublish, onDelete }) {
               className="flex aspect-[4/5] max-h-64 flex-col items-center justify-center gap-2 text-plum"
               aria-hidden="true"
             >
-              <span className="font-serif text-5xl">Y</span>
+              <img src="/logo.svg" alt="" className="h-16 w-16" />
 
               <span className="text-xs font-semibold uppercase tracking-widest">StoryFork</span>
             </div>
@@ -86,7 +86,7 @@ function OpeningCard({ opening, genres, covers, onPublish, onDelete }) {
           </div>
 
           <h3 className="mt-3 break-words font-serif text-2xl text-ink sm:text-3xl">
-            {opening.title}
+            {tc(opening.title)}
           </h3>
 
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
@@ -108,7 +108,7 @@ function OpeningCard({ opening, genres, covers, onPublish, onDelete }) {
           </div>
 
           <p className="mt-4 line-clamp-3 break-words leading-relaxed text-muted">
-            {opening.description}
+            {tc(opening.description)}
           </p>
 
           {draft && (
@@ -139,7 +139,7 @@ function OpeningCard({ opening, genres, covers, onPublish, onDelete }) {
       <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-5">
         <ButtonLink
           to={`/admin/openings/${encodeURIComponent(opening.id)}`}
-          aria-label={t('Edit {title}', { title: opening.title })}
+          aria-label={`${t('Edit')}: ${tc(opening.title)}`}
         >
           {t('Edit')}
         </ButtonLink>
@@ -148,7 +148,7 @@ function OpeningCard({ opening, genres, covers, onPublish, onDelete }) {
           <Button
             variant="secondary"
             onClick={() => onPublish(opening)}
-            aria-label={t('Publish {title}', { title: opening.title })}
+            aria-label={`${t('Publish')}: ${tc(opening.title)}`}
           >
             {t('Publish')}
           </Button>
@@ -158,7 +158,7 @@ function OpeningCard({ opening, genres, covers, onPublish, onDelete }) {
           <Button
             variant="danger"
             onClick={() => onDelete(opening)}
-            aria-label={t('Delete {title}', { title: opening.title })}
+            aria-label={`${t('Delete')}: ${tc(opening.title)}`}
           >
             {t('Delete')}
           </Button>
@@ -169,7 +169,7 @@ function OpeningCard({ opening, genres, covers, onPublish, onDelete }) {
 }
 
 export function OpeningsPanel() {
-  const { t } = useI18n();
+  const { t, tc } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [pendingAction, setPendingAction] = useState(null);
@@ -274,11 +274,11 @@ export function OpeningsPanel() {
       if (type === 'publish') {
         await adminApi.publishOpening(opening.id);
         setSuccessMessage(
-          t('"{title}" was published. Readers can now find it.', { title: opening.title }),
+          t('"{title}" was published. Readers can now find it.', { title: tc(opening.title) }),
         );
       } else {
         await adminApi.deleteOpening(opening.id);
-        setSuccessMessage(t('"{title}" was deleted.', { title: opening.title }));
+        setSuccessMessage(t('"{title}" was deleted.', { title: tc(opening.title) }));
       }
 
       setPendingAction(null);
@@ -414,11 +414,11 @@ export function OpeningsPanel() {
                 publishing
                   ? t(
                       '"{title}" will become visible to every reader, and members will be able to continue it. Publishing cannot be undone.',
-                      { title: selected.title },
+                      { title: tc(selected.title) },
                     )
                   : t(
                       '"{title}" will be removed for everyone, and its continuations will no longer be readable. This action cannot be undone.',
-                      { title: selected.title },
+                      { title: tc(selected.title) },
                     ),
                 actionError ? t(actionError) : '',
               ]

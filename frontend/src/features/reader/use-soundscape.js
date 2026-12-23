@@ -53,6 +53,9 @@ export function useSoundscape({ scene, chapterId, tension, completed }) {
   const playCollect = useCallback(() => engine.current?.collect(), []);
   const playScare = useCallback(() => engine.current?.scare(), []);
 
+  // The pulse follows the sentence on screen, and its moment is heard as well as seen.
+  const setMood = useCallback((mood) => engine.current?.setMood(mood), []);
+
   // The heartbeat lasts as long as the decision; 0 stops it.
   const setSuspense = useCallback((duration) => {
     if (duration) engine.current?.startHeartbeat(duration);
@@ -67,5 +70,6 @@ export function useSoundscape({ scene, chapterId, tension, completed }) {
     playCollect,
     playScare,
     setSuspense,
+    setMood,
   };
 }

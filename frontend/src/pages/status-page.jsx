@@ -69,12 +69,12 @@ export function StatusPage() {
               >
                 <img
                   src={cover.url}
-                  alt={cover.label}
+                  alt={t(cover.label)}
                   className="aspect-[4/3] w-full object-cover"
                 />
                 <figcaption className="p-4">
-                  <p className="font-semibold">{cover.label}</p>
-                  <p className="mt-1 text-xs text-muted">{cover.attribution}</p>
+                  <p className="font-semibold">{t(cover.label)}</p>
+                  <p className="mt-1 text-xs text-muted">{t(cover.attribution)}</p>
                 </figcaption>
               </figure>
             ))}

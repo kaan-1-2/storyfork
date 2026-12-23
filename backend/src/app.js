@@ -8,7 +8,11 @@ import { branchingRoutes } from './routes/branching.js';
 import { communityRoutes } from './routes/community.js';
 import { communityAdminRoutes } from './routes/community-admin.js';
 import { personalAreaRoutes } from './routes/personal-area.js';
-import { requestContext, rejectSafeMethodBodies } from './middleware/request-context.js';
+import {
+  requestContext,
+  rejectNullCharacters,
+  rejectSafeMethodBodies,
+} from './middleware/request-context.js';
 import { notFound, errorHandler } from './middleware/errors.js';
 import { createAuthentication } from './authentication.js';
 import { requireAuth, requireAdmin } from './middleware/access.js';
@@ -29,7 +33,7 @@ export function createApp({
   app.use(requestContext);
   app.use(helmet());
 
-  app.use('/api', rejectSafeMethodBodies, express.json({ limit: '64kb' }));
+  app.use('/api', rejectSafeMethodBodies, express.json({ limit: '64kb' }), rejectNullCharacters);
 
   const authentication = createAuthentication(pool, config, authOptions);
 
