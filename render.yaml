@@ -14,8 +14,8 @@ services:
     runtime: node
     plan: free
     buildCommand: npm ci --include=dev && npm run build
-    # Migrations and the idempotent demo seed run before the server starts; the seed never
-    # overwrites existing accounts or content.
+    # Migrations and the idempotent demo seed run before the server starts; the seed
+    # brings the bundled stories up to date but never changes accounts, members' texts or journeys.
     startCommand: >-
       export PUBLIC_ORIGIN="${PUBLIC_ORIGIN:-$RENDER_EXTERNAL_URL}" &&
       npm run db:migrate &&

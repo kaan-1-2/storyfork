@@ -53,7 +53,8 @@ export async function seedDemo(pool, options) {
         throw new Error('Demo account identity conflicts with existing data.');
     }
     // Published stories grow between releases, so a repeated seed brings an existing database
-    // to the current text and routes. Choice ids never change, so reading history survives.
+    // to the current text and routes. Choice ids never change, and every run keeps the chapters
+    // that it reached, so a new target changes the way ahead but never what was already read.
     for (const story of bundledStories) {
       await client.query(
         'INSERT INTO stories (id,author_id,title,description,genre,cover_key,title_tr) VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (id) DO UPDATE SET description=EXCLUDED.description,cover_key=EXCLUDED.cover_key,title_tr=EXCLUDED.title_tr,updated_at=now() WHERE (stories.description,stories.cover_key,stories.title_tr) IS DISTINCT FROM (EXCLUDED.description,EXCLUDED.cover_key,EXCLUDED.title_tr)',

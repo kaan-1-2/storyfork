@@ -55,8 +55,8 @@ test('earlier journeys are remembered apart from the current one', () => {
   const map = build({
     currentChapterId: 'left',
     taken: [
-      { choiceId: 'to-left', inThisRun: true },
-      { choiceId: 'to-right', inThisRun: false },
+      { choiceId: 'to-left', reached: 'left', inThisRun: true },
+      { choiceId: 'to-right', reached: 'right', inThisRun: false },
     ],
   });
   const nodes = byId(map.nodes);
@@ -86,7 +86,7 @@ test('shares stay hidden until enough readers have passed the same fork', () => 
 test('the sky has a place for every chapter and lists only doors that were passed by', () => {
   const map = build({
     currentChapterId: 'right',
-    taken: [{ choiceId: 'to-right', inThisRun: true }],
+    taken: [{ choiceId: 'to-right', reached: 'right', inThisRun: true }],
   });
   const sky = layoutFateMap(map);
   assert.equal(sky.nodes.length, 5);
@@ -100,4 +100,23 @@ test('the sky has a place for every chapter and lists only doors that were passe
     ['to-left'],
   );
   assert.deepEqual(mapSummary(map), { total: 5, found: 2, endings: 2, endingsFound: 0 });
+});
+
+test('a run keeps its own way when a release gives its choice another target', () => {
+  const map = build({
+    currentChapterId: 'orphan',
+    taken: [{ choiceId: 'to-left', reached: 'orphan', inThisRun: true }],
+  });
+  const nodes = byId(map.nodes);
+  assert.equal(byId(map.edges)['to-left'].to, 'orphan');
+  assert.equal(nodes.orphan.visited, true);
+  assert.equal(nodes.orphan.title, 'Title of orphan');
+  assert.ok(!map.nodes.some((node) => node.title === 'Title of left'));
+
+  // For a new run of the same reader the choice leads to the new chapter, still unseen.
+  const next = build({
+    taken: [{ choiceId: 'to-left', reached: 'orphan', inThisRun: false }],
+  });
+  assert.equal(byId(next.edges)['to-left'].to, 'left');
+  assert.equal(byId(next.nodes).left.title, null);
 });

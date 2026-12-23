@@ -9,10 +9,20 @@ export function buildFateMap({
   startChapterId,
   currentChapterId,
   chapters,
-  choices,
+  choices: currentChoices,
   taken,
   readers,
 }) {
+  // A story can change between releases. This run keeps the way it really went, even where the
+  // same choice leads somewhere else for new readers.
+  const reachedInRun = new Map(
+    taken.filter((entry) => entry.inThisRun).map((entry) => [entry.choiceId, entry.reached]),
+  );
+  const choices = currentChoices.map((choice) => ({
+    ...choice,
+    to: reachedInRun.get(choice.id) ?? choice.to,
+  }));
+
   const depths = new Map([[startChapterId, 0]]);
   for (const [chapterId, depth] of depths) {
     for (const choice of choices) {
@@ -20,13 +30,16 @@ export function buildFateMap({
     }
   }
 
-  const ownChoices = new Map(taken.map((entry) => [entry.choiceId, entry.inThisRun]));
+  const ownChoices = new Map();
+  for (const { choiceId, inThisRun } of taken)
+    ownChoices.set(choiceId, inThisRun || ownChoices.get(choiceId) === true);
   const visited = new Set([startChapterId, currentChapterId]);
   const known = new Set(visited);
-  for (const choice of choices) {
-    if (!ownChoices.has(choice.id)) continue;
-    known.add(choice.from).add(choice.to);
-    if (ownChoices.get(choice.id)) visited.add(choice.from).add(choice.to);
+  const choicesById = new Map(choices.map((choice) => [choice.id, choice]));
+  for (const { choiceId, inThisRun, reached } of taken) {
+    const { from } = choicesById.get(choiceId);
+    known.add(from).add(reached);
+    if (inThisRun) visited.add(from).add(reached);
   }
 
   const readersByChoice = new Map(readers.map((entry) => [entry.choiceId, entry.readers]));

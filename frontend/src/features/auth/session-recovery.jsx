@@ -13,7 +13,9 @@ export function SessionRecovery() {
   const location = useLocation();
   useEffect(() => {
     const previous = auth.recoveryFocus.current || document.activeElement;
-    dialog.current?.querySelector('input[type="password"]')?.focus();
+    // A native modal dialog lies above the reader and above any dialog that is already open.
+    if (!dialog.current.open) dialog.current.showModal();
+    dialog.current.querySelector('input[type="password"]')?.focus();
     return () => {
       requestAnimationFrame(() => {
         const target =
@@ -26,7 +28,9 @@ export function SessionRecovery() {
       });
     };
   }, [auth.recoveryFocus]);
+  // Escape must not close this window: the page behind it needs a session.
   function trap(event) {
+    if (event.key === 'Escape') event.preventDefault();
     if (event.key !== 'Tab') return;
     const elements = [
       ...dialog.current.querySelectorAll('input:not([disabled]),button:not([disabled]),a[href]'),
@@ -47,33 +51,28 @@ export function SessionRecovery() {
     navigate(`/login?returnTo=${encodeURIComponent(returnTo)}`, { replace: true });
   }
   return (
-    <div className="session-overlay">
-      <section
-        ref={dialog}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="session-heading"
-        aria-describedby="session-description"
-        className="auth-card session-dialog"
-        onKeyDown={trap}
-      >
-        <p className="eyebrow">{t('Your words are still here')}</p>
-        <h2 id="session-heading" className="mt-3 font-serif text-3xl">
-          {t('Sign in to continue.')}
-        </h2>
-        <p id="session-description" className="mt-4 text-muted">
-          {t(
-            'Your session expired. Sign in with the same account to keep working. Your previous action will not be submitted automatically.',
-          )}
-        </p>
-        <AuthForm fixedEmail={auth.lastUser?.email} />
-        <p className="mt-5 text-xs text-muted">
-          {t('Leaving this page discards any unsaved text.')}
-        </p>
-        <button className="button button-secondary mt-3 w-full" onClick={leave}>
-          {t('Leave this page')}
-        </button>
-      </section>
-    </div>
+    <dialog
+      ref={dialog}
+      aria-labelledby="session-heading"
+      aria-describedby="session-description"
+      className="auth-card session-dialog"
+      onKeyDown={trap}
+      onCancel={(event) => event.preventDefault()}
+    >
+      <p className="eyebrow">{t('Your words are still here')}</p>
+      <h2 id="session-heading" className="mt-3 font-serif text-3xl">
+        {t('Sign in to continue.')}
+      </h2>
+      <p id="session-description" className="mt-4 text-muted">
+        {t(
+          'Your session expired. Sign in with the same account to keep working. Your previous action will not be submitted automatically.',
+        )}
+      </p>
+      <AuthForm fixedEmail={auth.lastUser?.email} />
+      <p className="mt-5 text-xs text-muted">{t('Leaving this page discards any unsaved text.')}</p>
+      <button className="button button-secondary mt-3 w-full" onClick={leave}>
+        {t('Leave this page')}
+      </button>
+    </dialog>
   );
 }

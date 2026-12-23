@@ -91,15 +91,17 @@ test('an ending linked to a community opening invites the reader to continue', a
     route.unshift([choices.find((item) => item.target === target).source, target]);
   }
   let current = run;
+  let lastRequest;
+  const send = () =>
+    write(rowan, rowanToken, 'post', `/playthroughs/${run.id}/choices`, lastRequest).expect(200);
   for (const [source, target] of route) {
     const choice = choices.find((item) => item.source === source && item.target === target);
-    current = (
-      await write(rowan, rowanToken, 'post', `/playthroughs/${run.id}/choices`, {
-        choiceId: choice.id,
-        expectedStep: current.step,
-        clientRequestId: randomUUID(),
-      }).expect(200)
-    ).body.data;
+    lastRequest = {
+      choiceId: choice.id,
+      expectedStep: current.step,
+      clientRequestId: randomUUID(),
+    };
+    current = (await send()).body.data;
   }
   assert.equal(current.status, 'completed');
   assert.equal(current.currentChapter.id, chapters[28].id);
@@ -107,6 +109,22 @@ test('an ending linked to a community opening invites the reader to continue', a
     communityStoryId: demoIds.roadOpening,
     title: 'The Unwritten Road',
   });
+
+  // A repeated request gets the same answer, but never a link to a story hidden since then.
+  assert.deepEqual((await send()).body.data, current);
+  await pool.query(
+    `UPDATE community_starters
+     SET hidden_at = now(), moderation_reason = 'Test reason', moderated_by = $2
+     WHERE id = $1`,
+    [demoIds.roadOpening, demoIds.admin],
+  );
+  assert.deepEqual((await send()).body.data, { ...current, continuation: null });
+  await pool.query(
+    `UPDATE community_starters
+     SET hidden_at = NULL, moderation_reason = NULL, moderated_by = NULL
+     WHERE id = $1`,
+    [demoIds.roadOpening],
+  );
 
   const opening = await request(app).get(`${prefix}/community-stories/${demoIds.roadOpening}`);
   assert.equal(opening.body.data.sourceStory.id, demoIds.publishedStory);

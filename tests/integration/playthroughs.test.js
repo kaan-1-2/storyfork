@@ -10,6 +10,7 @@ import { migrate } from '../../database/migrate.js';
 import { assertSafeTestDatabase } from '../../database/test-safety.js';
 import { seedDemo } from '../../database/seeds/demo.js';
 import { demoIds } from '../../database/seeds/content.js';
+import { bundledStories } from '../../database/seeds/stories.js';
 import { testConfig } from '../helpers/config.js';
 
 const origin = 'http://localhost:5173';
@@ -511,7 +512,8 @@ test('path shares count each reader once and need at least five of them', async 
           [id, storyId],
         );
         await pool.query(
-          'INSERT INTO playthrough_choices (playthrough_id, step, choice_id) VALUES ($1, 1, $2)',
+          `INSERT INTO playthrough_choices (playthrough_id, step, choice_id, reached_chapter_id)
+           SELECT $1, 1, id, target_chapter_id FROM choices WHERE id = $2`,
           [inserted.rows[0].id, run.choices[1].id],
         );
       }
@@ -525,4 +527,80 @@ test('path shares count each reader once and need at least five of them', async 
     await pool.query('DELETE FROM playthroughs WHERE user_id = ANY($1)', [others]);
     await pool.query('DELETE FROM users WHERE id = ANY($1)', [others]);
   }
+});
+
+test('a new release of a story leaves earlier journeys as they were', async () => {
+  const run = await createRun();
+  const [choice] = run.choices;
+  const { rows } = await pool.query('SELECT target_chapter_id FROM choices WHERE id = $1', [
+    choice.id,
+  ]);
+  const newTarget = rows[0].target_chapter_id;
+  // The release before this one, in which the same choice led to another chapter.
+  const older = await pool.query(
+    `SELECT id FROM chapters
+     WHERE story_id = $1 AND NOT is_ending AND id <> $2
+       AND id NOT IN (SELECT target_chapter_id FROM choices WHERE chapter_id = $2)
+     ORDER BY id LIMIT 1`,
+    [storyId, run.currentChapter.id],
+  );
+  const oldTarget = older.rows[0].id;
+  await pool.query('UPDATE choices SET target_chapter_id = $2 WHERE id = $1', [
+    choice.id,
+    oldTarget,
+  ]);
+  const before = (await post(`/playthroughs/${run.id}/choices`, choiceBody(run)).expect(200)).body
+    .data;
+  assert.equal(before.currentChapter.id, oldTarget);
+
+  await seedDemo(pool, credentials);
+
+  const after = (await reader.get(`${prefix}/playthroughs/${run.id}`).expect(200)).body.data;
+  assert.deepEqual(after, before);
+  const edgeOf = async (id) => {
+    const { body } = await reader.get(`${prefix}/playthroughs/${id}/map`).expect(200);
+    return body.data.edges.find((edge) => edge.id === choice.id);
+  };
+  assert.equal((await edgeOf(run.id)).to, oldTarget);
+
+  const next = await createRun();
+  assert.equal((await edgeOf(next.id)).to, newTarget);
+  const moved = (await post(`/playthroughs/${next.id}/choices`, choiceBody(next)).expect(200)).body
+    .data;
+  assert.equal(moved.currentChapter.id, newTarget);
+});
+
+test('every ending of every bundled story can be reached through the API', async (t) => {
+  let endings = 0;
+  let submitted = 0;
+  for (const story of bundledStories) {
+    // The shortest way to each chapter, as a list of choices.
+    const routes = new Map([[0, []]]);
+    for (const [source, route] of routes) {
+      for (const choice of story.choices)
+        if (choice.source === source && !routes.has(choice.target))
+          routes.set(choice.target, [...route, choice]);
+    }
+    for (const [index, chapter] of story.chapters.entries()) {
+      if (!chapter.isEnding) continue;
+      let run = (
+        await post(`/stories/${story.id}/playthroughs`, { clientRequestId: randomUUID() }).expect(
+          201,
+        )
+      ).body.data;
+      for (const choice of routes.get(index)) {
+        assert.equal(run.status, 'active');
+        run = (
+          await post(`/playthroughs/${run.id}/choices`, choiceBody(run, choice.id)).expect(200)
+        ).body.data;
+        submitted += 1;
+      }
+      assert.equal(run.status, 'completed', `${story.title}: ${chapter.title}`);
+      assert.equal(run.endingChapterId, chapter.id);
+      assert.ok(run.history.length >= 15);
+      endings += 1;
+    }
+  }
+  t.diagnostic(`${endings} endings reached with ${submitted} choices`);
+  assert.equal(endings, 37);
 });

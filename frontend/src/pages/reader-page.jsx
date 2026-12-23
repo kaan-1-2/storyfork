@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { playthroughsApi } from '../api/playthroughs.js';
 import { useApiQuery } from '../hooks/use-api-query.js';
 import { ConfirmDialog } from '../components/confirm-dialog.jsx';
+import { ModalDialog } from '../components/modal-dialog.jsx';
 import {
   Alert,
   Button,
@@ -197,11 +198,6 @@ function ReaderContent({ playthroughId }) {
     [mapStep, playthroughId],
   );
   const mapQuery = useApiQuery(loadMap, { enabled: mapStep !== undefined });
-  const mapDialog = useRef(null);
-  useEffect(() => {
-    if (mapOpen) mapDialog.current?.showModal();
-    else mapDialog.current?.close();
-  }, [mapOpen]);
 
   // The reader takes over the whole window, so the page behind it must not scroll.
   const immersive = Boolean(run);
@@ -654,14 +650,11 @@ function ReaderContent({ playthroughId }) {
         />
       </div>
 
-      <dialog
-        ref={mapDialog}
+      <ModalDialog
+        open={mapOpen}
         className="fate-dialog"
-        aria-label={t('Fate map')}
+        label={t('Fate map')}
         onClose={() => setMapOpen(false)}
-        onClick={(event) => {
-          if (event.target === event.currentTarget) setMapOpen(false);
-        }}
       >
         <div className="fate-dialog-body">
           <div className="flex items-center justify-between gap-4">
@@ -670,9 +663,9 @@ function ReaderContent({ playthroughId }) {
               {t('Back to the scene')}
             </button>
           </div>
-          {mapOpen && mapQuery.data && <FateMap map={mapQuery.data} />}
+          {mapQuery.data && <FateMap map={mapQuery.data} />}
         </div>
-      </dialog>
+      </ModalDialog>
 
       <ConfirmDialog
         open={confirmOpen}
