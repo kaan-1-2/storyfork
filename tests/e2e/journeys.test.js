@@ -49,7 +49,10 @@ before(async () => {
     config: testConfig({ nodeEnv: 'production', publicOrigin: origin, trustProxy: 1 }),
     authOptions: { schemaName: schema },
   });
-  browser = await chromium.launch({ channel: 'chrome', args: ['--mute-audio'] });
+  browser = await chromium.launch({
+    channel: 'chrome',
+    args: ['--mute-audio', ...(process.env.E2E_CHROME_ARGS?.split(' ') ?? [])],
+  });
 });
 
 after(async () => {

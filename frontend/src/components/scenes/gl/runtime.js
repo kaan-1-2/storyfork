@@ -89,6 +89,14 @@ function halton(index, base) {
   return result;
 }
 
+// Without a graphics card some browsers let the processor draw. Our scenes would then block
+// the whole page, so such computers get the illustration.
+function drawnByProcessor(gl) {
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const renderer = gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
+  return /swiftshader|llvmpipe|softpipe|basic render/i.test(renderer);
+}
+
 // Opens a stage inside `container`:
 //   show(scene, seed, look)   plays a scene; the seed gives each chapter its own camera, and
 //                       the look its own light and air
@@ -112,14 +120,15 @@ export function openStage(container, { still = false, onReady, onError } = {}) {
     antialias: false,
     depth: false,
     powerPreference: 'high-performance',
+    failIfMajorPerformanceCaveat: true,
   });
 
   function fail(error) {
     if (!closed) onError?.(error);
   }
 
-  if (!gl) {
-    queueMicrotask(() => fail(new Error('WebGL 2 is not available.')));
+  if (!gl || drawnByProcessor(gl)) {
+    queueMicrotask(() => fail(new Error('WebGL 2 is not available on a graphics card.')));
     return { show() {}, play() {}, travel() {}, setTension() {}, close: () => (closed = true) };
   }
 

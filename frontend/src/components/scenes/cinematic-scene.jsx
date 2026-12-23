@@ -7,7 +7,7 @@ import { StoryScene } from './story-scene.jsx';
 // a new `scene` or `seed` (one per chapter) carries the camera into the next place, and
 // `travel` ('left', 'right', 'forward') leans it toward the path that the reader has chosen.
 // `look` sets its light and air, and each new `moment` object makes something happen in it.
-// Devices without WebGL 2 see the illustrated scene instead.
+// Devices without WebGL 2 or a graphics card see the illustrated scene instead.
 export function CinematicScene({
   scene,
   seed = '',
