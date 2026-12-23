@@ -45,6 +45,32 @@ async function getOwnedRun(client, userId, playthroughId, lock = false) {
   return result.rows[0];
 }
 
+// The community opening that carries on from an ending, as long as readers may see it.
+async function findContinuation(client, chapterId) {
+  const result = await client.query(
+    `
+    SELECT cs.id AS "communityStoryId", cs.title
+    FROM community_starters cs
+    WHERE cs.source_chapter_id = $1
+      AND ${availableOpening('cs')}
+    ORDER BY cs.published_at ASC, cs.id ASC
+    LIMIT 1
+    `,
+    [chapterId],
+  );
+
+  return result.rows[0] ?? null;
+}
+
+// A stored answer may name a community story that was hidden after it was saved.
+async function replayResponse(client, { status, body }) {
+  if (!body.data.continuation) return { status, body };
+
+  const continuation = await findContinuation(client, body.data.currentChapter.id);
+
+  return { status, body: { data: { ...body.data, continuation } } };
+}
+
 async function readPlaythrough(client, run) {
   const chapterResult = await client.query(
     `
@@ -80,23 +106,8 @@ async function readPlaythrough(client, run) {
     [run.id],
   );
 
-  let continuation = null;
-
-  if (run.status === 'completed') {
-    const continuationResult = await client.query(
-      `
-      SELECT cs.id AS "communityStoryId", cs.title
-      FROM community_starters cs
-      WHERE cs.source_chapter_id = $1
-        AND ${availableOpening('cs')}
-      ORDER BY cs.published_at ASC, cs.id ASC
-      LIMIT 1
-      `,
-      [run.current_chapter_id],
-    );
-
-    continuation = continuationResult.rows[0] ?? null;
-  }
+  const continuation =
+    run.status === 'completed' ? await findContinuation(client, run.current_chapter_id) : null;
 
   return {
     id: run.id,
@@ -200,7 +211,7 @@ export function createPlaythroughRepository(pool) {
       if (request.replay) {
         await getOwnedRun(client, userId, request.replay.resourceId);
 
-        return request.replay;
+        return replayResponse(client, request.replay);
       }
 
       const chapterResult = await client.query(
@@ -296,11 +307,14 @@ export function createPlaythroughRepository(pool) {
 
       const taken = await client.query(
         `
-        SELECT pc.choice_id AS "choiceId", bool_or(p.id = $3) AS "inThisRun"
+        SELECT
+          pc.choice_id AS "choiceId",
+          pc.reached_chapter_id AS "reached",
+          bool_or(p.id = $3) AS "inThisRun"
         FROM playthrough_choices pc
         JOIN playthroughs p ON p.id = pc.playthrough_id
         WHERE p.user_id = $1 AND p.story_id = $2
-        GROUP BY pc.choice_id
+        GROUP BY pc.choice_id, pc.reached_chapter_id
         `,
         [userId, run.story_id, run.id],
       );
@@ -345,7 +359,7 @@ export function createPlaythroughRepository(pool) {
       });
 
       if (request.replay) {
-        return request.replay;
+        return replayResponse(client, request.replay);
       }
 
       const run = await getOwnedRun(client, userId, playthroughId, true);
@@ -392,11 +406,12 @@ export function createPlaythroughRepository(pool) {
         INSERT INTO playthrough_choices (
           playthrough_id,
           step,
-          choice_id
+          choice_id,
+          reached_chapter_id
         )
-        VALUES ($1, $2, $3)
+        VALUES ($1, $2, $3, $4)
         `,
-        [run.id, nextStep, choice.id],
+        [run.id, nextStep, choice.id, choice.target_chapter_id],
       );
 
       const updated = await client.query(

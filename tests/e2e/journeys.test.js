@@ -228,6 +228,49 @@ test('a member continues a shared story, and a visitor reads the new branch', as
   await guest.context.close();
 });
 
+test('dialogs hold the focus, and an expired session is renewed above the reader', async () => {
+  const { page, context, problems } = await visitor();
+  await signIn(page, 'rowan@example.test', `/stories/${bundledStories[0].id}`);
+  await button(page, 'Start reading').click();
+  await page.waitForURL(/\/read\//);
+
+  const focusInside = () =>
+    page.evaluate(() => {
+      const { activeElement, body } = globalThis.document;
+      const open = [...globalThis.document.querySelectorAll('dialog[open]')].at(-1);
+      // Between the last and the first button the focus visits the browser's own controls.
+      return Boolean(open) && (activeElement === body || open.contains(activeElement));
+    });
+  const fullText = button(page, 'Show full text');
+  await fullText.click();
+  await button(page, 'Back to the scene').waitFor();
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press(i < 3 ? 'Tab' : 'Shift+Tab');
+    assert.ok(await focusInside());
+  }
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('dialog[open]', { state: 'detached' });
+  assert.ok(await fullText.evaluate((node) => node === globalThis.document.activeElement));
+
+  // The session ends while the text is open; the next request asks for the password again.
+  await button(page, 'Skip ⏭').click();
+  await context.clearCookies();
+  await page.locator('.cine-choice').first().click();
+  const form = page.getByRole('dialog', { name: 'Sign in to continue.' });
+  await form.waitFor();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  assert.ok(await focusInside());
+  // A click reaches the form only if nothing lies over it.
+  await form.locator('input[type=password]').click();
+  await form.locator('input[type=password]').fill(password);
+  await form.locator('button[type=submit]').click();
+  await form.waitFor({ state: 'detached' });
+  await page.locator('.cine').waitFor();
+  assert.deepEqual(problems, []);
+  await context.close();
+});
+
 test('every main page passes the axe checks and fits a 360 pixel phone', async () => {
   const failures = [];
   const story = `/stories/${bundledStories[0].id}`;

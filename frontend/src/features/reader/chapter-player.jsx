@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { ModalDialog } from '../../components/modal-dialog.jsx';
 import { useI18n } from '../../i18n/i18n-context.js';
 import { Challenge } from './challenge.jsx';
 import { choiceDirection, cueDuration, DECISION_MS, splitIntoCues, TITLE_CARD_MS } from './cues.js';
@@ -302,31 +303,34 @@ export function ChapterPlayer({
         )}
       </div>
 
-      {transcriptOpen && (
-        <div className="cine-transcript" role="dialog" aria-modal="true" aria-label={title}>
-          <div className="immersive-panel max-h-full w-full max-w-3xl overflow-y-auto">
-            <p className="eyebrow">{eyebrow}</p>
-            <p className="mt-2 font-serif text-3xl font-bold sm:text-4xl">{title}</p>
-            {transition && (
-              <p className="mt-5 font-serif text-lg italic leading-8 text-white/75">{transition}</p>
-            )}
-            <div className="drop-cap mt-5 whitespace-pre-wrap break-words font-serif text-lg leading-8 text-white/90 sm:text-xl sm:leading-9">
-              {body}
-            </div>
-            {memory && (
-              <p className="mt-5 font-serif text-lg italic leading-8 text-white/75">{memory}</p>
-            )}
-            <button
-              type="button"
-              className="immersive-pill mt-6"
-              autoFocus
-              onClick={() => setTranscriptOpen(false)}
-            >
-              {t('Back to the scene')}
-            </button>
+      <ModalDialog
+        open={transcriptOpen}
+        className="cine-transcript"
+        label={title}
+        onClose={() => setTranscriptOpen(false)}
+      >
+        <div className="immersive-panel">
+          <p className="eyebrow">{eyebrow}</p>
+          <p className="mt-2 font-serif text-3xl font-bold sm:text-4xl">{title}</p>
+          {transition && (
+            <p className="mt-5 font-serif text-lg italic leading-8 text-white/75">{transition}</p>
+          )}
+          <div className="drop-cap mt-5 whitespace-pre-wrap break-words font-serif text-lg leading-8 text-white/90 sm:text-xl sm:leading-9">
+            {body}
           </div>
+          {memory && (
+            <p className="mt-5 font-serif text-lg italic leading-8 text-white/75">{memory}</p>
+          )}
+          <button
+            type="button"
+            className="immersive-pill mt-6"
+            autoFocus
+            onClick={() => setTranscriptOpen(false)}
+          >
+            {t('Back to the scene')}
+          </button>
         </div>
-      )}
+      </ModalDialog>
     </main>
   );
 }

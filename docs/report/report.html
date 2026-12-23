@@ -39,7 +39,7 @@
         </tr>
         <tr>
           <td>Live application</td>
-          <td><span class="todo">[public URL after deployment]</span></td>
+          <td>https://storyfork.onrender.com</td>
         </tr>
         <tr>
           <td>Topic</td>
@@ -48,55 +48,250 @@
       </table>
     </section>
 
-    <h2>1. Introduction</h2>
-    <h3>Problem</h3>
+    <section class="contents">
+      <h2>Contents</h2>
+      <div>
+        <div><a href="#s1">1. Introduction</a><b>3</b></div>
+        <p>Problem definition &middot; Project motivation &middot; Target users</p>
+        <div><a href="#s2">2. System Overview</a><b>3</b></div>
+        <p>
+          High-level description &middot; Main features &middot; Screenshots &middot; User flows
+        </p>
+        <div><a href="#s3">3. Architecture</a><b>7</b></div>
+        <p>
+          System architecture &middot; Technologies used, and why &middot; Folder structure &middot;
+          Deployment
+        </p>
+        <div><a href="#s4">4. Frontend Details</a><b>9</b></div>
+        <p>
+          Key pages &middot; Components and state management &middot; Data fetching &middot; The
+          reader &middot; Responsive design and accessibility
+        </p>
+        <div><a href="#s5">5. Backend Details</a><b>10</b></div>
+        <p>
+          The way of a request &middot; Routes and endpoints &middot; Example JSON responses
+          &middot; Middleware and validation &middot; Three problems worth explaining &middot;
+          Security
+        </p>
+        <div><a href="#s6">6. Database Design</a><b>14</b></div>
+        <p>Entity relationship diagram &middot; Tables &middot; Integrity rules</p>
+        <div><a href="#s7">7. Testing</a><b>15</b></div>
+        <p>Testing approach &middot; Results &middot; Checks by hand &middot; Limits</p>
+        <div><a href="#s8">8. Challenges and Lessons Learned</a><b>16</b></div>
+        <p>
+          Two kinds of story &middot; Requests that compete &middot; Changing a story that people
+          have read &middot; Four people, one application &middot; A picture that fits the words
+          &middot; Effects without obstacles &middot; What tests cannot tell &middot; Who did what
+          &middot; Tools
+        </p>
+        <div><a href="#s9">9. Conclusion</a><b>17</b></div>
+      </div>
+    </section>
+    <h2 id="s1">1. Introduction</h2>
+    <h3>1.1 Problem definition</h3>
     <p>
-      Reading on the web is mostly passive. A reader scrolls, and the text stays the same whatever
-      the reader thinks or wants. People who would like to write interactive stories meet the
-      opposite problem: the usual tools ask them to learn a scripting language before they can write
-      a scene. And people who would like to write with others usually end up in a shared document in
-      which one version overwrites another.
+      Online stories usually come in a fixed order. The reader follows one path that somebody else
+      decided, and reading and writing stay separate activities. Tools for interactive stories
+      exist, but many expect authors to learn a scripting language first. Writing together brings
+      its own difficulties: it must stay clear who wrote what, the text must remain readable in
+      sequence, and nobody should overwrite the work of others.
     </p>
-    <h3>Motivation</h3>
     <p>
-      We wanted one place where a story can truly change. That gave us a project with interesting
-      full-stack problems: a story is a graph and has to be checked like one, a reading journey must
-      survive a closed browser and two open tabs, and a text that many people extend needs clear
-      rules about who may change what, and when.
+      The central problem is therefore to let readers take part while protecting the structure of
+      the story, the authorship of each text, and the progress of every reader.
     </p>
-    <h3>Target users</h3>
+    <h3>1.2 Project motivation</h3>
+    <p>
+      We wanted one place where a story can truly change. That also gave us interesting full-stack
+      problems: a story is a graph and has to be checked like one, a reading journey must survive a
+      closed browser and two open tabs, and a text that many people extend needs clear rules about
+      who may change what, and when.
+    </p>
+    <h3>1.3 Target users</h3>
     <ul>
       <li>
-        <strong>Readers</strong> who want a story in which their decisions matter, on a phone or a
-        computer.
+        <strong>Visitors</strong> discover published stories and read shared stories without an
+        account.
       </li>
-      <li><strong>Authors</strong> who want to write a branching story without programming.</li>
-      <li><strong>Members</strong> who like to continue what somebody else began.</li>
-      <li><strong>Administrators</strong> who open new shared stories and keep the site clean.</li>
+      <li>
+        <strong>Members</strong> play branching stories, write and publish their own, continue
+        shared stories, and save their place. One account is enough for reading and writing.
+      </li>
+      <li>
+        <strong>Administrators</strong> open new shared stories and moderate published content.
+      </li>
     </ul>
 
-    <h2>2. System overview</h2>
+    <h2 id="s2">2. System Overview</h2>
+    <h3>2.1 High-level description</h3>
     <p>
       StoryFork offers two experiences. In <strong>branching stories</strong>, one author writes
-      chapters and connects them by choices, and each reader walks a private path to one of several
-      endings. In <strong>Write together</strong>, an administrator publishes an opening, and
-      members add parts to it. Every part can be continued by anyone, so the story grows as a tree.
-      The two meet: some endings of our own stories are the openings of shared ones.
+      chapters and connects them by choices. The server checks the structure before publication, and
+      each reader walks a private path to one of several endings. In
+      <strong>Write together</strong>, an administrator publishes an opening and members add parts
+      to it. Any part that is not an ending can be continued more than once, so the story grows as a
+      tree, and each part keeps its author’s name. The two meet: some endings of our own stories are
+      the openings of shared ones.
     </p>
+    <h3>2.2 Main features</h3>
+    <ul>
+      <li>Story discovery with search in both languages, genre filter, order and pages</li>
+      <li>A reader with live scenes, sound, playable moments, an optional timer, and a fate map</li>
+      <li>Chapters that remember what the reader chose much earlier</li>
+      <li>Progress saved on the server after every choice</li>
+      <li>
+        An editor for chapters and choices with preview, validation and publication, and covers from
+        the author’s own photos
+      </li>
+      <li>Shared stories with alternative continuations</li>
+      <li>Favourites, reading progress, bookmarks and own contributions in a personal area</li>
+      <li>Statistics for authors and moderation for administrators</li>
+      <li>English and Turkish, and four colour themes</li>
+    </ul>
     <p>
-      The site is complete in English and Turkish and comes with five stories of our own: 216
-      chapters, 375 choices and 37 endings, with at least fifteen choices on every way to an ending.
+      The site comes with five stories of our own. Every way to an ending takes at least fifteen
+      choices.
     </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Story</th>
+          <th>Genre</th>
+          <th>Chapters</th>
+          <th>Choices</th>
+          <th>Endings</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>The Bell at Dusk</td>
+          <td>Fantasy</td>
+          <td>61</td>
+          <td>104</td>
+          <td>13</td>
+        </tr>
+        <tr>
+          <td>Lever Nineteen</td>
+          <td>Mystery</td>
+          <td>42</td>
+          <td>72</td>
+          <td>7</td>
+        </tr>
+        <tr>
+          <td>Eleven Minutes of Dark</td>
+          <td>Adventure</td>
+          <td>45</td>
+          <td>79</td>
+          <td>7</td>
+        </tr>
+        <tr>
+          <td>The Fifteenth Waking</td>
+          <td>Science fiction</td>
+          <td>34</td>
+          <td>60</td>
+          <td>5</td>
+        </tr>
+        <tr>
+          <td>Three Flashes</td>
+          <td>Slice of life</td>
+          <td>34</td>
+          <td>60</td>
+          <td>5</td>
+        </tr>
+        <tr>
+          <td><strong>Total</strong></td>
+          <td></td>
+          <td><strong>216</strong></td>
+          <td><strong>375</strong></td>
+          <td><strong>37</strong></td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>2.3 Screenshots</h3>
     <figure>
       <img
         src="images/home.jpg"
-        alt="Home page. Each card is a real door: it shows a live scene of one story and enters it."
+        alt="Home page. Each card is a door: it shows a live scene of one story and enters it."
       />
       <figcaption>
-        Home page. Each card is a real door: it shows a live scene of one story and enters it.
+        Home page. Each card is a door: it shows a live scene of one story and enters it.
       </figcaption>
     </figure>
-    <h3>User flows</h3>
+    <figure>
+      <img
+        src="images/decision.jpg"
+        alt="The reader at a decision. The scene is drawn live. The line above the choices is the optional timer."
+      />
+      <figcaption>
+        The reader at a decision. The scene is drawn live. The line above the choices is the
+        optional timer.
+      </figcaption>
+    </figure>
+    <div class="pair">
+      <figure>
+        <img
+          src="images/map.jpg"
+          alt="The fate map: the reader’s path, places from earlier journeys, and doors that stayed closed."
+        />
+        <figcaption>
+          The fate map: the reader’s path, places from earlier journeys, and doors that stayed
+          closed.
+        </figcaption>
+      </figure>
+      <figure>
+        <img src="images/cards.jpg" alt="Story list with search, genre filter and order." />
+        <figcaption>Story list with search, genre filter and order.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/path.jpg" alt="A shared story: the opening and its continuations." />
+        <figcaption>A shared story: the opening and its continuations.</figcaption>
+      </figure>
+      <figure>
+        <img
+          src="images/write.jpg"
+          alt="Writing a continuation. The page says how many parts can still follow."
+        />
+        <figcaption>
+          Writing a continuation. The page says how many parts can still follow.
+        </figcaption>
+      </figure>
+      <figure>
+        <img src="images/editor.jpg" alt="The editor of a branching story." />
+        <figcaption>The editor of a branching story.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/owncover.jpg" alt="An author can use a photo of their own as the cover." />
+        <figcaption>An author can use a photo of their own as the cover.</figcaption>
+      </figure>
+      <figure>
+        <img
+          src="images/stats.jpg"
+          alt="Statistics for the author: totals only, never who read what."
+        />
+        <figcaption>Statistics for the author: totals only, never who read what.</figcaption>
+      </figure>
+      <figure>
+        <img
+          src="images/library.jpg"
+          alt="The personal library: favourites, progress and bookmarks."
+        />
+        <figcaption>The personal library: favourites, progress and bookmarks.</figcaption>
+      </figure>
+      <figure>
+        <img
+          src="images/moderation.jpg"
+          alt="Moderation: an administrator hides or restores content and gives a reason."
+        />
+        <figcaption>
+          Moderation: an administrator hides or restores content and gives a reason.
+        </figcaption>
+      </figure>
+      <figure>
+        <img src="images/details.jpg" alt="Story page with the way into the story." />
+        <figcaption>Story page with the way into the story.</figcaption>
+      </figure>
+    </div>
+    <h3>2.4 User flows</h3>
     <figure>
       <svg viewBox="0 0 760 300" role="img" aria-label="User flows">
         <defs>
@@ -477,56 +672,31 @@
       </svg>
       <figcaption>The three main flows: read, continue, and write.</figcaption>
     </figure>
-    <figure>
-      <img
-        src="images/decision.jpg"
-        alt="The reader at a decision. The scene behind the text is drawn live. The line above the choices is the optional timer."
-      />
-      <figcaption>
-        The reader at a decision. The scene behind the text is drawn live. The line above the
-        choices is the optional timer.
-      </figcaption>
-    </figure>
-    <div class="pair">
-      <figure>
-        <img
-          src="images/map.jpg"
-          alt="The fate map: the reader’s path, places from earlier journeys, and doors that stayed closed."
-        />
-        <figcaption>
-          The fate map: the reader’s path, places from earlier journeys, and doors that stayed
-          closed.
-        </figcaption>
-      </figure>
-      <figure>
-        <img src="images/cards.jpg" alt="Story list with search, genre filter and order." />
-        <figcaption>Story list with search, genre filter and order.</figcaption>
-      </figure>
-      <figure>
-        <img
-          src="images/path.jpg"
-          alt="A shared story: the opening and its existing continuations."
-        />
-        <figcaption>A shared story: the opening and its existing continuations.</figcaption>
-      </figure>
-      <figure>
-        <img src="images/owncover.jpg" alt="An author can use a photo of their own as the cover." />
-        <figcaption>An author can use a photo of their own as the cover.</figcaption>
-      </figure>
-      <figure>
-        <img src="images/editor.jpg" alt="The editor of a branching story." />
-        <figcaption>The editor of a branching story.</figcaption>
-      </figure>
-      <figure>
-        <img
-          src="images/stats.jpg"
-          alt="Statistics for the author: totals only, never who read what."
-        />
-        <figcaption>Statistics for the author: totals only, never who read what.</figcaption>
-      </figure>
-    </div>
+    <ul>
+      <li>
+        <strong>Reading:</strong> find a story → sign in if necessary → start or resume → choose →
+        reach an ending → open the fate map, read again, or continue the ending as a shared story.
+      </li>
+      <li>
+        <strong>Continuing:</strong> open a shared story → follow a path → choose the place → write
+        → others can continue the new part.
+      </li>
+      <li>
+        <strong>Writing:</strong> create a draft → add chapters → connect them by choices → set the
+        start → preview and validate → publish → see statistics.
+      </li>
+      <li>
+        <strong>Saving a place:</strong> open a path → save the position → come back to it from the
+        library.
+      </li>
+      <li>
+        <strong>Moderating:</strong> open the moderation page → choose content → give a reason and
+        hide it → restore it later if needed.
+      </li>
+    </ul>
 
-    <h2>3. Architecture</h2>
+    <h2 id="s3">3. Architecture</h2>
+    <h3>3.1 System architecture</h3>
     <figure>
       <svg viewBox="0 0 760 330" role="img" aria-label="System architecture">
         <defs>
@@ -801,123 +971,193 @@
           pg pool
         </text>
       </svg>
-      <figcaption>One HTTPS origin serves the React application and the JSON API.</figcaption>
+      <figcaption>
+        Three tiers: React in the browser, Express on the server, and PostgreSQL.
+      </figcaption>
     </figure>
-    <h3>Technologies, and why</h3>
+    <p>
+      The browser shows pages and reacts to the reader. The server decides: it checks permissions
+      and rules, and it chooses the next chapter. PostgreSQL keeps all content and the sessions. In
+      production, Express serves the built frontend and the API from one origin, so the session
+      cookie needs no cross-origin exceptions. During development, Vite serves the frontend and
+      passes API requests on to Express.
+    </p>
+    <h3>3.2 Technologies used, and why</h3>
     <table>
-      <tr>
-        <th>Technology</th>
-        <th>Reason</th>
-      </tr>
-      <tr>
-        <td>React 19, Vite 7, React Router 7</td>
-        <td>Components for a large interactive interface; fast builds; pages load on demand.</td>
-      </tr>
-      <tr>
-        <td>Tailwind CSS 4</td>
-        <td>One set of colours and sizes for all members, with four themes on top of it.</td>
-      </tr>
-      <tr>
-        <td>Node.js 24, Express 5</td>
-        <td>One language on both sides. Express 5 passes errors of async handlers on by itself.</td>
-      </tr>
-      <tr>
-        <td>PostgreSQL 18</td>
-        <td>
-          Our data is relational. Foreign keys, checks, transactions and row locks protect it even
-          when the code makes a mistake.
-        </td>
-      </tr>
-      <tr>
-        <td>WebGL 2 and Web Audio</td>
-        <td>
-          Moving scenes and sound without video files. They can react to the story while it is read.
-        </td>
-      </tr>
-      <tr>
-        <td>node:test, Supertest, Playwright, axe-core</td>
-        <td>
-          Tests for rules, for the API with a real database, for whole journeys in a browser, and
-          for accessibility.
-        </td>
-      </tr>
+      <thead>
+        <tr>
+          <th>Technology</th>
+          <th>Reason</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>React 19, React Router 7</td>
+          <td>Components for a large interactive interface; pages load on demand</td>
+        </tr>
+        <tr>
+          <td>Vite 7</td>
+          <td>Fast development server and small production build</td>
+        </tr>
+        <tr>
+          <td>Tailwind CSS 4 and own CSS</td>
+          <td>One set of colours and sizes for all members, with four themes on top of it</td>
+        </tr>
+        <tr>
+          <td>WebGL 2, Web Audio</td>
+          <td>
+            Moving scenes and sound without video files; they react to the story while it is read
+          </td>
+        </tr>
+        <tr>
+          <td>Node.js 24, Express 5</td>
+          <td>
+            One language on both sides; Express 5 passes on errors of async handlers by itself
+          </td>
+        </tr>
+        <tr>
+          <td>PostgreSQL 18, pg</td>
+          <td>
+            Our data is relational. Foreign keys, checks, transactions and row locks protect it even
+            when the code makes a mistake
+          </td>
+        </tr>
+        <tr>
+          <td>express-session, connect-pg-simple</td>
+          <td>Sessions stored in our own database, so they can be ended on the server</td>
+        </tr>
+        <tr>
+          <td>bcryptjs, Helmet, express-rate-limit</td>
+          <td>Password hashing, security headers, limits against guessing</td>
+        </tr>
+        <tr>
+          <td>node:test, Supertest, Playwright, axe-core</td>
+          <td>Tests for rules, the API, whole journeys in a browser, and accessibility</td>
+        </tr>
+        <tr>
+          <td>ESLint, Prettier, GitHub Actions</td>
+          <td>The same style everywhere; every pull request is checked</td>
+        </tr>
+      </tbody>
     </table>
-    <h3>Folder structure</h3>
+    <h3>3.3 Folder structure</h3>
     <pre>
-frontend/src/pages/         one file per screen
+frontend/public/            covers, logo, pictures
+frontend/src/api/           calls to our API (the services layer of the frontend)
 frontend/src/components/    shared interface parts, scenes
 frontend/src/features/      reader, community, personal, admin logic
-frontend/src/api/           calls to our API (the services layer of the frontend)
+frontend/src/hooks/         reusable hooks, such as loading data
+frontend/src/i18n/          English and Turkish
+frontend/src/pages/         one file per screen
+frontend/src/theme/         the four colour themes
 backend/src/routes/         URLs and access rules
 backend/src/controllers/    HTTP in, HTTP out
 backend/src/services/       rules and validation
-backend/src/repositories/   the models: every SQL query lives here
+backend/src/repositories/   the models: the application’s SQL queries
 backend/src/middleware/     context, access, CSRF, errors
 database/migrations, seeds  schema history and demo data
-tests/unit, integration, e2e</pre>
+tests/unit, integration, e2e
+docs/                       API contract, database design, guides</pre>
     <p>
       The assignment names the third backend folder <code>models/</code>. Ours is called
       <code>repositories/</code>, because we use SQL directly rather than an object mapper: each
-      file holds the queries of one resource and returns plain objects.
+      file holds the queries of one area.
+    </p>
+    <h3>3.4 Deployment</h3>
+    <p>
+      The repository contains <code>render.yaml</code>, which describes one web service and one
+      PostgreSQL database on Render. The build installs the packages and builds the frontend; the
+      start applies new migrations and the demo stories before the server opens. Secrets are set as
+      environment variables. The application is public at
+      <a href="https://storyfork.onrender.com">https://storyfork.onrender.com</a>. We checked it
+      from outside on 23 December 2026: HTTP is redirected to HTTPS, the session cookie is Secure
+      and HttpOnly, a direct link to a story opens, both story lists load, and a sign-in request
+      from a foreign origin is refused. The free server sleeps when nobody uses it, so the first
+      visit can take about a minute.
     </p>
 
-    <h2>4. Frontend</h2>
-    <h3>Key pages</h3>
+    <h2 id="s4">4. Frontend Details</h2>
+    <h3>4.1 Key pages</h3>
     <table>
-      <tr>
-        <th>Page</th>
-        <th>Purpose</th>
-        <th>Access</th>
-      </tr>
-      <tr>
-        <td><code>/</code></td>
-        <td>Doors into the five stories, newest stories</td>
-        <td>Everybody</td>
-      </tr>
-      <tr>
-        <td><code>/stories</code>, <code>/stories/:id</code></td>
-        <td>Search, filter, details, start or resume</td>
-        <td>Everybody</td>
-      </tr>
-      <tr>
-        <td><code>/read/:playthroughId</code></td>
-        <td>The reader</td>
-        <td>Owner of the journey</td>
-      </tr>
-      <tr>
-        <td><code>/community</code>, <code>/community/:id/parts/:partId</code></td>
-        <td>Shared stories and their paths</td>
-        <td>Everybody; writing for members</td>
-      </tr>
-      <tr>
-        <td><code>/my-stories</code>, <code>/editor/:id</code></td>
-        <td>Create, edit, validate, publish, statistics</td>
-        <td>Members, own stories</td>
-      </tr>
-      <tr>
-        <td><code>/library</code>, <code>/contributions</code></td>
-        <td>Favourites, progress, bookmarks, own parts</td>
-        <td>Members</td>
-      </tr>
-      <tr>
-        <td><code>/admin</code></td>
-        <td>Openings and moderation</td>
-        <td>Administrators</td>
-      </tr>
+      <thead>
+        <tr>
+          <th>Page</th>
+          <th>Purpose</th>
+          <th>Access</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>/</code></td>
+          <td>Doors into the five stories, both ways of storytelling</td>
+          <td>Everybody</td>
+        </tr>
+        <tr>
+          <td><code>/stories</code>, <code>/stories/:id</code></td>
+          <td>Search, filter, details, start or resume</td>
+          <td>Everybody</td>
+        </tr>
+        <tr>
+          <td><code>/read/:playthroughId</code></td>
+          <td>The reader: chapters, choices, endings, fate map</td>
+          <td>Owner of the journey</td>
+        </tr>
+        <tr>
+          <td><code>/community</code></td>
+          <td>List of shared stories</td>
+          <td>Everybody</td>
+        </tr>
+        <tr>
+          <td><code>/community/:id/parts/:partId</code></td>
+          <td>One path and its continuations</td>
+          <td>Everybody; writing for members</td>
+        </tr>
+        <tr>
+          <td><code>/my-stories</code></td>
+          <td>Drafts, published stories, statistics</td>
+          <td>Members</td>
+        </tr>
+        <tr>
+          <td><code>/editor/:id</code></td>
+          <td>Chapters, choices, preview, validation, publication</td>
+          <td>Owner</td>
+        </tr>
+        <tr>
+          <td><code>/library</code>, <code>/contributions</code></td>
+          <td>Favourites, progress, bookmarks, own parts</td>
+          <td>Members</td>
+        </tr>
+        <tr>
+          <td><code>/login</code>, <code>/register</code>, <code>/account</code></td>
+          <td>Access and account</td>
+          <td>Everybody; members</td>
+        </tr>
+        <tr>
+          <td><code>/admin</code></td>
+          <td>Openings and moderation</td>
+          <td>Administrators</td>
+        </tr>
+      </tbody>
     </table>
-    <h3>Components</h3>
+    <h3>4.2 Components and state management</h3>
     <p>
-      Shared parts such as <code>Button</code>, <code>Alert</code>, form fields,
-      <code>ConfirmDialog</code> and the loading, empty and error states live in
-      <code>components/</code>, so that every member’s screen looks and behaves alike. A form that
-      is refused moves the focus to its first mistake.
+      Shared parts such as <code>Button</code>, <code>Alert</code>, form fields, pagination, dialogs
+      and the loading, empty and error states live in <code>components/</code>, so that every
+      member’s screen looks and behaves alike. Parts of one feature, such as the chapter form or the
+      reader controls, stay in <code>features/</code>.
     </p>
-    <h3>Data fetching</h3>
+    <p>
+      We need no state library. Local state stays in the component. React context supplies the
+      signed-in user and the language. Filters and page numbers live in the address, so that a
+      search can be shared or reloaded. Progress, favourites and bookmarks are stored on the server.
+      The browser keeps only preferences and small extras of the reader, such as collected items.
+    </p>
+    <h3>4.3 Data fetching</h3>
     <p>
       All requests go through one client in <code>api/client.js</code>. It sends the session cookie,
       keeps the CSRF token and turns failures into errors the interface understands. The hook
-      <code>useApiQuery</code> loads data for a page, cancels the request when the page is left, and
-      offers a retry:
+      <code>useApiQuery</code> loads data for a page, cancels the request when the page is left,
+      ignores late answers, and offers a retry:
     </p>
     <pre>
 const loadStories = useCallback(
@@ -926,10 +1166,10 @@ const loadStories = useCallback(
 );
 const { data, loading, error, retry } = useApiQuery(loadStories);</pre>
     <p>
-      Filters and page numbers live in the address, so that a search can be shared or reloaded. When
-      a session expires in the middle of writing, a dialog asks for the password and the text stays.
+      While a write is on its way, its button is disabled. When a session expires in the middle of
+      writing, a dialog asks for the password and the text stays.
     </p>
-    <h3>The reader</h3>
+    <h3>4.4 The reader</h3>
     <p>
       The reader is our largest frontend feature. It shows a chapter sentence by sentence over a
       scene that is computed on the graphics card.
@@ -955,7 +1195,17 @@ const { data, loading, error, retry } = useApiQuery(loadStories);</pre>
       </li>
     </ul>
 
-    <h2>5. Backend</h2>
+    <h3>4.5 Responsive design and accessibility</h3>
+    <p>
+      Every page works from 360 pixels upwards. Fields have labels, the keyboard reaches every
+      control, and the focus is always visible. Dialogs keep the focus inside, close on Escape and
+      return the focus to the button that opened them; only the dialog for an expired session stays
+      open on Escape. A refused form moves the focus to its first mistake. The complete text of a
+      chapter is available to screen readers at once, however fast the scene plays.
+    </p>
+
+    <h2 id="s5">5. Backend Details</h2>
+    <h3>5.1 The way of a request</h3>
     <figure>
       <svg viewBox="0 0 760 150" role="img" aria-label="Request pipeline">
         <defs>
@@ -1128,125 +1378,142 @@ const { data, loading, error, retry } = useApiQuery(loadStories);</pre>
           in the error handler
         </text>
       </svg>
-      <figcaption>The way of a request through the server.</figcaption>
+      <figcaption>Each layer has one job, and an error leaves the pipeline at once.</figcaption>
     </figure>
-    <h3>Endpoints</h3>
+    <h3>5.2 Routes and endpoints</h3>
     <p>
       All paths begin with <code>/api/v1</code>. The complete contract, with every field and error,
       is in <code>docs/api-contract.md</code>.
     </p>
     <table>
-      <tr>
-        <th>Area</th>
-        <th>Methods</th>
-        <th>Paths</th>
-        <th>Access</th>
-      </tr>
-      <tr>
-        <td>Accounts</td>
-        <td>POST</td>
-        <td>
-          <code>/auth/register</code><br /><code>/auth/login</code><br /><code>/auth/logout</code>
-        </td>
-        <td>Anonymous or session</td>
-      </tr>
-      <tr>
-        <td>Accounts</td>
-        <td>GET</td>
-        <td><code>/auth/session</code></td>
-        <td>Public</td>
-      </tr>
-      <tr>
-        <td>Stories</td>
-        <td>GET</td>
-        <td><code>/stories</code><br /><code>/stories/:id</code></td>
-        <td>Public</td>
-      </tr>
-      <tr>
-        <td>Stories</td>
-        <td>POST PATCH DELETE</td>
-        <td><code>/stories</code><br /><code>/stories/:id</code></td>
-        <td>Member, owner</td>
-      </tr>
-      <tr>
-        <td>Covers</td>
-        <td>GET PUT DELETE</td>
-        <td><code>/stories/:id/cover</code></td>
-        <td>Public; owner</td>
-      </tr>
-      <tr>
-        <td>Graph</td>
-        <td>POST PATCH DELETE</td>
-        <td>
-          <code>/stories/:id/chapters</code><br /><code>/chapters/:id</code><br /><code
-            >/chapters/:id/choices</code
-          ><br /><code>/choices/:id</code>
-        </td>
-        <td>Owner of a draft</td>
-      </tr>
-      <tr>
-        <td>Publishing</td>
-        <td>POST</td>
-        <td><code>/stories/:id/validate</code><br /><code>/stories/:id/publish</code></td>
-        <td>Owner</td>
-      </tr>
-      <tr>
-        <td>Statistics</td>
-        <td>GET</td>
-        <td><code>/stories/:id/stats</code></td>
-        <td>Owner</td>
-      </tr>
-      <tr>
-        <td>Reading</td>
-        <td>POST GET</td>
-        <td>
-          <code>/stories/:id/playthroughs</code><br /><code>/playthroughs/:id</code><br /><code
-            >/playthroughs/:id/choices</code
-          ><br /><code>/playthroughs/:id/map</code>
-        </td>
-        <td>Member, own journey</td>
-      </tr>
-      <tr>
-        <td>Community</td>
-        <td>GET</td>
-        <td>
-          <code>/community-stories</code><br /><code>/community-stories/:id/parts</code><br /><code
-            >/community-parts/:id/path</code
-          >
-        </td>
-        <td>Public</td>
-      </tr>
-      <tr>
-        <td>Community</td>
-        <td>POST PATCH DELETE</td>
-        <td><code>/community-stories/:id/parts</code><br /><code>/community-parts/:id</code></td>
-        <td>Member, author</td>
-      </tr>
-      <tr>
-        <td>Library</td>
-        <td>GET PUT DELETE</td>
-        <td>
-          <code>/me/library</code><br /><code>/me/stories</code><br /><code>/me/contributions</code
-          ><br /><code>/me/favorites/:id</code><br /><code>/me/bookmarks/:id</code>
-        </td>
-        <td>Member</td>
-      </tr>
-      <tr>
-        <td>Admin</td>
-        <td>GET POST PATCH DELETE</td>
-        <td><code>/admin/community-stories</code><br /><code>/admin/moderation</code></td>
-        <td>Administrator</td>
-      </tr>
-      <tr>
-        <td>Service</td>
-        <td>GET</td>
-        <td><code>/health</code><br /><code>/catalogue</code></td>
-        <td>Public</td>
-      </tr>
+      <thead>
+        <tr>
+          <th>Endpoint</th>
+          <th>Purpose</th>
+          <th>Access</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>GET /health</code></td>
+          <td>Checks the application and the database</td>
+          <td>Public</td>
+        </tr>
+        <tr>
+          <td><code>GET /catalogue</code></td>
+          <td>Genres and built-in covers</td>
+          <td>Public</td>
+        </tr>
+        <tr>
+          <td><code>GET /auth/session</code></td>
+          <td>Session state and CSRF token</td>
+          <td>Public</td>
+        </tr>
+        <tr>
+          <td><code>POST /auth/register, /auth/login, /auth/logout</code></td>
+          <td>Create an account, sign in, sign out</td>
+          <td>Public; session</td>
+        </tr>
+        <tr>
+          <td><code>GET /stories, /stories/:id</code></td>
+          <td>Search and read published stories</td>
+          <td>Public</td>
+        </tr>
+        <tr>
+          <td><code>POST /stories; PATCH, DELETE /stories/:id</code></td>
+          <td>Create, change or delete an own story</td>
+          <td>Member; owner</td>
+        </tr>
+        <tr>
+          <td><code>GET, PUT, DELETE /stories/:id/cover</code></td>
+          <td>Read, upload or remove a cover photo</td>
+          <td>Public; owner</td>
+        </tr>
+        <tr>
+          <td><code>GET /stories/:id/editor</code></td>
+          <td>The owner’s story graph</td>
+          <td>Owner</td>
+        </tr>
+        <tr>
+          <td><code>POST /stories/:id/chapters, /chapters/:id/choices</code></td>
+          <td>Add a chapter or a choice (also PATCH and DELETE)</td>
+          <td>Owner of a draft</td>
+        </tr>
+        <tr>
+          <td><code>POST /stories/:id/validate, /stories/:id/publish</code></td>
+          <td>Check the graph; publish a valid story</td>
+          <td>Owner</td>
+        </tr>
+        <tr>
+          <td><code>GET /stories/:id/stats</code></td>
+          <td>Totals for the author</td>
+          <td>Owner</td>
+        </tr>
+        <tr>
+          <td><code>POST /stories/:id/playthroughs</code></td>
+          <td>Start a reading journey</td>
+          <td>Member</td>
+        </tr>
+        <tr>
+          <td><code>GET /playthroughs/:id</code></td>
+          <td>Resume a journey</td>
+          <td>Own journey</td>
+        </tr>
+        <tr>
+          <td><code>POST /playthroughs/:id/choices</code></td>
+          <td>Record a decision</td>
+          <td>Own journey</td>
+        </tr>
+        <tr>
+          <td><code>GET /playthroughs/:id/map</code></td>
+          <td>The fate map as far as this reader may see it</td>
+          <td>Own journey</td>
+        </tr>
+        <tr>
+          <td><code>GET /community-stories, /community-stories/:id/parts</code></td>
+          <td>Openings and their continuations</td>
+          <td>Public</td>
+        </tr>
+        <tr>
+          <td><code>POST /community-stories/:id/parts</code></td>
+          <td>Write a continuation</td>
+          <td>Member</td>
+        </tr>
+        <tr>
+          <td><code>GET /community-parts/:id/path</code></td>
+          <td>A whole path from the opening</td>
+          <td>Public</td>
+        </tr>
+        <tr>
+          <td><code>PATCH, DELETE /community-parts/:id</code></td>
+          <td>Change or delete an own part</td>
+          <td>Author</td>
+        </tr>
+        <tr>
+          <td><code>GET /me/library, /me/stories, /me/contributions</code></td>
+          <td>Personal pages</td>
+          <td>Member</td>
+        </tr>
+        <tr>
+          <td><code>PUT, DELETE /me/favorites/:id, /me/bookmarks/:id</code></td>
+          <td>Save or remove a favourite or position</td>
+          <td>Member</td>
+        </tr>
+        <tr>
+          <td><code>/admin/community-stories</code></td>
+          <td>Manage openings</td>
+          <td>Administrator</td>
+        </tr>
+        <tr>
+          <td><code>GET /admin/moderation; PATCH /admin/moderation/:type/:id</code></td>
+          <td>List content; hide or restore it</td>
+          <td>Administrator</td>
+        </tr>
+      </tbody>
     </table>
-    <h3>Example responses</h3>
+    <h3>5.3 Example JSON responses</h3>
     <p>
-      These answers were recorded from the running application; long texts are shortened with “…”.
+      These answers were recorded from the running application. Long texts are shortened with “…”.
     </p>
     <p>
       <code>GET /api/v1/stories?q=alacakaranlik&amp;pageSize=1</code> → 200. The search also finds
@@ -1283,7 +1550,7 @@ const { data, loading, error, retry } = useApiQuery(loadStories);</pre>
       "label": "Hurry on to the river, where his footprints lead", "position": 1 }, …]
   }
 }</pre>
-    <p>The same request once more, as from a second tab → 409:</p>
+    <p>The same choice sent again from a second tab, with a new request ID → 409:</p>
     <pre>
 { "error": { "code": "STALE_STEP",
   "message": "Your reading progress has changed. Reload and try again.", "details": [] } }</pre>
@@ -1292,16 +1559,22 @@ const { data, loading, error, retry } = useApiQuery(loadStories);</pre>
       CSRF token → 403 <code>CSRF_INVALID</code>. A member at an administrator’s address → 403
       <code>FORBIDDEN</code>.
     </p>
-    <h3>Validation</h3>
+
+    <h3>5.4 Middleware and validation</h3>
     <p>
-      Every input is checked on the server, whatever the browser did before: types, lengths, unknown
-      fields, UUIDs, and the state of the resource. The most interesting check is the one before
-      publication. <code>graph-validation.js</code> walks the story depth-first. It reports a
-      missing start, a missing ending, wrong numbers of choices, chapters nobody can reach, circles,
-      and paths that never end. The check runs inside the same transaction that publishes the story,
-      so nobody can slip a change in between.
+      Middleware handles the request ID, security headers, JSON, the session, roles and CSRF
+      protection before a controller runs. Services then check every input, whatever the browser did
+      before: types, lengths, unknown fields, UUIDs, and the state of the resource.
     </p>
-    <h3>Three problems worth explaining</h3>
+    <p>
+      The most interesting check is the one before publication.
+      <code>graph-validation.js</code> walks the story depth-first. It reports a missing start, a
+      missing ending, wrong numbers of choices, chapters nobody can reach, circles, and paths that
+      never end. The check runs inside the same transaction that publishes the story, so nobody can
+      slip a change in between. In shared stories, a part must belong to the same opening as its
+      parent, an ending cannot be continued, and a path has at most twenty parts.
+    </p>
+    <h3>5.5 Three problems worth explaining</h3>
     <ol>
       <li>
         <strong>Two tabs, one journey.</strong> The row of the journey is locked with
@@ -1319,7 +1592,8 @@ const { data, loading, error, retry } = useApiQuery(loadStories);</pre>
         same order, so the two can never overlap or wait for each other forever.
       </li>
     </ol>
-    <h3>Security</h3>
+
+    <h3>5.6 Security</h3>
     <table>
       <tr>
         <th>Risk</th>
@@ -1378,7 +1652,8 @@ const { data, loading, error, retry } = useApiQuery(loadStories);</pre>
       </tr>
     </table>
 
-    <h2>6. Database design</h2>
+    <h2 id="s6">6. Database Design</h2>
+    <h3>6.1 Entity relationship diagram</h3>
     <figure>
       <svg viewBox="0 0 760 560" role="img" aria-label="Entity relationship diagram">
         <defs>
@@ -1559,7 +1834,7 @@ const { data, loading, error, retry } = useApiQuery(loadStories);</pre>
         </text>
         <text x="302" y="324" font-size="9.6" fill="#221c2b">playthrough_id FK, step</text>
         <text x="302" y="338" font-size="9.6" fill="#221c2b">UNIQUE together</text>
-        <text x="302" y="352" font-size="9.6" fill="#221c2b">choice_id FK</text>
+        <text x="302" y="352" font-size="9.6" fill="#221c2b">choice_id, reached_chapter_id FK</text>
         <rect
           x="10"
           y="395"
@@ -1625,176 +1900,226 @@ const { data, loading, error, retry } = useApiQuery(loadStories);</pre>
         <text x="586" y="496" font-size="9.6" fill="#221c2b">status, hidden_at</text>
       </svg>
       <figcaption>
-        Main tables and relations. Not drawn: <code>sessions</code> and
-        <code>idempotency_requests</code>, and the links from authors to openings and parts.
+        Main tables and relations. Not drawn: <code>sessions</code>,
+        <code>idempotency_requests</code>, <code>schema_migrations</code>, the links from authors to
+        openings and parts, and those from journeys to the chapters they reached.
       </figcaption>
     </figure>
+    <h3>6.2 Tables</h3>
     <table>
-      <tr>
-        <th>Table</th>
-        <th>Role</th>
-      </tr>
-      <tr>
-        <td><code>users</code></td>
-        <td>Accounts and roles. The e-mail address is unique.</td>
-      </tr>
-      <tr>
-        <td><code>stories</code>, <code>chapters</code>, <code>choices</code></td>
-        <td>
-          The story graph. Composite foreign keys make sure that a choice can only lead to a chapter
-          of the same story.
-        </td>
-      </tr>
-      <tr>
-        <td><code>story_covers</code></td>
-        <td>
-          Uploaded pictures, apart from <code>stories</code>, so that lists never load image data.
-        </td>
-      </tr>
-      <tr>
-        <td><code>playthroughs</code>, <code>playthrough_choices</code></td>
-        <td>
-          Where a reader stands and how they got there. Statistics are counted from these rows, so
-          they cannot drift.
-        </td>
-      </tr>
-      <tr>
-        <td><code>community_starters</code>, <code>community_parts</code></td>
-        <td>
-          Openings and the tree of parts. Each part points to its parent. A recursive query reads a
-          whole path.
-        </td>
-      </tr>
-      <tr>
-        <td><code>favorites</code>, <code>community_bookmarks</code></td>
-        <td>Personal library, one row per member and story.</td>
-      </tr>
-      <tr>
-        <td><code>idempotency_requests</code></td>
-        <td>Remembers answers to repeated requests.</td>
-      </tr>
-      <tr>
-        <td><code>sessions</code></td>
-        <td>Signed-in browsers.</td>
-      </tr>
+      <thead>
+        <tr>
+          <th>Table</th>
+          <th>Role</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>users</code></td>
+          <td>Accounts and roles. The e-mail address is unique.</td>
+        </tr>
+        <tr>
+          <td><code>stories</code>, <code>chapters</code>, <code>choices</code></td>
+          <td>The story graph: metadata and start, texts and ending flags, ordered connections.</td>
+        </tr>
+        <tr>
+          <td><code>story_covers</code></td>
+          <td>
+            Uploaded pictures, apart from <code>stories</code>, so that lists never load image data.
+          </td>
+        </tr>
+        <tr>
+          <td><code>playthroughs</code></td>
+          <td>
+            Where a reader stands: current chapter, step, ending. Statistics are counted from these
+            rows, so they cannot drift.
+          </td>
+        </tr>
+        <tr>
+          <td><code>playthrough_choices</code></td>
+          <td>Each decision and the chapter it led to.</td>
+        </tr>
+        <tr>
+          <td><code>community_starters</code></td>
+          <td>Openings, some of them linked to an ending.</td>
+        </tr>
+        <tr>
+          <td><code>community_parts</code></td>
+          <td>
+            The tree of parts. Each points to its parent; a recursive query reads a whole path.
+          </td>
+        </tr>
+        <tr>
+          <td><code>favorites</code>, <code>community_bookmarks</code></td>
+          <td>Personal library, one row per member and story.</td>
+        </tr>
+        <tr>
+          <td><code>idempotency_requests</code></td>
+          <td>Remembers answers to repeated requests.</td>
+        </tr>
+        <tr>
+          <td><code>sessions</code></td>
+          <td>Signed-in browsers and their expiry.</td>
+        </tr>
+        <tr>
+          <td><code>schema_migrations</code></td>
+          <td>Applied migrations and their checksums.</td>
+        </tr>
+      </tbody>
+    </table>
+    <h3>6.3 Integrity rules</h3>
+    <ul>
+      <li>
+        Composite foreign keys make sure that a choice leads to a chapter of the same story, and a
+        part to a parent of the same opening.
+      </li>
+      <li>
+        Unique constraints prevent two favourites of one story, two choices in one position, and two
+        records of one request.
+      </li>
+      <li>
+        Check constraints repeat the most important rules, for example that a finished journey has
+        an ending and a hidden text has a reason.
+      </li>
+      <li>
+        Deleting a story or part marks the row instead of removing it. A deleted part leaves a
+        placeholder, so that what others wrote after it stays readable.
+      </li>
+      <li>
+        The schema grows through numbered migrations. Each is applied once and its checksum is
+        stored, so an applied file cannot be changed unnoticed.
+      </li>
+    </ul>
+
+    <h2 id="s7">7. Testing</h2>
+    <h3>7.1 Testing approach</h3>
+    <p>
+      Unit tests check rules without a database. Integration tests send real requests to the Express
+      application with a real PostgreSQL. Each file builds its own schema and removes it afterwards,
+      so tests cannot disturb each other. End-to-end tests drive Chrome through the production
+      build. GitHub Actions repeats the checks for every pull request: all of them on Linux, and
+      those without a database on Windows.
+    </p>
+    <pre>
+npm run lint               npm run format:check
+npm test                   npm run test:integration
+npm run build              npm run test:e2e</pre>
+    <h3>7.2 Results</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Check</th>
+          <th>What it covers</th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Unit</td>
+          <td>Graph rules, all five stories, director, memory, passwords, API client</td>
+          <td>87 passed</td>
+        </tr>
+        <tr>
+          <td>Integration</td>
+          <td>Rights, validation, locks, competing requests, uploads, updates of existing data</td>
+          <td>132 passed</td>
+        </tr>
+        <tr>
+          <td>End to end</td>
+          <td>
+            Two complete journeys, dialogs and an expired session, accessibility on 15 page visits
+          </td>
+          <td>4 passed</td>
+        </tr>
+        <tr>
+          <td>Endings</td>
+          <td>A valid route to every ending of the five stories, played through the API</td>
+          <td>All 37 reached with 561 choices</td>
+        </tr>
+        <tr>
+          <td>Static</td>
+          <td>ESLint without warnings, Prettier, production build</td>
+          <td>Passed</td>
+        </tr>
+      </tbody>
     </table>
     <p>
-      Deleting a story or part marks the row instead of removing it, because other people’s texts
-      may depend on it. The schema grows through numbered migration files. Each is applied once, and
-      its checksum is stored, so an applied file cannot be changed unnoticed.
+      Measured on 23 December 2026. The check of the endings follows one route to each ending, not
+      every possible combination of choices. The tests also prove that no way to an ending has fewer
+      than fifteen choices, that every bundled text has a Turkish version, and that every remembered
+      choice can really have been made.
+    </p>
+    <h3>7.3 Checks by hand</h3>
+    <ul>
+      <li>Direct entry from the home page, sign-in on the way, and resuming a journey</li>
+      <li>Playable moments won, lost and skipped; collected items after a reload</li>
+      <li>Editing, preview, validation, publication and an own cover</li>
+      <li>Continuing a shared story, bookmarks, moderation, and pages closed to other roles</li>
+      <li>Layouts on phone and desktop sizes, in both languages</li>
+    </ul>
+    <p>
+      These walks and the reviews of pull requests found problems that no test had shown. A search
+      for a Turkish title found nothing. An empty form looked like a dead button, because its
+      messages were far above the visible area. The dialog for an expired session lay behind the
+      reader. All three are corrected, and tests now cover the search and the dialog.
+    </p>
+    <h3>7.4 Limits</h3>
+    <p>
+      We tested with Chrome only, without a real screen reader, and measured the animation on one
+      kind of computer. On the public site we checked pages, search and protection, but the complete
+      journeys run in the test environment.
     </p>
 
-    <h2>7. Testing</h2>
-    <table>
-      <tr>
-        <th>Level</th>
-        <th>What it covers</th>
-        <th>Result</th>
-      </tr>
-      <tr>
-        <td>Unit</td>
-        <td>Graph rules, all five stories, director, memory, passwords, API client</td>
-        <td>86 passed</td>
-      </tr>
-      <tr>
-        <td>Integration</td>
-        <td>
-          The API with a real PostgreSQL: rights, validation, locks, competing requests, uploads
-        </td>
-        <td>130 passed</td>
-      </tr>
-      <tr>
-        <td>End to end</td>
-        <td>Three journeys in Chrome against the production build, with accessibility checks</td>
-        <td>3 passed</td>
-      </tr>
-      <tr>
-        <td>Static</td>
-        <td>ESLint without warnings, Prettier, production build</td>
-        <td>Passed</td>
-      </tr>
-    </table>
+    <h2 id="s8">8. Challenges and Lessons Learned</h2>
+    <h3>8.1 Two kinds of story</h3>
     <p>
-      Measured on 23 December 2026. GitHub Actions repeats these checks for every pull request. Each
-      integration file builds its own database schema and removes it afterwards, so tests cannot
-      disturb each other.
+      A story by one author is a checked graph; a shared story is a tree that grows part by part. We
+      store them in separate tables. Two models made the rules of each much clearer, and one
+      optional link from an opening to an ending is enough to connect them.
+      <strong>Lesson:</strong> things that look alike to a reader need not be alike in the database.
     </p>
+    <h3>8.2 Requests that compete</h3>
     <p>
-      The tests also check content. For each bundled story they prove that it passes the same
-      validation as a member’s story, that no reader reaches an ending with fewer than fifteen
-      choices, that every text has a Turkish version, and that every remembered choice can really
-      have been made.
+      Two people can continue the same place, two tabs can read the same journey, and a browser can
+      repeat a request whose answer was lost. We use row locks in a fixed order, expected steps,
+      request IDs, and tests that send two requests at once. <strong>Lesson:</strong> “it works when
+      I click it” says nothing about two people clicking at the same moment.
     </p>
-    <h3>By hand</h3>
+    <h3>8.3 Changing a story that people have read</h3>
     <p>
-      We played stories to their endings on desktop and phone sizes, and walked through the complete
-      demonstration as visitor, member and administrator. This found problems no unit test had
-      shown. A search for a Turkish title found nothing. An empty form looked like a dead button,
-      because its messages were far above the visible area. Both are corrected, and so are the other
-      findings in <code>docs/design-review.md</code>.
+      Our stories grew from release to release, and some choices got a new target. Stable IDs were
+      not enough: an old journey then seemed to have gone somewhere it never went. A review found
+      this. Each decision now stores the chapter it led to, a migration filled in the existing
+      journeys, and a test updates a story in the middle of a journey. <strong>Lesson:</strong> test
+      the upgrade of existing data, not only a fresh installation.
     </p>
-    <h3>Limits</h3>
+    <h3>8.4 Four people, one application</h3>
     <p>
-      We tested with Chrome only, and measured the animation on one kind of computer.
-      <span class="todo">[Add the checks on the public address after deployment.]</span>
+      We wrote the API contract and the database design before the code, and split the work into
+      twelve issues with clear borders. Shared components kept the screens alike.
+      <strong>Lesson:</strong> an agreed contract saves more time than it costs, because frontend
+      and backend can grow in parallel.
     </p>
-
-    <h2>8. Challenges and lessons learned</h2>
-    <table>
-      <tr>
-        <th>Challenge</th>
-        <th>What we did</th>
-        <th>What we learned</th>
-      </tr>
-      <tr>
-        <td>Four people, one application</td>
-        <td>
-          We wrote the API contract and the database design before the code, and split the work into
-          twelve issues with clear borders.
-        </td>
-        <td>
-          An agreed contract saves more time than it costs. Frontend and backend could grow in
-          parallel.
-        </td>
-      </tr>
-      <tr>
-        <td>Requests that compete</td>
-        <td>
-          Row locks in a fixed order, expected steps, request IDs, and tests that send two requests
-          at once.
-        </td>
-        <td>
-          “It works when I click it” says nothing about two people clicking at the same moment.
-        </td>
-      </tr>
-      <tr>
-        <td>Animation that stays smooth</td>
-        <td>
-          Scenes compile in the background, and the resolution adapts to the speed of the computer.
-        </td>
-        <td>Measure on a real screen first, then optimise.</td>
-      </tr>
-      <tr>
-        <td>A picture that fits the words</td>
-        <td>
-          First the same scene moved behind every sentence. Then we wrote the director, separately
-          for English and Turkish.
-        </td>
-        <td>
-          Languages need their own rules. In Turkish, “altın” (gold) is also the beginning of
-          “altında” (under).
-        </td>
-      </tr>
-      <tr>
-        <td>A growing download</td>
-        <td>
-          The first visit loaded 1,569 kB. Pages and Turkish texts now load on demand: 457 kB, or
-          131 kB compressed.
-        </td>
-        <td>Look at the size of the build regularly, not at the end.</td>
-      </tr>
-    </table>
-    <h3>Who did what</h3>
+    <h3>8.5 A picture that fits the words</h3>
+    <p>
+      At first the same scene moved behind every sentence. Then we wrote the director, with separate
+      rules for English and Turkish. <strong>Lesson:</strong> languages need their own rules. In
+      Turkish, “altın” (gold) is also the beginning of “altında” (under).
+    </p>
+    <h3>8.6 Effects without obstacles</h3>
+    <p>
+      Scenes and sound make reading exciting, but nobody should need them. The full text, the
+      keyboard, small screens and computers without a graphics card all had to work too. The first
+      visit once loaded 1,569 kB; pages and Turkish texts now load on demand, which leaves 457 kB,
+      or 131 kB compressed. <strong>Lesson:</strong> look at the size of the build regularly, not at
+      the end.
+    </p>
+    <h3>8.7 What tests cannot tell</h3>
+    <p>
+      All tests were green while a dialog lay behind the page. Tests prove the cases they contain.
+      Reading each other’s code and using the site ourselves remained necessary.
+    </p>
+    <h3>8.8 Who did what</h3>
     <table>
       <tr>
         <th>Member</th>
@@ -1834,7 +2159,8 @@ const { data, loading, error, retry } = useApiQuery(loadStories);</pre>
         presentation.]</span
       >
     </p>
-    <h3>Tools</h3>
+
+    <h3>8.9 Tools</h3>
     <p>
       We used AI coding assistants in this project, among them Claude Code, for code, story texts,
       tests and the draft of this report. The commits written with it are marked in the repository.
@@ -1844,12 +2170,12 @@ const { data, loading, error, retry } = useApiQuery(loadStories);</pre>
       >
     </p>
 
-    <h2>9. Conclusion</h2>
+    <h2 id="s9">9. Conclusion</h2>
     <p>
-      StoryFork does what we set out to do. A visitor can enter a story within seconds, a member can
-      write and publish one without programming, and several people can build a story together
-      without overwriting each other. Behind it stands a complete system: a React interface, a
-      layered Express API, and a PostgreSQL schema that guards its own rules.
+      StoryFork does what we set out to do. A visitor can enter a story quickly, a member can write
+      and publish one without programming, and several people can build a story together without
+      overwriting each other. Behind it stands a complete system: a React interface, a layered
+      Express API, and a PostgreSQL schema that guards its own rules.
     </p>
     <p>
       It goes beyond the required minimum in several places: live scenes and sound that follow the
@@ -1858,8 +2184,8 @@ const { data, loading, error, retry } = useApiQuery(loadStories);</pre>
       checks.
     </p>
     <p>
-      Next we would show the author the story graph while they write, let readers follow an author,
-      and test with more browsers and with real screen readers.
+      Next we would show authors the story graph while they write, let readers follow an author, and
+      test with more browsers and with real screen readers.
     </p>
     <h3>References</h3>
     <ul>

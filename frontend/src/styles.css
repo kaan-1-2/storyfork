@@ -196,19 +196,15 @@
     font-size: 13px;
     font-weight: 600;
   }
-  .session-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    display: grid;
-    place-items: center;
-    padding: 20px;
-    background: #050308cc;
-    overflow: auto;
-  }
   .session-dialog {
+    margin: auto;
+    width: min(calc(100% - 40px), 460px);
+    color: var(--color-ink);
     max-height: calc(100dvh - 40px);
     overflow-y: auto;
+  }
+  .session-dialog::backdrop {
+    background: #050308cc;
   }
   .page-width {
     position: relative;
@@ -1451,15 +1447,19 @@
     color: #fffaf0;
   }
   .cine-transcript {
-    position: fixed;
-    inset: 0;
-    z-index: 5;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgb(7 5 10 / 0.6);
-    padding: clamp(1rem, 4vw, 3rem);
+    margin: auto;
+    width: min(48rem, calc(100% - 2rem));
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    border: 0;
+    border-radius: 1.4rem;
+    background: rgb(12 9 20 / 0.95);
+    color: #fffaf0;
     cursor: default;
+  }
+  .cine-transcript::backdrop {
+    background: rgb(7 5 10 / 0.6);
   }
   .immersive-ui.is-traveling .cine-timer,
   .immersive-ui.is-traveling .cine-replay {
