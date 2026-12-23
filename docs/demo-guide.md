@@ -1,8 +1,8 @@
 # Setup and Demo Guide
 
-## Available foundation
+## Available application
 
-SF-01 supplies the application shell, connection screen, health/catalogue API, migrations, demo seed, and automated checks. SF-02 adds registration, shared member/admin login, logout, protected routes, read-only account details, and session recovery. Story editors/readers, community writing, and library data remain later issues. Seeded stories are not yet exposed through unimplemented story APIs. See [foundation verification](sf-01-verification.md) and [authentication integration](authentication.md) for actual scope and checks.
+The application supplies the connection screen, health/catalogue API, migrations, demo seed, authentication, branching-story editor/reader, official-opening administration, community reading/writing, private library, contribution management, and author statistics. Full integration and deployment acceptance remain SF-10/SF-11. See [authentication integration](authentication.md), [community UI verification](sf-08-verification.md), and [personal-area verification](sf-09-verification.md) for feature-specific behavior and executed checks.
 
 ## Required environment
 
@@ -100,10 +100,33 @@ Open `http://127.0.0.1:5173`. Vite runs on port 5173 and proxies `/api` to the b
 
 1. Open the exact development origin configured in `.env` (normally `http://127.0.0.1:5173`). Use Create account, or sign in with the seeded `mira@example.test` / `rowan@example.test` and your private `DEMO_MEMBER_PASSWORD`.
 2. Refresh the page and open the account link beside Sign out; verify that account details remain available. Sign out and confirm protected pages lead to login with a safe return path.
-3. Use the same login form with `DEMO_ADMIN_EMAIL` and `DEMO_ADMIN_PASSWORD`. Admin navigation appears only for the administrator. Story management/moderation is still SF-06; its placeholder must not be presented as a completed panel.
+3. Use the same login form with `DEMO_ADMIN_EMAIL` and `DEMO_ADMIN_PASSWORD`. Admin navigation appears only for the administrator and opens official-opening management/moderation. See [SF-06 verification](sf-06-verification.md).
 4. Keep two browser profiles separate when checking member/admin roles. Never paste live passwords into reports or screenshots. Existing demo passwords are not overwritten by reseeding; use the credentials from their first creation.
 
 The [authentication guide](authentication.md) documents CSRF, middleware reuse, session expiry, and rate limits. Production session cookies require HTTPS plus a correctly configured trusted proxy. Add `TRUST_PROXY=false` locally; permitted deployment values are described in that guide.
+
+### Community walkthrough (SF-08)
+
+1. Open Write together (`/community`) without signing in. Search/filter the seeded openings and read The Last Train at 03:17. Read this path follows an existing branch; Write a new continuation creates another child of the selected position.
+2. Sign in as `mira@example.test` using the private seed password. From the opening, publish a new title and 80–3000 characters of text. Copy its resulting part URL and reload it.
+3. In another browser profile, sign in as `rowan@example.test`. Open that URL and add a continuation. Return to Opening and write an alternative first part. Reload both URLs and verify each part's author and position.
+4. In the first profile, the continued parent no longer offers editing. Removing that parent after confirmation leaves a placeholder and preserves the second member's text. Use disposable demo content for removal/moderation checks.
+5. Mark a new leaf as an ending and confirm it cannot be continued. A form at part 20 must be an ending. Alternatives remain accessible from earlier positions.
+6. While writing, switching an alternatives page preserves the draft. Choosing another parent asks whether to discard it. A failed create keeps the original text/request for explicit retry; re-authentication never submits it automatically. Copy valuable text before intentionally reloading or leaving the application.
+
+See [SF-08 verification and handoff](sf-08-verification.md) for its original reading/writing checks. SF-09 now connects that action slot to persistent bookmarks.
+
+### Personal area walkthrough (SF-09)
+
+1. As member A, open a published branching story and choose Add to favorites. Reload and verify Remove favorite is shown. Open Library → Favorites, follow View story, and remove/re-add the favorite.
+2. Read an official opening or a continuation and choose Save this position. In Library → Community bookmarks, Open saved position returns to that exact part (or the opening when saved there). Saving another position in the same opening replaces the earlier bookmark; it does not add another row.
+3. Start or restart a branching story. Library → Reading progress links to the latest run for that story. An active run offers Resume reading; a completed run offers View ending.
+4. In another browser profile, sign in as member B. Verify A's favorites/bookmarks are absent, B's progress is independent, and Contributions shows only B's own parts.
+5. In Contributions, edit an eligible own leaf, preview plain text, and save. A part with any child cannot be edited. Removing an own part after confirmation preserves descendants; unavailable parts/openings show redacted placeholders and only permitted actions.
+6. Under My stories, expand View statistics. Compare starts, completions, percentage, and per-ending counts with completed runs. Refresh statistics after another reading session. Zero-data stories show zero counts and a clear explanation.
+7. Page each Library section independently and reload its URL. Retrying a failed save/remove repeats the explicit action; authentication recovery never automatically submits it.
+
+Use disposable local content for hide/delete tests. The [personal-area verification record](sf-09-verification.md) includes isolation, restart persistence, lock races, SQL comparisons, and screenshot evidence. No extra migration, seed, dependency, or configuration is required for SF-09.
 
 ### Automated checks
 

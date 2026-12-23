@@ -24,9 +24,7 @@ const credentials = {
 let basePool;
 let pool;
 let app;
-let mira;
 let rowan;
-let miraToken;
 let rowanToken;
 
 before(async () => {
@@ -49,9 +47,7 @@ before(async () => {
       },
     },
   });
-  mira = request.agent(app);
   rowan = request.agent(app);
-  miraToken = await login(mira, 'mira@example.test');
   rowanToken = await login(rowan, 'rowan@example.test');
 });
 
@@ -82,66 +78,6 @@ function write(agent, token, method, path, body) {
   const call = agent[method](`${prefix}${path}`).set('Origin', origin).set('X-CSRF-Token', token);
   return body === undefined ? call : call.send(body);
 }
-
-test('personal routes require a session', async () => {
-  await request(app).get(`${prefix}/me/library?section=favorites`).expect(401);
-  await request(app).get(`${prefix}/me/contributions`).expect(401);
-});
-
-test('favorites are idempotent, visible only to their owner, and validated', async () => {
-  const path = `/me/favorites/${demoIds.publishedStory}`;
-  const first = await write(mira, miraToken, 'put', path).expect(200);
-  assert.deepEqual(first.body.data, { storyId: demoIds.publishedStory, favorited: true });
-  await write(mira, miraToken, 'put', path).expect(200);
-
-  const library = await mira.get(`${prefix}/me/library?section=favorites`).expect(200);
-  assert.equal(library.body.pagination.total, 1);
-  assert.equal(library.body.data[0].id, demoIds.publishedStory);
-  assert.ok(library.body.data[0].favoritedAt);
-
-  const other = await rowan.get(`${prefix}/me/library?section=favorites`).expect(200);
-  assert.equal(other.body.pagination.total, 0);
-
-  await write(mira, miraToken, 'put', `/me/favorites/${demoIds.draftStory}`).expect(404);
-  await write(mira, miraToken, 'put', '/me/favorites/not-a-uuid').expect(400);
-  await write(mira, miraToken, 'delete', path).expect(204);
-  await write(mira, miraToken, 'delete', path).expect(204);
-  const after = await mira.get(`${prefix}/me/library?section=favorites`).expect(200);
-  assert.equal(after.body.pagination.total, 0);
-});
-
-test('one bookmark per opening follows the latest position and rejects foreign parts', async () => {
-  const path = `/me/bookmarks/${demoIds.stationOpening}`;
-  await write(mira, miraToken, 'put', path, { partId: null }).expect(200);
-  const moved = await write(mira, miraToken, 'put', path, {
-    partId: '60000000-0000-4000-8000-000000000001',
-  }).expect(200);
-  assert.equal(moved.body.data.partId, '60000000-0000-4000-8000-000000000001');
-
-  await write(mira, miraToken, 'put', path, {
-    partId: '60000000-0000-4000-8000-000000000005',
-  }).expect(400);
-  await write(mira, miraToken, 'put', path, { partId: 'x' }).expect(400);
-
-  const library = await mira.get(`${prefix}/me/library?section=bookmarks`).expect(200);
-  assert.equal(library.body.pagination.total, 1);
-  assert.equal(library.body.data[0].story.id, demoIds.stationOpening);
-  assert.equal(library.body.data[0].partUnavailable, false);
-
-  await write(mira, miraToken, 'delete', path).expect(204);
-  await mira.get(`${prefix}/me/library?section=unknown`).expect(400);
-});
-
-test('contributions list only the signed-in author with permissions', async () => {
-  const response = await mira.get(`${prefix}/me/contributions`).expect(200);
-  assert.ok(response.body.pagination.total >= 1);
-  for (const row of response.body.data) {
-    assert.equal(row.part.author.id, demoIds.memberA);
-    assert.equal(row.openingAvailable, true);
-    assert.equal(typeof row.story.title, 'string');
-    assert.equal(row.part.author.email, undefined);
-  }
-});
 
 test('an ending linked to a community opening invites the reader to continue', async () => {
   const run = (

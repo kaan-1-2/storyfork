@@ -9,31 +9,24 @@ import { Pagination } from '../components/pagination.jsx';
 import { Button, EmptyState, ErrorState, LoadingState, PageHeader } from '../components/ui.jsx';
 import { SelectField, TextField } from '../components/forms.jsx';
 import { useI18n } from '../i18n/i18n-context.js';
+import {
+  COMMUNITY_GENRES,
+  communityPath,
+  readCommunityFilters,
+} from '../features/community/community-state.js';
 
 const PAGE_SIZE = 12;
-
-const GENRE_KEYS = ['fantasy', 'mystery', 'science-fiction', 'adventure', 'slice-of-life'];
 
 const SORT_OPTIONS = [
   { value: 'newest', label: 'Newest first' },
   { value: 'title', label: 'Title (A-Z)' },
 ];
 
-function readPage(value) {
-  const page = Number(value);
-
-  return Number.isSafeInteger(page) && page >= 1 ? page : 1;
-}
-
-export function CommunityPage() {
+export function CommunityDiscoveryPage() {
   const { t } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const query = (searchParams.get('q') || '').trim().slice(0, 120);
-  const rawGenre = searchParams.get('genre') || '';
-  const genre = GENRE_KEYS.includes(rawGenre) ? rawGenre : '';
-  const sort = searchParams.get('sort') === 'title' ? 'title' : 'newest';
-  const page = readPage(searchParams.get('page'));
+  const { q: query, genre, sort, page } = readCommunityFilters(searchParams);
 
   const loadCatalogue = useCallback((signal) => storiesApi.getCatalogue({ signal }), []);
 
@@ -83,7 +76,7 @@ export function CommunityPage() {
     const nextGenre = String(formData.get('genre') || '');
 
     if (nextQuery) next.set('q', nextQuery.slice(0, 120));
-    if (GENRE_KEYS.includes(nextGenre)) next.set('genre', nextGenre);
+    if (COMMUNITY_GENRES.includes(nextGenre)) next.set('genre', nextGenre);
     if (String(formData.get('sort')) === 'title') next.set('sort', 'title');
 
     setSearchParams(next);
@@ -219,7 +212,7 @@ export function CommunityPage() {
                   story={opening}
                   genres={genres}
                   covers={covers}
-                  to={`/community/${encodeURIComponent(opening.id)}`}
+                  to={communityPath(opening.id)}
                   actionLabel={t('Read and continue')}
                   meta={
                     opening.partCount === 1

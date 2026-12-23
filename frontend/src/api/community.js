@@ -1,66 +1,37 @@
 import { api } from './client.js';
 
 const BASE = '/api/v1';
+const id = (value) => encodeURIComponent(value);
 
-function encodeId(id) {
-  return encodeURIComponent(id);
-}
-
-function withQuery(path, filters = {}) {
-  const params = new URLSearchParams();
-
+function withQuery(path, filters) {
+  const query = new URLSearchParams();
   for (const [key, value] of Object.entries(filters)) {
-    if (value !== undefined && value !== null && value !== '') {
-      params.set(key, String(value));
-    }
+    if (value !== undefined && value !== null && value !== '') query.set(key, String(value));
   }
-
-  const query = params.toString();
-
-  return query ? `${path}?${query}` : path;
+  return query.size ? `${path}?${query}` : path;
 }
 
-export const communityApi = {
-  listOpenings(filters = {}, options) {
-    return api.getPage(withQuery(`${BASE}/community-stories`, filters), options);
-  },
+// The injectable shared client also lets the integration suite exercise these exact calls.
+export function createCommunityApi(client = api) {
+  return {
+    listOpenings: (filters = {}, options) =>
+      client.getPage(withQuery(`${BASE}/community-stories`, filters), options),
+    getOpening: (storyId, options) =>
+      client.getJson(`${BASE}/community-stories/${id(storyId)}`, options),
+    getPath: (partId, options) =>
+      client.getJson(`${BASE}/community-parts/${id(partId)}/path`, options),
+    listChildren: (storyId, { parentPartId = null, ...filters } = {}, options) =>
+      client.getPage(
+        withQuery(`${BASE}/community-stories/${id(storyId)}/parts`, { ...filters, parentPartId }),
+        options,
+      ),
+    createPart: (storyId, body) =>
+      client.request(`${BASE}/community-stories/${id(storyId)}/parts`, { method: 'POST', body }),
+    updatePart: (partId, body) =>
+      client.request(`${BASE}/community-parts/${id(partId)}`, { method: 'PATCH', body }),
+    deletePart: (partId) =>
+      client.request(`${BASE}/community-parts/${id(partId)}`, { method: 'DELETE' }),
+  };
+}
 
-  getOpening(storyId, options) {
-    return api.getJson(`${BASE}/community-stories/${encodeId(storyId)}`, options);
-  },
-
-  listParts(storyId, { parentPartId = null, page = 1, pageSize = 6 } = {}, options) {
-    return api.getPage(
-      withQuery(`${BASE}/community-stories/${encodeId(storyId)}/parts`, {
-        parentPartId,
-        page,
-        pageSize,
-      }),
-      options,
-    );
-  },
-
-  getPath(partId, options) {
-    return api.getJson(`${BASE}/community-parts/${encodeId(partId)}/path`, options);
-  },
-
-  createPart(storyId, body) {
-    return api.request(`${BASE}/community-stories/${encodeId(storyId)}/parts`, {
-      method: 'POST',
-      body,
-    });
-  },
-
-  updatePart(partId, body) {
-    return api.request(`${BASE}/community-parts/${encodeId(partId)}`, {
-      method: 'PATCH',
-      body,
-    });
-  },
-
-  deletePart(partId) {
-    return api.request(`${BASE}/community-parts/${encodeId(partId)}`, {
-      method: 'DELETE',
-    });
-  },
-};
+export const communityApi = createCommunityApi();

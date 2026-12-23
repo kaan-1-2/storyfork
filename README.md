@@ -7,7 +7,9 @@ StoryFork is a full-stack interactive storytelling platform with two complementa
 
 ## Project status
 
-The SF-01 foundation supplies a runnable React/Express shell, database-aware health endpoint, bundled genre/cover catalogue, baseline PostgreSQL schema, repeatable demo seed, automated checks, and CI. SF-02 adds registration, shared member/admin login, PostgreSQL-backed sessions, logout, protected routes, and a read-only account screen. SF-03 to SF-05 add branching authoring, reading, progress, and statistics; SF-06 and SF-07 add official openings, moderation, and the continuation API. SF-08 adds the community reading and writing screens, SF-09 adds favorites, bookmarks, the library, and contributions, and an ending of a branching story can now open a community story where readers write what happens next. The demo seed ships three branching stories in English and Turkish: _The Bell at Dusk_ (61 chapters, 13 endings), _Lever Nineteen_ (42 chapters, 7 endings), and _Eleven Minutes of Dark_ (45 chapters, 7 endings). Every ending is at least 15 choices away from the opening. A short transition after each choice (`frontend/src/features/reader/transitions.js`) carries the reader into the next chapter. The reader plays it like a small game: WebGL scenes, a soundtrack synthesised in the browser, playable moments, candles, and collectible echo shards. Game progress is kept in the browser only. An issue is complete only after its acceptance criteria have been verified and its pull request has been reviewed and merged.
+The application includes registration and session recovery, branching-story discovery and authoring, saved branching playthroughs, official-opening administration, community reading/writing, private library sections, contribution management, and author statistics. Community paths preserve authorship, support alternatives, and retain drafts during failed saves or edit conflicts. Favorites and saved community positions persist in PostgreSQL. An ending of a branching story can open a community story where readers write what happens next. Final integration acceptance and deployment remain tracked in the backlog. An issue is complete only after its acceptance criteria have been verified and its pull request has been reviewed and merged.
+
+The demo seed ships three branching stories in English and Turkish: _The Bell at Dusk_ (61 chapters, 13 endings), _Lever Nineteen_ (42 chapters, 7 endings), and _Eleven Minutes of Dark_ (45 chapters, 7 endings). Every ending is at least 15 choices away from the opening. A short transition after each choice (`frontend/src/features/reader/transitions.js`) carries the reader into the next chapter. The reader plays like a small game: WebGL scenes, a soundtrack synthesised in the browser, playable moments, candles, and collectible echo shards. Game progress is kept in the browser only.
 
 Track implementation in the [twelve GitHub issues](https://github.com/kaan-1-2/storyfork/issues). Begin with [SF-01: Runnable Foundation](https://github.com/kaan-1-2/storyfork/issues/1), then follow the dependency table in the backlog.
 
@@ -23,17 +25,19 @@ Exact dependency versions are pinned in the workspace manifests and root `packag
 
 ## Documentation
 
-| Document                                             | Purpose                                                 |
-| ---------------------------------------------------- | ------------------------------------------------------- |
-| [Product scope](docs/product-scope.md)               | Features, roles, limits, and domain rules               |
-| [Collaboration guide](docs/collaboration.md)         | Ownership, branches, reviews, and completion rules      |
-| [API contract](docs/api-contract.md)                 | Endpoint access, payloads, responses, and errors        |
-| [Database design](docs/database-design.md)           | Tables, constraints, transactions, and ER diagram       |
-| [UI specification](docs/ui-specification.md)         | Screens, routes, design rules, and accessibility        |
-| [Acceptance plan](docs/acceptance-plan.md)           | Reproducible test scenarios and requirement coverage    |
-| [Setup and demo guide](docs/demo-guide.md)           | Required environment and planned demonstration          |
-| [Submission checklist](docs/submission-checklist.md) | Academic report, presentation, links, and final package |
-| [Backlog](docs/backlog/README.md)                    | Twelve implementation issues and dependencies           |
+| Document                                                                 | Purpose                                                       |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| [Product scope](docs/product-scope.md)                                   | Features, roles, limits, and domain rules                     |
+| [Collaboration guide](docs/collaboration.md)                             | Ownership, branches, reviews, and completion rules            |
+| [API contract](docs/api-contract.md)                                     | Endpoint access, payloads, responses, and errors              |
+| [Database design](docs/database-design.md)                               | Tables, constraints, transactions, and ER diagram             |
+| [UI specification](docs/ui-specification.md)                             | Screens, routes, design rules, and accessibility              |
+| [Acceptance plan](docs/acceptance-plan.md)                               | Reproducible test scenarios and requirement coverage          |
+| [Setup and demo guide](docs/demo-guide.md)                               | Required environment and planned demonstration                |
+| [Community UI verification and handoff](docs/sf-08-verification.md)      | Community walkthrough, executed checks, and SF-09 integration |
+| [Personal area verification and walkthrough](docs/sf-09-verification.md) | Library, contributions, author statistics, and SF-10 handoff  |
+| [Submission checklist](docs/submission-checklist.md)                     | Academic report, presentation, links, and final package       |
+| [Backlog](docs/backlog/README.md)                                        | Twelve implementation issues and dependencies                 |
 
 ## Repository layout
 
@@ -60,7 +64,7 @@ npm run db:seed:demo
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173`; the backend listens on port 3000. The Connection page calls the real API and database. All reading and writing routes are implemented.
+Open `http://127.0.0.1:5173`; the backend listens on port 3000. Use Branching stories or Write together to explore the seeded stories. Visitors can read community paths; writing and saving require sign-in. Library contains Favorites, Reading progress, and Community bookmarks. Contributions manages your shared parts; My stories includes per-story aggregate statistics.
 
 Use [the authentication guide](docs/authentication.md) for session/client/middleware integration, rate limits, and the shared member/admin sign-in flow. The seed's account emails are documented in the setup guide; passwords come only from your untracked environment.
 

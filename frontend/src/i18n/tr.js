@@ -1032,4 +1032,232 @@ export const tr = {
   'Something watching in the dark': 'Karanlıkta izleyen bir şey',
   'Choice timer: on': 'Süre: açık',
   'Choice timer: off': 'Süre: kapalı',
+  'Deletion was not confirmed.': 'Silme işlemi doğrulanamadı.',
+  'Refresh this path before trying again.': 'Yeniden denemeden önce bu yolu yenile.',
+  'Refreshing this path...': 'Yol yenileniyor...',
+  'Story or path unavailable': 'Hikâye ya da yol kullanılamıyor',
+  'This opening may be hidden, removed, or linked to a different story. Your unsaved writing, if any, is kept below.':
+    'Bu açılış gizlenmiş, kaldırılmış ya da başka bir hikâyeye ait olabilir. Kaydedilmemiş yazın varsa aşağıda duruyor.',
+  'This path could not be loaded': 'Bu yol yüklenemedi',
+  "Read an existing continuation to follow its author's path, or write a new continuation to start another branch. Each part keeps its writer's name.":
+    'Yazılmış bir devamı okuyup yazarının yolunu izle ya da yeni bir devam yazıp başka bir dal başlat. Her bölüm yazarının adını taşır.',
+  'Reading path': 'Okuma yolu',
+  'Part {depth}': 'Bölüm {depth}',
+  'Selected story path': 'Seçilen hikâye yolu',
+  'The shared opening': 'Ortak açılış',
+  'Where it begins': 'Başladığı yer',
+  'Choose another beginning': 'Başka bir başlangıç seç',
+  'An ending to this path': 'Bu yolun sonu',
+  'This part cannot be continued': 'Bu bölüm devam ettirilemez',
+  'Take the story in a new direction': 'Hikâyeyi yeni bir yöne götür',
+  'Write an alternative continuation of part {depth}. Existing branches will stay unchanged.':
+    '{depth}. bölüm için başka bir devam yaz. Var olan dallar değişmez.',
+  'Add the first part of your own branch from this opening.':
+    'Bu açılıştan kendi dalının ilk bölümünü yaz.',
+  'Checking your session...': 'Oturumun kontrol ediliyor...',
+  'Your session could not be checked': 'Oturumun kontrol edilemedi',
+  'Write a new continuation': 'Yeni bir devam yaz',
+  'Sign in to write a continuation': 'Devam yazmak için giriş yap',
+  'Continue reading after part {depth}': '{depth}. bölümden sonrasını oku',
+  'Choose an existing continuation': 'Yazılmış bir devam seç',
+  '1 path': '1 yol',
+  '{count} paths': '{count} yol',
+  'Loading continuations...': 'Devamlar yükleniyor...',
+  'Continuations could not be loaded': 'Devamlar yüklenemedi',
+  'No continuations here yet': 'Burada henüz devam yok',
+  'Return to an earlier part to choose another path.':
+    'Başka bir yol seçmek için önceki bir bölüme dön.',
+  'You can be the first to imagine what happens next.':
+    'Sonra ne olacağını ilk hayal eden sen olabilirsin.',
+  "Its text will become a placeholder. Other writers' continuations stay readable. This cannot be undone.":
+    'Metnin yerine bir not konur. Diğer yazarların devamları okunabilir kalır. Bu işlem geri alınamaz.',
+  'Keep my part': 'Bölümüm kalsın',
+  'This path does not belong to this story.': 'Bu yol bu hikâyeye ait değil.',
+  'Your part was removed. Its place and later continuations remain readable.':
+    'Bölümün kaldırıldı. Yeri ve sonraki devamlar okunabilir kaldı.',
+  'Removal was not confirmed. The list has been refreshed; review its current state before retrying.':
+    'Kaldırma doğrulanamadı. Liste yenilendi; yeniden denemeden önce güncel hâline bak.',
+  'Your shared chapters': 'Paylaştığın bölümler',
+  'Find the parts you have written, revisit their paths, and manage the text that belongs to you.':
+    'Yazdığın bölümleri bul, yollarına yeniden uğra ve sana ait metinleri yönet.',
+  'Your parts': 'Bölümlerin',
+  '{count} contributions': '{count} katkı',
+  'Your next chapter is waiting': 'Sıradaki bölümün seni bekliyor',
+  'Contribute to a shared opening and your writing will appear here.':
+    'Ortak bir açılışa katkı yap, yazdıkların burada görünsün.',
+  'Unavailable opening': 'Kullanılamayan açılış',
+  'Part {depth} · Continues an earlier part': 'Bölüm {depth} · Önceki bir bölümü sürdürüyor',
+  'Part 1 · Continues the opening': 'Bölüm 1 · Açılışı sürdürüyor',
+  'Read parent context': 'Öncesini oku',
+  'This opening is unavailable. Its text and navigation are hidden.':
+    'Bu açılış kullanılamıyor. Metni ve bağlantıları gizlendi.',
+  'Remove your contribution?': 'Katkın kaldırılsın mı?',
+  "Its text will be replaced with a placeholder. Later writers' continuations stay readable. This cannot be undone.":
+    'Metnin yerine bir not konur. Sonraki yazarların devamları okunabilir kalır. Bu işlem geri alınamaz.',
+  'Your contribution was removed. Later continuations remain readable.':
+    'Katkın kaldırıldı. Sonraki devamlar okunabilir kaldı.',
+  'Removal was not confirmed. Refresh the list before retrying.':
+    'Kaldırma doğrulanamadı. Yeniden denemeden önce listeyi yenile.',
+  'Your bookshelf': 'Kitaplığın',
+  'Keep favorites, return to your latest reading journey, and pick up a shared story where you saved it.':
+    'Favorilerini sakla, son okuma yolculuğuna dön ve ortak bir hikâyeyi kaydettiğin yerden sürdür.',
+  'Library sections': 'Kitaplık bölümleri',
+  'Refresh library': 'Kitaplığı yenile',
+  '1 saved item': '1 kayıt',
+  '{count} saved items': '{count} kayıt',
+  'Loading your library...': 'Kitaplığın yükleniyor...',
+  'Your library could not be loaded': 'Kitaplığın yüklenemedi',
+  'Save a branching story from its details page.':
+    'Dallanan bir hikâyeyi kendi sayfasından kaydet.',
+  'Start a branching story to keep your latest journey here.':
+    'Dallanan bir hikâyeye başla, son yolculuğun burada dursun.',
+  'Save a position from a shared opening or continuation.':
+    'Ortak bir açılışta ya da devamda yerini kaydet.',
+  'Explore shared stories': 'Ortak hikâyeleri keşfet',
+  'Shared story': 'Ortak hikâye',
+  'Branching story': 'Dallanan hikâye',
+  'Completed journey': 'Tamamlanan yolculuk',
+  'In progress': 'Devam ediyor',
+  'Saved {date}': 'Kaydedildi: {date}',
+  'The saved part is now unavailable. Its preserved path and later continuations can still be read.':
+    'Kaydettiğin bölüm artık kullanılamıyor. Yolu ve sonraki devamlar hâlâ okunabilir.',
+  'A continuation position is saved.': 'Bir devamdaki yerin kayıtlı.',
+  'The opening is saved.': 'Açılış kayıtlı.',
+  'Open preserved path': 'Korunan yolu aç',
+  'Open saved position': 'Kaydettiğin yeri aç',
+  'Remove favorite': 'Favorilerden çıkar',
+  'Remove bookmark': 'Yer imini kaldır',
+  'Removing...': 'Kaldırılıyor...',
+  'Reading progress': 'Okuma ilerlemesi',
+  'Community bookmarks': 'Topluluk yer imleri',
+  'Favorite removed.': 'Favorilerden çıkarıldı.',
+  'Bookmark removed.': 'Yer imi kaldırıldı.',
+  'Create and save another chapter first. Then return to this chapter and add a choice leading to it.':
+    'Önce başka bir bölüm oluşturup kaydet. Sonra bu bölüme dönüp oraya giden bir seçim ekle.',
+  'Unavailable continuation': 'Kullanılamayan devam',
+  'Hidden continuation': 'Gizlenen devam',
+  'Removed continuation': 'Kaldırılan devam',
+  'You are here': 'Buradasın',
+  Unavailable: 'Kullanılamıyor',
+  Removed: 'Kaldırıldı',
+  'This opening is unavailable. Its contribution text is not shown.':
+    'Bu açılış kullanılamıyor. Katkı metni gösterilmiyor.',
+  'This text is hidden by moderation.': 'Bu metin bir moderatör tarafından gizlendi.',
+  'The author removed this text.': 'Yazarı bu metni kaldırdı.',
+  'Its place in the story and later continuations are preserved.':
+    'Hikâyedeki yeri ve sonraki devamlar korunuyor.',
+  'Editing is locked because a continuation has already been written.':
+    'Devamı yazıldığı için artık düzenlenemez.',
+  'Read path: {title}': 'Yolu oku: {title}',
+  'Branch from here': 'Buradan dallan',
+  'Read this path': 'Bu yolu oku',
+  'Delete my part: {title}': 'Bölümümü sil: {title}',
+  'Delete my part': 'Bölümümü sil',
+  'Enter a title of 1 to 120 characters.': '1 ile 120 karakter arasında bir başlık yaz.',
+  'Write 80 to 3000 characters.': '80 ile 3000 karakter arasında yaz.',
+  'Remove the invalid character from the title.': 'Başlıktaki geçersiz karakteri sil.',
+  'Remove the invalid character from the text.': 'Metindeki geçersiz karakteri sil.',
+  'This part is hidden. You can read its existing continuations below.':
+    'Bu bölüm gizlendi. Yazılmış devamlarını aşağıda okuyabilirsin.',
+  'This part was removed by its author. Existing continuations remain readable.':
+    'Yazarı bu bölümü kaldırdı. Yazılmış devamlar okunabilir.',
+  'This path has reached its final level. Choose an earlier part to write a different branch.':
+    'Bu yol son basamağına ulaştı. Farklı bir dal yazmak için önceki bir bölümü seç.',
+  'This is an ending. Choose an earlier part to explore or write another direction.':
+    'Burası bir son. Başka bir yön keşfetmek ya da yazmak için önceki bir bölümü seç.',
+  'Edit your continuation': 'Devamını düzenle',
+  'This draft belongs to the account that started it. Sign in with that account to continue, or discard the draft.':
+    'Bu taslak, onu başlatan hesaba ait. Sürdürmek için o hesapla giriş yap ya da taslağı sil.',
+  'Discard draft': 'Taslağı sil',
+  'Your text can change only before anyone continues it.':
+    'Metnini yalnızca kimse devamını yazmadan önce değiştirebilirsin.',
+  'Part {depth} of {max}. Your continuation is published as soon as you submit it.':
+    'Bölüm {depth} / {max}. Devamın gönderdiğin anda yayımlanır.',
+  'Editing: {title}': 'Düzenlenen: {title}',
+  'Continuing part {depth}: {title}': 'Sürdürülen bölüm {depth}: {title}',
+  'Continuing the shared opening.': 'Ortak açılışı sürdürüyorsun.',
+  '1 further part can follow this position.': 'Bu noktadan sonra 1 bölüm daha eklenebilir.',
+  '{count} further parts can follow this position.':
+    'Bu noktadan sonra {count} bölüm daha eklenebilir.',
+  'Your draft is still here': 'Taslağın hâlâ burada',
+  'Your text is kept below for copying. You can discard it when you are ready.':
+    'Metnin kopyalayabilmen için aşağıda duruyor. Hazır olduğunda silebilirsin.',
+  'Sign in again if prompted, then explicitly retry this draft.':
+    'İstenirse yeniden giriş yap, sonra bu taslağı tekrar gönder.',
+  'The result of your previous request could not be confirmed. Retry this same draft to safely check whether it was published.':
+    'Önceki isteğinin sonucu doğrulanamadı. Yayımlanıp yayımlanmadığını güvenle görmek için aynı taslağı tekrar gönder.',
+  'The text is held unchanged until the request is resolved.':
+    'İstek sonuçlanana kadar metin değiştirilemez.',
+  'Changes were not confirmed': 'Değişiklikler doğrulanamadı',
+  'Publication was not confirmed': 'Yayımlama doğrulanamadı',
+  '{count} / 120 characters': '{count} / 120 karakter',
+  '{count} / 3000 characters. Write at least 80.':
+    '{count} / 3000 karakter. En az 80 karakter yaz.',
+  'Preview text': 'Metni önizle',
+  'Copy draft': 'Taslağı kopyala',
+  'Plain-text preview': 'Düz metin önizlemesi',
+  'Untitled continuation': 'Başlıksız devam',
+  'Your text will appear here.': 'Metnin burada görünecek.',
+  'An ending': 'Bir son',
+  'Cancel writing': 'Yazmaktan vazgeç',
+  'Retry publishing this draft': 'Bu taslağı tekrar yayımla',
+  'Save my changes': 'Değişikliklerimi kaydet',
+  'Publish continuation': 'Devamı yayımla',
+  'Discard this draft?': 'Bu taslak silinsin mi?',
+  'Your unsaved text and pending retry will be discarded. Copy the draft first if you want to keep it.':
+    'Kaydedilmemiş metnin ve bekleyen denemen silinecek. Saklamak istiyorsan önce taslağı kopyala.',
+  'Keep writing': 'Yazmaya devam et',
+  'Leave this writing position?': 'Bu yazma noktasından ayrılıyor musun?',
+  'Changing stories or parents discards this unsaved draft. Copy it first, or stay here to keep writing.':
+    'Başka bir hikâyeye ya da bölüme geçersen bu taslak silinir. Önce kopyala ya da yazmayı sürdürmek için burada kal.',
+  'Your continuation was published.': 'Devamın yayımlandı.',
+  'Another continuation was added, so this part can no longer be edited.':
+    'Başka bir devam eklendi, bu yüzden bu bölüm artık düzenlenemez.',
+  'This writing position is no longer available.': 'Bu yazma noktası artık kullanılamıyor.',
+  'Draft copied.': 'Taslak kopyalandı.',
+  'Select the text in the fields below and copy it manually.':
+    'Aşağıdaki alanlardaki metni seçip elle kopyala.',
+  'This writing position is unavailable.': 'Bu yazma noktası kullanılamıyor.',
+  'Continuation title': 'Devamın başlığı',
+  'Your continuation': 'Devamın',
+  'This is an ending': 'Bu bir son',
+  'The final level must end the path.': 'Son basamak yolu bitirmek zorunda.',
+  'Readers can explore other branches, but nobody can continue an ending.':
+    'Okurlar başka dalları keşfedebilir ama bir sonu kimse sürdüremez.',
+  'The change was not confirmed. Retry the same action or refresh saved state.':
+    'Değişiklik doğrulanamadı. Aynı işlemi tekrar dene ya da kayıt durumunu yenile.',
+  'Checking saved state...': 'Kayıt durumu kontrol ediliyor...',
+  'Saved state could not be loaded': 'Kayıt durumu yüklenemedi',
+  'A different or now-unavailable position in this story is saved.':
+    'Bu hikâyede başka bir yer ya da artık kullanılamayan bir bölüm kayıtlı.',
+  'This unavailable part cannot be saved as a new position.':
+    'Kullanılamayan bu bölüm yeni yer olarak kaydedilemez.',
+  'Retry save': 'Kaydetmeyi tekrar dene',
+  'Retry removal': 'Kaldırmayı tekrar dene',
+  'Refresh saved state': 'Kayıt durumunu yenile',
+  'Save this position again': 'Bu yeri yeniden kaydet',
+  'Save this position': 'Bu yeri kaydet',
+  'This position is saved.': 'Bu yer kayıtlı.',
+  'Sign in to save a favorite': 'Favorilere eklemek için giriş yap',
+  'Sign in to save your position': 'Yerini kaydetmek için giriş yap',
+  'Favorite saved.': 'Favorilere eklendi.',
+  'Reading position saved.': 'Okuma yerin kaydedildi.',
+  'Story statistics': 'Hikâye istatistikleri',
+  'Hide statistics': 'İstatistikleri gizle',
+  'View statistics': 'İstatistikleri gör',
+  'Loading story statistics...': 'İstatistikler yükleniyor...',
+  'Statistics could not be loaded': 'İstatistikler yüklenemedi',
+  Starts: 'Başlangıç',
+  Completions: 'Tamamlama',
+  'Completion rate': 'Tamamlama oranı',
+  'No reading journeys yet. Draft stories have no starts or completions.':
+    'Henüz okuma yok. Taslak hikâyelerde başlangıç ya da tamamlama olmaz.',
+  'Ending outcomes': 'Ulaşılan sonlar',
+  'Completed journeys': 'Tamamlanan yolculuklar',
+  'No ending outcomes yet': 'Henüz ulaşılan son yok',
+  'Ending counts will appear after endings are added to this story.':
+    'Bu hikâyeye son eklendiğinde sayılar burada görünür.',
+  'Counts include committed reading journeys. Reader identities and private reading paths are never shown.':
+    'Sayılar kaydedilmiş okumaları kapsar. Okurların kimliği ve özel okuma yolları hiçbir zaman gösterilmez.',
+  'Refresh statistics': 'İstatistikleri yenile',
 };

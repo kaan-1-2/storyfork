@@ -23,10 +23,11 @@ import { StoryEditorPage } from './pages/story-editor-page.jsx';
 import { ReaderPage } from './pages/reader-page.jsx';
 import { AdminPage } from './pages/admin-page.jsx';
 import { AdminOpeningEditorPage } from './pages/admin-opening-editor-page.jsx';
-import { CommunityPage } from './pages/community-page.jsx';
-import { CommunityReaderPage } from './pages/community-reader-page.jsx';
+import { CommunityDiscoveryPage } from './pages/community-discovery-page.jsx';
+import { CommunityReadingPage } from './pages/community-reading-page.jsx';
 import { LibraryPage } from './pages/library-page.jsx';
 import { ContributionsPage } from './pages/contributions-page.jsx';
+import { BookmarkAction } from './features/personal/saved-actions.jsx';
 
 function AuthLayout() {
   return (
@@ -48,11 +49,25 @@ const router = createBrowserRouter(
 
         <Route path="stories/:storyId" element={<StoryDetailsPage />} />
 
-        <Route path="community" element={<CommunityPage />} />
+        <Route path="community" element={<CommunityDiscoveryPage />} />
 
-        <Route path="community/:storyId" element={<CommunityReaderPage />} />
+        <Route
+          path="community/:storyId"
+          element={
+            <CommunityReadingPage
+              renderBookmarkAction={(position) => <BookmarkAction position={position} />}
+            />
+          }
+        />
 
-        <Route path="community/:storyId/parts/:partId" element={<CommunityReaderPage />} />
+        <Route
+          path="community/:storyId/parts/:partId"
+          element={
+            <CommunityReadingPage
+              renderBookmarkAction={(position) => <BookmarkAction position={position} />}
+            />
+          }
+        />
 
         <Route path="login" element={<AuthPage />} />
 

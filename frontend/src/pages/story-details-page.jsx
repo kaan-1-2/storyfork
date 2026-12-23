@@ -3,9 +3,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { storiesApi } from '../api/stories.js';
 import { playthroughsApi } from '../api/playthroughs.js';
 import { useAuth } from '../features/auth/auth-context.js';
-import { FavoriteButton } from '../features/library/favorite-button.jsx';
 import { useApiQuery } from '../hooks/use-api-query.js';
 import { ConfirmDialog } from '../components/confirm-dialog.jsx';
+import { FavoriteAction } from '../features/personal/saved-actions.jsx';
 import {
   Alert,
   Button,
@@ -147,8 +147,6 @@ function ReadingActions({ storyId, user }) {
             </Button>
           </>
         )}
-
-        <FavoriteButton storyId={storyId} />
       </div>
 
       <ConfirmDialog
@@ -278,6 +276,9 @@ function StoryDetailsContent({ storyId }) {
             </div>
 
             <div className="border-t border-line pt-5">
+              <div className="mb-5">
+                <FavoriteAction storyId={story.id} />
+              </div>
               <ReadingActions
                 key={`${story.id}:${user?.id || 'guest'}`}
                 storyId={story.id}
