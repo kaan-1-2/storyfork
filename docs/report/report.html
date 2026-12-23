@@ -39,7 +39,7 @@
         </tr>
         <tr>
           <td>Live application</td>
-          <td><span class="todo">[public URL after deployment]</span></td>
+          <td>https://storyfork.onrender.com</td>
         </tr>
         <tr>
           <td>Topic</td>
@@ -62,7 +62,7 @@
           System architecture &middot; Technologies used, and why &middot; Folder structure &middot;
           Deployment
         </p>
-        <div><a href="#s4">4. Frontend Details</a><b>8</b></div>
+        <div><a href="#s4">4. Frontend Details</a><b>9</b></div>
         <p>
           Key pages &middot; Components and state management &middot; Data fetching &middot; The
           reader &middot; Responsive design and accessibility
@@ -73,11 +73,11 @@
           &middot; Middleware and validation &middot; Three problems worth explaining &middot;
           Security
         </p>
-        <div><a href="#s6">6. Database Design</a><b>13</b></div>
+        <div><a href="#s6">6. Database Design</a><b>14</b></div>
         <p>Entity relationship diagram &middot; Tables &middot; Integrity rules</p>
-        <div><a href="#s7">7. Testing</a><b>14</b></div>
+        <div><a href="#s7">7. Testing</a><b>15</b></div>
         <p>Testing approach &middot; Results &middot; Checks by hand &middot; Limits</p>
-        <div><a href="#s8">8. Challenges and Lessons Learned</a><b>15</b></div>
+        <div><a href="#s8">8. Challenges and Lessons Learned</a><b>16</b></div>
         <p>
           Two kinds of story &middot; Requests that compete &middot; Changing a story that people
           have read &middot; Four people, one application &middot; A picture that fits the words
@@ -1068,10 +1068,12 @@ docs/                       API contract, database design, guides</pre>
       The repository contains <code>render.yaml</code>, which describes one web service and one
       PostgreSQL database on Render. The build installs the packages and builds the frontend; the
       start applies new migrations and the demo stories before the server opens. Secrets are set as
-      environment variables.
-      <span class="todo"
-        >[After deployment: public URL, date, and the result of the checks on it.]</span
-      >
+      environment variables. The application is public at
+      <a href="https://storyfork.onrender.com">https://storyfork.onrender.com</a>. We checked it
+      from outside on 23 December 2026: HTTP is redirected to HTTPS, the session cookie is Secure
+      and HttpOnly, a direct link to a story opens, both story lists load, and a sign-in request
+      from a foreign origin is refused. The free server sleeps when nobody uses it, so the first
+      visit can take about a minute.
     </p>
 
     <h2 id="s4">4. Frontend Details</h2>
@@ -2064,8 +2066,8 @@ npm run build              npm run test:e2e</pre>
     <h3>7.4 Limits</h3>
     <p>
       We tested with Chrome only, without a real screen reader, and measured the animation on one
-      kind of computer.
-      <span class="todo">[Add the checks on the public address after deployment.]</span>
+      kind of computer. On the public site we checked pages, search and protection, but the complete
+      journeys run in the test environment.
     </p>
 
     <h2 id="s8">8. Challenges and Lessons Learned</h2>

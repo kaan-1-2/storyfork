@@ -38,6 +38,6 @@ The fourth journey found a real defect when it was first run: the spoken names o
 
 ## Limits
 
-- No public deployment has been tested yet. HTTPS cookies, deep links and restarts must be checked on the public URL.
+- The public site (https://storyfork.onrender.com) was checked from outside without an account: HTTPS redirect, Secure cookie, security headers, deep links, lists, search, and refusal of a foreign origin. Complete journeys and a restart were not tested there.
 - Chrome was the only browser used. Safari and Firefox were not tested.
 - axe-core finds many accessibility problems, but not all. No test with a real screen reader was made.
