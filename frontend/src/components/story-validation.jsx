@@ -3,6 +3,7 @@ import { useRef, useState } from 'react';
 import { storiesApi } from '../api/stories.js';
 import { Alert, Button, Card } from './ui.jsx';
 import { ConfirmDialog } from './confirm-dialog.jsx';
+import { useI18n } from '../i18n/i18n-context.js';
 
 const ISSUE_TITLES = {
   MISSING_START: 'Missing start chapter',
@@ -22,6 +23,7 @@ export function StoryValidation({
   onPublished,
   onBusyChange,
 }) {
+  const { t } = useI18n();
   const { story, chapters, choices } = graph;
 
   const [result, setResult] = useState(null);
@@ -120,8 +122,8 @@ export function StoryValidation({
   if (published) {
     return (
       <Card>
-        <Alert variant="success" title="Story published">
-          Your story is available to readers. Chapters and choices are now locked.
+        <Alert variant="success" title={t('Story published')}>
+          {t('Your story is available to readers. Chapters and choices are now locked.')}
         </Alert>
       </Card>
     );
@@ -129,16 +131,16 @@ export function StoryValidation({
 
   return (
     <Card>
-      <h2 className="font-serif text-2xl text-ink">Story validation</h2>
+      <h2 className="font-serif text-2xl text-ink">{t('Story validation')}</h2>
 
       <p className="mt-2 text-sm leading-relaxed text-muted">
-        Check your story for incomplete paths and structural issues before publishing.
+        {t('Check your story for incomplete paths and structural issues before publishing.')}
       </p>
 
       {requestError && (
         <div className="mt-5">
-          <Alert variant="error" title="Request failed">
-            {requestError}
+          <Alert variant="error" title={t('Request failed')}>
+            {t(requestError)}
           </Alert>
         </div>
       )}
@@ -149,20 +151,23 @@ export function StoryValidation({
           onClick={handleValidate}
           disabled={disabled || busy || confirmOpen}
         >
-          {validating ? 'Validating...' : 'Validate story'}
+          {validating ? t('Validating...') : t('Validate story')}
         </Button>
       </div>
 
       {result && (
         <div className="mt-6" aria-live="polite">
           {result.valid ? (
-            <Alert variant="success" title="Your story is ready to publish">
-              All validation checks passed. No issues were found.
+            <Alert variant="success" title={t('Your story is ready to publish')}>
+              {t('All validation checks passed. No issues were found.')}
             </Alert>
           ) : (
             <div className="space-y-4">
-              <Alert variant="error" title={`${result.issues.length} validation issues found`}>
-                Resolve these issues before publishing.
+              <Alert
+                variant="error"
+                title={t('{count} validation issues found', { count: result.issues.length })}
+              >
+                {t('Resolve these issues before publishing.')}
               </Alert>
 
               <ul className="space-y-3">
@@ -175,10 +180,10 @@ export function StoryValidation({
                       className="rounded-xl border border-line p-4"
                     >
                       <p className="font-semibold text-danger">
-                        {ISSUE_TITLES[issue.code] || issue.code}
+                        {ISSUE_TITLES[issue.code] ? t(ISSUE_TITLES[issue.code]) : issue.code}
                       </p>
 
-                      <p className="mt-2 break-words text-sm text-muted">{issue.message}</p>
+                      <p className="mt-2 break-words text-sm text-muted">{t(issue.message)}</p>
 
                       {chapter && (
                         <Button
@@ -187,7 +192,7 @@ export function StoryValidation({
                           disabled={disabled || busy}
                           onClick={() => onSelectChapter(chapter.id)}
                         >
-                          View chapter: {chapter.title}
+                          {t('View chapter: {title}', { title: chapter.title })}
                         </Button>
                       )}
                     </li>
@@ -205,20 +210,24 @@ export function StoryValidation({
           onClick={openPublishDialog}
           disabled={disabled || busy || confirmOpen || !result?.valid}
         >
-          {publishing ? 'Publishing...' : 'Publish story'}
+          {publishing ? t('Publishing...') : t('Publish story')}
         </Button>
 
         <p className="mt-3 text-sm leading-relaxed text-muted">
-          Published chapters and choices cannot be modified. Story details can still be edited.
+          {t(
+            'Published chapters and choices cannot be modified. Story details can still be edited.',
+          )}
         </p>
       </div>
 
       <ConfirmDialog
         open={confirmOpen}
-        title="Publish this story?"
-        description="Your story will become publicly available. After publication, its chapters, choices and starting chapter cannot be changed."
-        confirmLabel="Publish story"
-        cancelLabel="Keep as draft"
+        title={t('Publish this story?')}
+        description={t(
+          'Your story will become publicly available. After publication, its chapters, choices and starting chapter cannot be changed.',
+        )}
+        confirmLabel={t('Publish story')}
+        cancelLabel={t('Keep as draft')}
         variant="primary"
         pending={publishing}
         onConfirm={handlePublish}

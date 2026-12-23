@@ -18,6 +18,8 @@ import {
   EmptyState,
   ErrorState,
 } from '../components/ui.jsx';
+import { useI18n } from '../i18n/i18n-context.js';
+import { getLocale } from '../i18n/translate.js';
 
 const PAGE_SIZE = 12;
 
@@ -44,12 +46,13 @@ function formatDate(value) {
     return null;
   }
 
-  return new Intl.DateTimeFormat('en-US', {
+  return new Intl.DateTimeFormat(getLocale(), {
     dateStyle: 'medium',
   }).format(date);
 }
 
 function AuthorStoryCard({ story, genres, covers, onDelete, onEdit }) {
+  const { t } = useI18n();
   const genre = genres.find((item) => item.key === story.genre);
 
   const cover = covers.find((item) => item.key === story.coverKey);
@@ -90,12 +93,12 @@ function AuthorStoryCard({ story, genres, covers, onDelete, onEdit }) {
           </h2>
 
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
-            <span>{genre?.label || story.genre}</span>
+            <span>{genre ? t(genre.label) : story.genre}</span>
 
             {updatedDate && (
               <>
                 <span aria-hidden="true">{'\u00b7'}</span>
-                <span>Updated {updatedDate}</span>
+                <span>{t('Updated {date}', { date: updatedDate })}</span>
               </>
             )}
           </div>
@@ -106,7 +109,7 @@ function AuthorStoryCard({ story, genres, covers, onDelete, onEdit }) {
 
           {published && (
             <p className="mt-3 text-sm text-muted">
-              Published story content is locked. Story details can still be edited.
+              {t('Published story content is locked. Story details can still be edited.')}
             </p>
           )}
         </div>
@@ -114,20 +117,20 @@ function AuthorStoryCard({ story, genres, covers, onDelete, onEdit }) {
 
       <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-5">
         <ButtonLink to={`/editor/${storyId}`}>
-          {published ? 'View editor' : 'Open editor'}
+          {published ? t('View editor') : t('Open editor')}
         </ButtonLink>
 
         <Button
           variant="secondary"
           onClick={() => onEdit(story)}
-          aria-label={`Edit details of ${story.title}`}
+          aria-label={t('Edit details of {title}', { title: story.title })}
         >
-          Edit details
+          {t('Edit details')}
         </Button>
 
         {published && (
           <ButtonLink to={`/stories/${storyId}`} variant="secondary">
-            View story
+            {t('View story')}
           </ButtonLink>
         )}
 
@@ -135,9 +138,9 @@ function AuthorStoryCard({ story, genres, covers, onDelete, onEdit }) {
           <Button
             variant="danger"
             onClick={() => onDelete(story)}
-            aria-label={`Delete ${story.title}`}
+            aria-label={t('Delete {title}', { title: story.title })}
           >
-            Delete story
+            {t('Delete story')}
           </Button>
         </div>
       </div>
@@ -146,6 +149,7 @@ function AuthorStoryCard({ story, genres, covers, onDelete, onEdit }) {
 }
 
 export function MyStoriesPage() {
+  const { t } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [formMode, setFormMode] = useState(null);
@@ -270,14 +274,14 @@ export function MyStoriesPage() {
   function handleStorySaved(savedStory) {
     const creating = formMode === 'create';
 
-    const savedTitle = savedStory?.title || editingStory?.title || 'Your story';
+    const savedTitle = savedStory?.title || editingStory?.title || t('Your story');
 
     closeForm();
 
     setSuccessMessage(
       creating
-        ? `"${savedTitle}" was created successfully.`
-        : `"${savedTitle}" was updated successfully.`,
+        ? t('"{title}" was created successfully.', { title: savedTitle })
+        : t('"{title}" was updated successfully.', { title: savedTitle }),
     );
 
     if (creating) {
@@ -322,7 +326,7 @@ export function MyStoriesPage() {
 
       setSelectedStory(null);
 
-      setSuccessMessage(`"${story.title}" was deleted successfully.`);
+      setSuccessMessage(t('"{title}" was deleted successfully.', { title: story.title }));
 
       storiesQuery.retry();
     } catch (requestError) {
@@ -336,9 +340,11 @@ export function MyStoriesPage() {
   return (
     <div className="page-width py-10 sm:py-16">
       <PageHeader
-        eyebrow="Your writing space"
-        title="My stories"
-        description="Manage your drafts and published adventures. Every great story starts with a single choice."
+        eyebrow={t('Your writing space')}
+        title={t('My stories')}
+        description={t(
+          'Manage your drafts and published adventures. Every great story starts with a single choice.',
+        )}
         actions={
           !formMode && (
             <Button
@@ -347,7 +353,7 @@ export function MyStoriesPage() {
                 catalogueQuery.loading || Boolean(catalogueQuery.error) || !catalogueQuery.data
               }
             >
-              + Create story
+              + {t('Create story')}
             </Button>
           )
         }
@@ -355,7 +361,7 @@ export function MyStoriesPage() {
 
       {successMessage && (
         <div className="mb-6">
-          <Alert variant="success">{successMessage}</Alert>
+          <Alert variant="success">{t(successMessage)}</Alert>
         </div>
       )}
 
@@ -371,17 +377,17 @@ export function MyStoriesPage() {
       ) : (
         <>
           <section className="mb-8 rounded-2xl border border-line bg-lilac p-5 sm:p-6">
-            <h2 className="font-serif text-2xl text-ink">Start a new adventure</h2>
+            <h2 className="font-serif text-2xl text-ink">{t('Start a new adventure')}</h2>
 
             <p className="mt-2 leading-relaxed text-muted">
-              Create a branching story and let readers discover different paths and endings.
+              {t('Create a branching story and let readers discover different paths and endings.')}
             </p>
           </section>
 
           <div
             className="mb-8 flex flex-wrap gap-3"
             role="group"
-            aria-label="Filter stories by status"
+            aria-label={t('Filter stories by status')}
           >
             {STATUS_FILTERS.map((filter) => (
               <Button
@@ -390,7 +396,7 @@ export function MyStoriesPage() {
                 aria-pressed={status === filter.value}
                 onClick={() => changeStatus(filter.value)}
               >
-                {filter.label}
+                {t(filter.label)}
               </Button>
             ))}
           </div>
@@ -399,51 +405,53 @@ export function MyStoriesPage() {
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <h2 id="my-stories-title" className="font-serif text-2xl text-ink">
                 {status === 'draft'
-                  ? 'Your drafts'
+                  ? t('Your drafts')
                   : status === 'published'
-                    ? 'Published stories'
-                    : 'Your stories'}
+                    ? t('Published stories')
+                    : t('Your stories')}
               </h2>
 
               <p className="text-sm text-muted" aria-live="polite">
                 {!loading &&
                   !error &&
                   pagination &&
-                  `${pagination.total} ${pagination.total === 1 ? 'story' : 'stories'}`}
+                  (pagination.total === 1
+                    ? t('1 story')
+                    : t('{count} stories', { count: pagination.total }))}
               </p>
             </div>
 
             {loading ? (
-              <LoadingState message="Loading your stories..." />
+              <LoadingState message={t('Loading your stories...')} />
             ) : error ? (
               <ErrorState
-                title="Your stories could not be loaded"
+                title={t('Your stories could not be loaded')}
                 message={error.message}
                 onRetry={retry}
               />
             ) : pagination && page > Math.max(1, pagination.totalPages) ? (
-              <LoadingState message="Finding the available page..." />
+              <LoadingState message={t('Finding the available page...')} />
             ) : stories.length === 0 ? (
               <EmptyState
                 title={
                   status === 'draft'
-                    ? 'No drafts yet'
+                    ? t('No drafts yet')
                     : status === 'published'
-                      ? 'No published stories yet'
-                      : 'Your writing journey starts here'
+                      ? t('No published stories yet')
+                      : t('Your writing journey starts here')
                 }
                 description={
                   status
-                    ? 'There are no stories with this status.'
-                    : 'Your stories will appear here once you create them.'
+                    ? t('There are no stories with this status.')
+                    : t('Your stories will appear here once you create them.')
                 }
                 action={
                   status === 'published' ? (
                     <Button variant="secondary" onClick={() => changeStatus('')}>
-                      View all stories
+                      {t('View all stories')}
                     </Button>
                   ) : (
-                    <Button onClick={openCreateForm}>Create your first story</Button>
+                    <Button onClick={openCreateForm}>{t('Create your first story')}</Button>
                   )
                 }
               />
@@ -479,18 +487,23 @@ export function MyStoriesPage() {
 
       <ConfirmDialog
         open={Boolean(selectedStory)}
-        title="Delete this story?"
+        title={t('Delete this story?')}
         description={
           selectedStory
-            ? `"${selectedStory.title}" will be removed from your stories. ${
+            ? [
+                t('"{title}" will be removed from your stories.', { title: selectedStory.title }),
                 selectedStory.status === 'published'
-                  ? 'It will also become unavailable to readers. '
-                  : ''
-              }This action cannot be undone.${deleteError ? ` ${deleteError}` : ''}`
+                  ? t('It will also become unavailable to readers.')
+                  : '',
+                t('This action cannot be undone.'),
+                deleteError ? t(deleteError) : '',
+              ]
+                .filter(Boolean)
+                .join(' ')
             : undefined
         }
-        confirmLabel="Delete story"
-        cancelLabel="Keep story"
+        confirmLabel={t('Delete story')}
+        cancelLabel={t('Keep story')}
         variant="danger"
         pending={deleting}
         onConfirm={confirmDelete}

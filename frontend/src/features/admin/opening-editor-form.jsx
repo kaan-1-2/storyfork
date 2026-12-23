@@ -7,6 +7,7 @@ import { ConfirmDialog } from '../../components/confirm-dialog.jsx';
 import { SelectField, TextAreaField, TextField } from '../../components/forms.jsx';
 import { Alert, Button, ButtonLink, Card, PageHeader, StatusBadge } from '../../components/ui.jsx';
 import { changedFields, hasUnsavedWork, keepRejectedText, toForm } from './opening-editor-state.js';
+import { useI18n } from '../../i18n/i18n-context.js';
 
 // Counts characters the same way as the backend (Unicode code points after trimming).
 function length(value) {
@@ -14,6 +15,7 @@ function length(value) {
 }
 
 export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
   const creating = !opening;
@@ -124,7 +126,7 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
           to: `/admin/openings/${encodeURIComponent(created.id)}`,
           options: {
             replace: true,
-            state: { notice: `"${created.title}" was saved as a draft.` },
+            state: { notice: t('"{title}" was saved as a draft.', { title: created.title }) },
           },
         });
 
@@ -195,12 +197,14 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
       if (dialog === 'publish') {
         acceptServerCopy(await adminApi.publishOpening(current.id));
         setDialog(null);
-        setSuccessMessage(`"${current.title}" was published. Readers can now find it.`);
+        setSuccessMessage(
+          t('"{title}" was published. Readers can now find it.', { title: current.title }),
+        );
       } else {
         await adminApi.deleteOpening(current.id);
         setExit({
           to: '/admin',
-          options: { state: { notice: `"${current.title}" was deleted.` } },
+          options: { state: { notice: t('"{title}" was deleted.', { title: current.title }) } },
         });
       }
     } catch (error) {
@@ -219,17 +223,17 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
     navigation.proceed?.();
   }
 
-  const genreOptions = genres.map((item) => ({ value: item.key, label: item.label }));
+  const genreOptions = genres.map((item) => ({ value: item.key, label: t(item.label) }));
 
   return (
     <>
       <PageHeader
-        eyebrow="Official opening"
-        title={creating ? 'New opening' : current.title}
+        eyebrow={t('Official opening')}
+        title={creating ? t('New opening') : current.title}
         description={
           creating
-            ? 'Write the first part of a community story. It stays private until you publish it.'
-            : 'Edit the opening that members continue.'
+            ? t('Write the first part of a community story. It stays private until you publish it.')
+            : t('Edit the opening that members continue.')
         }
         actions={
           !creating && (
@@ -243,34 +247,40 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
       />
 
       <div className="space-y-4">
-        {successMessage && <Alert variant="success">{successMessage}</Alert>}
+        {successMessage && <Alert variant="success">{t(successMessage)}</Alert>}
 
         {!creating && draft && (
-          <Alert variant="info" title="Draft">
-            Only administrators can see this opening until you publish it.
+          <Alert variant="info" title={t('Draft')}>
+            {t('Only administrators can see this opening until you publish it.')}
           </Alert>
         )}
 
         {current?.hiddenAt && (
-          <Alert variant="warning" title="Hidden by moderation">
-            {current.moderationReason ? `Reason: ${current.moderationReason}. ` : ''}Readers cannot
-            see this opening until it is unhidden in the Moderation tab.
+          <Alert variant="warning" title={t('Hidden by moderation')}>
+            {current.moderationReason
+              ? `${t('Reason: {reason}', { reason: current.moderationReason })}. `
+              : ''}
+            {t('Readers cannot see this opening until it is unhidden in the Moderation tab.')}
           </Alert>
         )}
 
         {bodyLocked && (
-          <Alert variant="info" title="Opening text is locked">
+          <Alert variant="info" title={t('Opening text is locked')}>
             {lockedByServer
-              ? 'A member contributed while you were editing, so the opening text can no longer change. Your unsaved version is kept below the opening text until you discard it.'
-              : 'Members have already continued this opening, so its text can no longer change. You can still edit the title, description, genre, and cover.'}
+              ? t(
+                  'A member contributed while you were editing, so the opening text can no longer change. Your unsaved version is kept below the opening text until you discard it.',
+                )
+              : t(
+                  'Members have already continued this opening, so its text can no longer change. You can still edit the title, description, genre, and cover.',
+                )}
           </Alert>
         )}
 
-        {isDirty && <Alert variant="warning">You have unsaved changes.</Alert>}
+        {isDirty && <Alert variant="warning">{t('You have unsaved changes.')}</Alert>}
 
         {requestError && (
-          <Alert variant="error" title="The opening could not be saved">
-            {requestError}
+          <Alert variant="error" title={t('The opening could not be saved')}>
+            {t(requestError)}
           </Alert>
         )}
       </div>
@@ -280,7 +290,7 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
           <TextField
             label="Title"
             name="title"
-            placeholder="The Lighthouse Keeper"
+            placeholder={t('The Lighthouse Keeper')}
             value={values.title}
             onChange={setField('title')}
             maxLength={120}
@@ -293,7 +303,7 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
           <TextAreaField
             label="Description"
             name="description"
-            placeholder="A lighthouse keeper hears a knock that should be impossible."
+            placeholder={t('A lighthouse keeper hears a knock that should be impossible.')}
             value={values.description}
             onChange={setField('description')}
             rows={3}
@@ -307,7 +317,7 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
           <SelectField
             label="Genre"
             name="genre"
-            placeholder="Select a genre"
+            placeholder={t('Select a genre')}
             options={genreOptions}
             value={values.genre}
             onChange={setField('genre')}
@@ -317,16 +327,20 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
           />
 
           <fieldset disabled={pending}>
-            <legend className="font-semibold text-ink">Cover</legend>
+            <legend className="font-semibold text-ink">{t('Cover')}</legend>
 
-            <p className="mt-2 text-sm text-muted">Optional. Choose one from the catalogue.</p>
+            <p className="mt-2 text-sm text-muted">
+              {t('Optional. Choose one from the catalogue.')}
+            </p>
 
             <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
               {[{ key: '', label: 'Default cover', url: null }, ...covers].map((cover) => (
                 <label
                   key={cover.key}
                   className={`relative cursor-pointer rounded-xl border-2 p-2 transition focus-within:ring-2 focus-within:ring-plum ${
-                    values.coverKey === cover.key ? 'border-plum bg-lilac' : 'border-line bg-white'
+                    values.coverKey === cover.key
+                      ? 'border-plum bg-lilac'
+                      : 'border-line bg-surface'
                   }`}
                 >
                   <input
@@ -354,7 +368,7 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
                   )}
 
                   <span className="mt-2 block text-center text-sm font-medium text-ink">
-                    {cover.label}
+                    {t(cover.label)}
                   </span>
                 </label>
               ))}
@@ -362,7 +376,7 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
 
             {errors.coverKey && (
               <p role="alert" className="mt-2 text-sm text-danger">
-                {errors.coverKey}
+                {t(errors.coverKey)}
               </p>
             )}
           </fieldset>
@@ -370,7 +384,9 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
           <TextAreaField
             label="Opening text"
             name="openingBody"
-            placeholder="The lamp went dark at midnight, and for the first time in forty years..."
+            placeholder={t(
+              'The lamp went dark at midnight, and for the first time in forty years...',
+            )}
             value={values.openingBody}
             onChange={setField('openingBody')}
             rows={14}
@@ -393,12 +409,13 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
               className="space-y-3 rounded-xl border border-amber-700 bg-amber-50 p-4"
             >
               <h3 id="rejected-text-title" className="font-semibold text-amber-950">
-                Your unsaved opening text
+                {t('Your unsaved opening text')}
               </h3>
 
               <p className="text-sm leading-relaxed text-amber-950">
-                It could not be saved because the opening is now locked. Copy it if you want to keep
-                it. It stays here until you discard it.
+                {t(
+                  'It could not be saved because the opening is now locked. Copy it if you want to keep it. It stays here until you discard it.',
+                )}
               </p>
 
               <TextAreaField
@@ -412,17 +429,17 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
 
               <div className="flex flex-wrap gap-3">
                 <Button variant="secondary" onClick={copyRejectedText}>
-                  {copyState === 'copied' ? 'Copied' : 'Copy text'}
+                  {copyState === 'copied' ? t('Copied') : t('Copy text')}
                 </Button>
 
                 <Button variant="danger" onClick={discardRejectedText}>
-                  Discard my text
+                  {t('Discard my text')}
                 </Button>
               </div>
 
               {copyState === 'failed' && (
                 <p role="alert" className="text-sm font-medium text-danger">
-                  Copying is not available here. Select the text above and copy it manually.
+                  {t('Copying is not available here. Select the text above and copy it manually.')}
                 </p>
               )}
             </section>
@@ -430,11 +447,11 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
 
           <div className="flex flex-wrap justify-end gap-3 border-t border-line pt-6">
             <ButtonLink to="/admin" variant="secondary">
-              Cancel
+              {t('Cancel')}
             </ButtonLink>
 
             <Button type="submit" disabled={pending}>
-              {pending ? 'Saving...' : creating ? 'Save draft' : 'Save changes'}
+              {pending ? t('Saving...') : creating ? t('Save draft') : t('Save changes')}
             </Button>
           </div>
         </form>
@@ -442,17 +459,21 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
 
       {!creating && (
         <Card className="mt-6">
-          <h2 className="font-serif text-2xl text-ink">Publish or delete</h2>
+          <h2 className="font-serif text-2xl text-ink">{t('Publish or delete')}</h2>
 
           <p className="mt-2 leading-relaxed text-muted">
             {draft
-              ? 'Publishing makes this opening public and lets members continue it. It cannot be undone.'
-              : 'This opening is published. Deleting it removes it and its continuations for everyone.'}
+              ? t(
+                  'Publishing makes this opening public and lets members continue it. It cannot be undone.',
+                )
+              : t(
+                  'This opening is published. Deleting it removes it and its continuations for everyone.',
+                )}
           </p>
 
           {draft && isDirty && (
             <p className="mt-3 text-sm font-medium text-amber-900">
-              Save your changes before publishing.
+              {t('Save your changes before publishing.')}
             </p>
           )}
 
@@ -463,12 +484,12 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
                 disabled={pending || isDirty}
                 className={isDirty && !pending ? 'disabled:cursor-not-allowed' : ''}
               >
-                Publish opening
+                {t('Publish opening')}
               </Button>
             )}
 
             <Button variant="danger" onClick={() => openDialog('delete')} disabled={pending}>
-              Delete opening
+              {t('Delete opening')}
             </Button>
           </div>
         </Card>
@@ -476,10 +497,18 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
 
       <ConfirmDialog
         open={dialog === 'publish'}
-        title="Publish this opening?"
-        description={`"${current?.title ?? ''}" will become visible to every reader, and members will be able to continue it. Publishing cannot be undone.${dialogError ? ` ${dialogError}` : ''}`}
-        confirmLabel="Publish opening"
-        cancelLabel="Not yet"
+        title={t('Publish this opening?')}
+        description={[
+          t(
+            '"{title}" will become visible to every reader, and members will be able to continue it. Publishing cannot be undone.',
+            { title: current?.title ?? '' },
+          ),
+          dialogError ? t(dialogError) : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        confirmLabel={t('Publish opening')}
+        cancelLabel={t('Not yet')}
         variant="primary"
         pending={pending}
         onConfirm={confirmDialog}
@@ -488,10 +517,18 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
 
       <ConfirmDialog
         open={dialog === 'delete'}
-        title="Delete this opening?"
-        description={`"${current?.title ?? ''}" will be removed for everyone, and its continuations will no longer be readable. This action cannot be undone.${dialogError ? ` ${dialogError}` : ''}`}
-        confirmLabel="Delete opening"
-        cancelLabel="Keep opening"
+        title={t('Delete this opening?')}
+        description={[
+          t(
+            '"{title}" will be removed for everyone, and its continuations will no longer be readable. This action cannot be undone.',
+            { title: current?.title ?? '' },
+          ),
+          dialogError ? t(dialogError) : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        confirmLabel={t('Delete opening')}
+        cancelLabel={t('Keep opening')}
         variant="danger"
         pending={pending}
         onConfirm={confirmDialog}
@@ -500,10 +537,10 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
 
       <ConfirmDialog
         open={navigation.blocked}
-        title="Discard unsaved changes?"
-        description="Your unsaved changes will be lost if you leave this page."
-        confirmLabel="Discard changes"
-        cancelLabel="Keep editing"
+        title={t('Discard unsaved changes?')}
+        description={t('Your unsaved changes will be lost if you leave this page.')}
+        confirmLabel={t('Discard changes')}
+        cancelLabel={t('Keep editing')}
         variant="danger"
         pending={pending}
         onConfirm={discardChanges}

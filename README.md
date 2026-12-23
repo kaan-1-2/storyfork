@@ -7,7 +7,7 @@ StoryFork is a full-stack interactive storytelling platform with two complementa
 
 ## Project status
 
-The SF-01 foundation supplies a runnable React/Express shell, database-aware health endpoint, bundled genre/cover catalogue, baseline PostgreSQL schema, repeatable demo seed, automated checks, and CI. SF-02 adds registration, shared member/admin login, PostgreSQL-backed sessions, logout, protected routes, and a read-only account screen. Story authoring/reading, collaborative continuations, and personal library features remain tracked by the following issues. An issue is complete only after its acceptance criteria have been verified and its pull request has been reviewed and merged.
+The SF-01 foundation supplies a runnable React/Express shell, database-aware health endpoint, bundled genre/cover catalogue, baseline PostgreSQL schema, repeatable demo seed, automated checks, and CI. SF-02 adds registration, shared member/admin login, PostgreSQL-backed sessions, logout, protected routes, and a read-only account screen. SF-03 to SF-05 add branching authoring, reading, progress, and statistics; SF-06 and SF-07 add official openings, moderation, and the continuation API. SF-08 adds the community reading and writing screens, SF-09 adds favorites, bookmarks, the library, and contributions, and an ending of a branching story can now open a community story where readers write what happens next. The demo seed ships three branching stories in English and Turkish: _The Bell at Dusk_ (61 chapters, 13 endings), _Lever Nineteen_ (42 chapters, 7 endings), and _Eleven Minutes of Dark_ (45 chapters, 7 endings). Every ending is at least 15 choices away from the opening. A short transition after each choice (`frontend/src/features/reader/transitions.js`) carries the reader into the next chapter. The reader plays it like a small game: WebGL scenes, a soundtrack synthesised in the browser, playable moments, candles, and collectible echo shards. Game progress is kept in the browser only. An issue is complete only after its acceptance criteria have been verified and its pull request has been reviewed and merged.
 
 Track implementation in the [twelve GitHub issues](https://github.com/kaan-1-2/storyfork/issues). Begin with [SF-01: Runnable Foundation](https://github.com/kaan-1-2/storyfork/issues/1), then follow the dependency table in the backlog.
 
@@ -60,7 +60,7 @@ npm run db:seed:demo
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173`; the backend listens on port 3000. The Connection page calls the real API and database. Reading and writing routes are explicitly marked as coming soon until their feature issues are implemented.
+Open `http://127.0.0.1:5173`; the backend listens on port 3000. The Connection page calls the real API and database. All reading and writing routes are implemented.
 
 Use [the authentication guide](docs/authentication.md) for session/client/middleware integration, rate limits, and the shared member/admin sign-in flow. The seed's account emails are documented in the setup guide; passwords come only from your untracked environment.
 

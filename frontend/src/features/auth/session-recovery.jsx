@@ -3,9 +3,11 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './auth-context.js';
 import { AuthForm } from './auth-form.jsx';
 import { safeReturnPath } from '../../api/return-path.js';
+import { useI18n } from '../../i18n/i18n-context.js';
 
 export function SessionRecovery() {
   const auth = useAuth();
+  const { t } = useI18n();
   const dialog = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
@@ -55,18 +57,21 @@ export function SessionRecovery() {
         className="auth-card session-dialog"
         onKeyDown={trap}
       >
-        <p className="eyebrow">Your words are still here</p>
+        <p className="eyebrow">{t('Your words are still here')}</p>
         <h2 id="session-heading" className="mt-3 font-serif text-3xl">
-          Sign in to continue.
+          {t('Sign in to continue.')}
         </h2>
         <p id="session-description" className="mt-4 text-muted">
-          Your session expired. Sign in with the same account to keep working. Your previous action
-          will not be submitted automatically.
+          {t(
+            'Your session expired. Sign in with the same account to keep working. Your previous action will not be submitted automatically.',
+          )}
         </p>
         <AuthForm fixedEmail={auth.lastUser?.email} />
-        <p className="mt-5 text-xs text-muted">Leaving this page discards any unsaved text.</p>
+        <p className="mt-5 text-xs text-muted">
+          {t('Leaving this page discards any unsaved text.')}
+        </p>
         <button className="button button-secondary mt-3 w-full" onClick={leave}>
-          Leave this page
+          {t('Leave this page')}
         </button>
       </section>
     </div>

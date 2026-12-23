@@ -103,7 +103,7 @@ function get(path) {
 test('public list returns published openings with author and available part counts', async () => {
   const response = await get('/community-stories').expect(200);
 
-  assert.equal(response.body.pagination.total, 2);
+  assert.equal(response.body.pagination.total, 5);
   assert.equal(response.body.pagination.page, 1);
   assert.equal(response.body.pagination.pageSize, 12);
 
@@ -132,7 +132,7 @@ test('search is case-insensitive title matching and genre filters the list', asy
 
   assert.deepEqual(
     fantasy.body.data.map((item) => item.id),
-    [demoIds.forestOpening],
+    [demoIds.forestOpening, demoIds.roadOpening],
   );
 });
 
@@ -141,14 +141,20 @@ test('title sort and pagination are stable', async () => {
 
   assert.deepEqual(
     sorted.body.data.map((item) => item.title),
-    ['The Last Train at 03:17', 'The Map That Remembered'],
+    [
+      'Inside the Library Book',
+      'The Last Train at 03:17',
+      'The Map That Remembered',
+      'The Second Bell',
+      'The Unwritten Road',
+    ],
   );
 
   const secondPage = await get('/community-stories?sort=title&page=2&pageSize=1').expect(200);
 
   assert.equal(secondPage.body.data.length, 1);
-  assert.equal(secondPage.body.data[0].title, 'The Map That Remembered');
-  assert.equal(secondPage.body.pagination.totalPages, 2);
+  assert.equal(secondPage.body.data[0].title, 'The Last Train at 03:17');
+  assert.equal(secondPage.body.pagination.totalPages, 5);
 
   const beyond = await get('/community-stories?page=9').expect(200);
 

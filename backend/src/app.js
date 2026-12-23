@@ -7,6 +7,7 @@ import { foundationRoutes } from './routes/foundation.js';
 import { branchingRoutes } from './routes/branching.js';
 import { communityRoutes } from './routes/community.js';
 import { communityAdminRoutes } from './routes/community-admin.js';
+import { personalRoutes } from './routes/personal.js';
 import { requestContext, rejectSafeMethodBodies } from './middleware/request-context.js';
 import { notFound, errorHandler } from './middleware/errors.js';
 import { createAuthentication } from './authentication.js';
@@ -44,6 +45,7 @@ export function createApp({
 
   if (featureRoutes.length) api.use(...featureRoutes);
 
+  api.use(personalRoutes(pool));
   api.use(branchingRoutes(pool));
   api.use(communityRoutes(pool));
   api.use(communityAdminRoutes(pool));

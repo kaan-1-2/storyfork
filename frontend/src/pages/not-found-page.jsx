@@ -1,6 +1,8 @@
 import { ButtonLink, Card } from '../components/ui.jsx';
+import { useI18n } from '../i18n/i18n-context.js';
 
 export function NotFoundPage() {
+  const { t } = useI18n();
   return (
     <section className="page-width py-16 sm:py-24">
       <Card className="mx-auto max-w-2xl text-center">
@@ -8,19 +10,19 @@ export function NotFoundPage() {
           404
         </div>
 
-        <p className="eyebrow mt-5">Page not found</p>
+        <p className="eyebrow mt-5">{t('Page not found')}</p>
 
-        <h1 className="mt-4 font-serif text-4xl text-ink">This path ends here.</h1>
+        <h1 className="mt-4 font-serif text-4xl text-ink">{t('This path ends here.')}</h1>
 
         <p className="mx-auto mt-5 max-w-md leading-relaxed text-muted">
-          The page you are looking for may have moved. There is always another way back.
+          {t('The page you are looking for may have moved. There is always another way back.')}
         </p>
 
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <ButtonLink to="/">Return home</ButtonLink>
+          <ButtonLink to="/">{t('Return home')}</ButtonLink>
 
           <ButtonLink to="/stories" variant="secondary">
-            Explore stories
+            {t('Explore stories')}
           </ButtonLink>
         </div>
       </Card>

@@ -6,25 +6,24 @@ export const genres = [
   { key: 'slice-of-life', label: 'Slice of life' },
 ];
 
+const attribution = 'Original StoryFork artwork, rendered from its own scenes.';
+
 export const covers = [
   {
     key: 'midnight-station',
     label: 'Midnight Station',
-    url: '/covers/midnight-station.svg',
-    attribution: 'Original StoryFork vector artwork.',
+    url: '/covers/midnight-station.jpg',
+    attribution,
   },
-  {
-    key: 'paper-forest',
-    label: 'The Paper Forest',
-    url: '/covers/paper-forest.svg',
-    attribution: 'Original StoryFork vector artwork.',
-  },
-  {
-    key: 'distant-orbit',
-    label: 'Distant Orbit',
-    url: '/covers/distant-orbit.svg',
-    attribution: 'Original StoryFork vector artwork.',
-  },
+  { key: 'paper-forest', label: 'The Paper Forest', url: '/covers/paper-forest.jpg', attribution },
+  { key: 'distant-orbit', label: 'Distant Orbit', url: '/covers/distant-orbit.jpg', attribution },
+  { key: 'paper-wolf', label: 'The Paper Wolf', url: '/covers/paper-wolf.jpg', attribution },
+  { key: 'dusk-village', label: 'Village at Dusk', url: '/covers/dusk-village.jpg', attribution },
+  { key: 'lighthouse', label: 'The Lighthouse', url: '/covers/lighthouse.jpg', attribution },
+  { key: 'clock-tower', label: 'The Clock Tower', url: '/covers/clock-tower.jpg', attribution },
+  { key: 'river-of-ink', label: 'The River of Ink', url: '/covers/river-of-ink.jpg', attribution },
+  { key: 'open-book', label: 'The Open Book', url: '/covers/open-book.jpg', attribution },
+  { key: 'quiet-dawn', label: 'Quiet Dawn', url: '/covers/quiet-dawn.jpg', attribution },
 ];
 
 export function isGenre(key) {

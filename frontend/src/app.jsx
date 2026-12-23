@@ -9,7 +9,6 @@ import {
 import { Layout } from './components/layout.jsx';
 import { HomePage } from './pages/home-page.jsx';
 import { StatusPage } from './pages/status-page.jsx';
-import { ComingSoonPage } from './pages/coming-soon-page.jsx';
 import { NotFoundPage } from './pages/not-found-page.jsx';
 
 import { AuthProvider } from './features/auth/auth-provider.jsx';
@@ -24,6 +23,10 @@ import { StoryEditorPage } from './pages/story-editor-page.jsx';
 import { ReaderPage } from './pages/reader-page.jsx';
 import { AdminPage } from './pages/admin-page.jsx';
 import { AdminOpeningEditorPage } from './pages/admin-opening-editor-page.jsx';
+import { CommunityPage } from './pages/community-page.jsx';
+import { CommunityReaderPage } from './pages/community-reader-page.jsx';
+import { LibraryPage } from './pages/library-page.jsx';
+import { ContributionsPage } from './pages/contributions-page.jsx';
 
 function AuthLayout() {
   return (
@@ -45,9 +48,11 @@ const router = createBrowserRouter(
 
         <Route path="stories/:storyId" element={<StoryDetailsPage />} />
 
-        <Route path="community" element={<ComingSoonPage />} />
+        <Route path="community" element={<CommunityPage />} />
 
-        <Route path="community/:storyId" element={<ComingSoonPage />} />
+        <Route path="community/:storyId" element={<CommunityReaderPage />} />
+
+        <Route path="community/:storyId/parts/:partId" element={<CommunityReaderPage />} />
 
         <Route path="login" element={<AuthPage />} />
 
@@ -62,9 +67,9 @@ const router = createBrowserRouter(
 
           <Route path="read/:playthroughId" element={<ReaderPage />} />
 
-          <Route path="library" element={<ComingSoonPage />} />
+          <Route path="library" element={<LibraryPage />} />
 
-          <Route path="contributions" element={<ComingSoonPage />} />
+          <Route path="contributions" element={<ContributionsPage />} />
         </Route>
 
         <Route element={<ProtectedRoute admin />}>

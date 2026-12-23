@@ -16,6 +16,8 @@ import {
   LoadingState,
   StatusBadge,
 } from '../../components/ui.jsx';
+import { useI18n } from '../../i18n/i18n-context.js';
+import { getLocale } from '../../i18n/translate.js';
 
 const PAGE_SIZE = 12;
 
@@ -38,17 +40,19 @@ function formatDate(value) {
 
   if (Number.isNaN(date.getTime())) return null;
 
-  return new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(date);
+  return new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium' }).format(date);
 }
 
 function OpeningCard({ opening, genres, covers, onPublish, onDelete }) {
+  const { t } = useI18n();
   const genre = genres.find((item) => item.key === opening.genre);
   const cover = covers.find((item) => item.key === opening.coverKey);
   const updatedDate = formatDate(opening.updatedAt);
   const draft = opening.status === 'draft';
-  const continuations = `${opening.partCount} ${
-    opening.partCount === 1 ? 'continuation' : 'continuations'
-  }`;
+  const continuations =
+    opening.partCount === 1
+      ? t('1 continuation')
+      : t('{count} continuations', { count: opening.partCount });
 
   return (
     <Card>
@@ -86,7 +90,7 @@ function OpeningCard({ opening, genres, covers, onPublish, onDelete }) {
           </h3>
 
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
-            <span>{genre?.label || opening.genre}</span>
+            <span>{genre ? t(genre.label) : opening.genre}</span>
 
             {!draft && (
               <>
@@ -98,7 +102,7 @@ function OpeningCard({ opening, genres, covers, onPublish, onDelete }) {
             {updatedDate && (
               <>
                 <span aria-hidden="true">{'\u00b7'}</span>
-                <span>Updated {updatedDate}</span>
+                <span>{t('Updated {date}', { date: updatedDate })}</span>
               </>
             )}
           </div>
@@ -109,21 +113,24 @@ function OpeningCard({ opening, genres, covers, onPublish, onDelete }) {
 
           {draft && (
             <p className="mt-3 text-sm text-muted">
-              Drafts are private. Publish this opening when it is ready for readers.
+              {t('Drafts are private. Publish this opening when it is ready for readers.')}
             </p>
           )}
 
           {opening.hiddenAt && (
             <p className="mt-3 break-words text-sm text-danger">
-              Hidden by moderation{opening.moderationReason ? `: ${opening.moderationReason}` : ''}.
-              Readers cannot see it until it is unhidden in the Moderation tab.
+              {opening.moderationReason
+                ? t('Hidden by moderation: {reason}.', { reason: opening.moderationReason })
+                : t('Hidden by moderation.')}{' '}
+              {t('Readers cannot see it until it is unhidden in the Moderation tab.')}
             </p>
           )}
 
           {opening.hasContributions && (
             <p className="mt-3 text-sm text-muted">
-              Members have contributed, so the opening text is locked. Its details can still be
-              edited.
+              {t(
+                'Members have contributed, so the opening text is locked. Its details can still be edited.',
+              )}
             </p>
           )}
         </div>
@@ -132,18 +139,18 @@ function OpeningCard({ opening, genres, covers, onPublish, onDelete }) {
       <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-line pt-5">
         <ButtonLink
           to={`/admin/openings/${encodeURIComponent(opening.id)}`}
-          aria-label={`Edit ${opening.title}`}
+          aria-label={t('Edit {title}', { title: opening.title })}
         >
-          Edit
+          {t('Edit')}
         </ButtonLink>
 
         {draft && (
           <Button
             variant="secondary"
             onClick={() => onPublish(opening)}
-            aria-label={`Publish ${opening.title}`}
+            aria-label={t('Publish {title}', { title: opening.title })}
           >
-            Publish
+            {t('Publish')}
           </Button>
         )}
 
@@ -151,9 +158,9 @@ function OpeningCard({ opening, genres, covers, onPublish, onDelete }) {
           <Button
             variant="danger"
             onClick={() => onDelete(opening)}
-            aria-label={`Delete ${opening.title}`}
+            aria-label={t('Delete {title}', { title: opening.title })}
           >
-            Delete
+            {t('Delete')}
           </Button>
         </div>
       </div>
@@ -162,6 +169,7 @@ function OpeningCard({ opening, genres, covers, onPublish, onDelete }) {
 }
 
 export function OpeningsPanel() {
+  const { t } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [pendingAction, setPendingAction] = useState(null);
@@ -265,10 +273,12 @@ export function OpeningsPanel() {
     try {
       if (type === 'publish') {
         await adminApi.publishOpening(opening.id);
-        setSuccessMessage(`"${opening.title}" was published. Readers can now find it.`);
+        setSuccessMessage(
+          t('"{title}" was published. Readers can now find it.', { title: opening.title }),
+        );
       } else {
         await adminApi.deleteOpening(opening.id);
-        setSuccessMessage(`"${opening.title}" was deleted.`);
+        setSuccessMessage(t('"{title}" was deleted.', { title: opening.title }));
       }
 
       setPendingAction(null);
@@ -289,28 +299,29 @@ export function OpeningsPanel() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 id="admin-openings-title" className="font-serif text-3xl text-ink">
-            Official openings
+            {t('Official openings')}
           </h2>
 
           <p className="mt-2 max-w-2xl leading-relaxed text-muted">
-            Openings are the first part of a community story. Members continue them once they are
-            published.
+            {t(
+              'Openings are the first part of a community story. Members continue them once they are published.',
+            )}
           </p>
         </div>
 
-        <ButtonLink to="/admin/openings/new">+ New opening</ButtonLink>
+        <ButtonLink to="/admin/openings/new">+ {t('New opening')}</ButtonLink>
       </div>
 
       {successMessage && (
         <div className="mb-6">
-          <Alert variant="success">{successMessage}</Alert>
+          <Alert variant="success">{t(successMessage)}</Alert>
         </div>
       )}
 
       <div
         className="mb-6 flex flex-wrap gap-3"
         role="group"
-        aria-label="Filter openings by status"
+        aria-label={t('Filter openings by status')}
       >
         {STATUS_FILTERS.map((filter) => (
           <Button
@@ -319,7 +330,7 @@ export function OpeningsPanel() {
             aria-pressed={status === filter.value}
             onClick={() => changeStatus(filter.value)}
           >
-            {filter.label}
+            {t(filter.label)}
           </Button>
         ))}
       </div>
@@ -328,36 +339,42 @@ export function OpeningsPanel() {
         {!loading &&
           !error &&
           pagination &&
-          `${pagination.total} ${pagination.total === 1 ? 'opening' : 'openings'}`}
+          (pagination.total === 1
+            ? t('1 opening')
+            : t('{count} openings', { count: pagination.total }))}
       </p>
 
       {loading ? (
-        <LoadingState message="Loading openings..." />
+        <LoadingState message={t('Loading openings...')} />
       ) : error ? (
-        <ErrorState title="Openings could not be loaded" message={error.message} onRetry={retry} />
+        <ErrorState
+          title={t('Openings could not be loaded')}
+          message={error.message}
+          onRetry={retry}
+        />
       ) : pagination && page > Math.max(1, pagination.totalPages) ? (
-        <LoadingState message="Finding the available page..." />
+        <LoadingState message={t('Finding the available page...')} />
       ) : openings.length === 0 ? (
         <EmptyState
           title={
             status === 'draft'
-              ? 'No drafts'
+              ? t('No drafts')
               : status === 'published'
-                ? 'No published openings'
-                : 'No openings yet'
+                ? t('No published openings')
+                : t('No openings yet')
           }
           description={
             status
-              ? 'There are no openings with this status.'
-              : 'Create the first official opening for members to continue.'
+              ? t('There are no openings with this status.')
+              : t('Create the first official opening for members to continue.')
           }
           action={
             status ? (
               <Button variant="secondary" onClick={() => changeStatus('')}>
-                View all openings
+                {t('View all openings')}
               </Button>
             ) : (
-              <ButtonLink to="/admin/openings/new">Create an opening</ButtonLink>
+              <ButtonLink to="/admin/openings/new">{t('Create an opening')}</ButtonLink>
             )
           }
         />
@@ -390,18 +407,27 @@ export function OpeningsPanel() {
 
       <ConfirmDialog
         open={Boolean(pendingAction)}
-        title={publishing ? 'Publish this opening?' : 'Delete this opening?'}
+        title={publishing ? t('Publish this opening?') : t('Delete this opening?')}
         description={
           selected
-            ? `${
+            ? [
                 publishing
-                  ? `"${selected.title}" will become visible to every reader, and members will be able to continue it. Publishing cannot be undone.`
-                  : `"${selected.title}" will be removed for everyone, and its continuations will no longer be readable. This action cannot be undone.`
-              }${actionError ? ` ${actionError}` : ''}`
+                  ? t(
+                      '"{title}" will become visible to every reader, and members will be able to continue it. Publishing cannot be undone.',
+                      { title: selected.title },
+                    )
+                  : t(
+                      '"{title}" will be removed for everyone, and its continuations will no longer be readable. This action cannot be undone.',
+                      { title: selected.title },
+                    ),
+                actionError ? t(actionError) : '',
+              ]
+                .filter(Boolean)
+                .join(' ')
             : undefined
         }
-        confirmLabel={publishing ? 'Publish opening' : 'Delete opening'}
-        cancelLabel={publishing ? 'Not yet' : 'Keep opening'}
+        confirmLabel={publishing ? t('Publish opening') : t('Delete opening')}
+        cancelLabel={publishing ? t('Not yet') : t('Keep opening')}
         variant={publishing ? 'primary' : 'danger'}
         pending={actionPending}
         onConfirm={confirmAction}

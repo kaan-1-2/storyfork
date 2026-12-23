@@ -5,8 +5,10 @@ import { useUnsavedChanges } from '../hooks/use-unsaved-changes.js';
 import { TextField, TextAreaField, CheckboxField } from './forms.jsx';
 import { Alert, Button, Card } from './ui.jsx';
 import { ConfirmDialog } from './confirm-dialog.jsx';
+import { useI18n } from '../i18n/i18n-context.js';
 
 export function ChapterForm({ storyId, chapter, hasChoices = false, onSaved, onCancel }) {
+  const { t } = useI18n();
   const editing = Boolean(chapter);
 
   const [title, setTitle] = useState(chapter?.title ?? '');
@@ -136,25 +138,25 @@ export function ChapterForm({ storyId, chapter, hasChoices = false, onSaved, onC
   return (
     <Card>
       <h2 className="font-serif text-3xl text-ink">
-        {editing ? 'Edit chapter' : 'Create a chapter'}
+        {editing ? t('Edit chapter') : t('Create a chapter')}
       </h2>
 
       <p className="mt-2 leading-relaxed text-muted">
         {editing
-          ? 'Update this part of your branching story.'
-          : 'Add a new part to your branching story.'}
+          ? t('Update this part of your branching story.')
+          : t('Add a new part to your branching story.')}
       </p>
 
       {isDirty && (
         <div className="mt-4">
-          <Alert variant="warning">You have unsaved changes.</Alert>
+          <Alert variant="warning">{t('You have unsaved changes.')}</Alert>
         </div>
       )}
 
       {requestError && (
         <div className="mt-5">
-          <Alert variant="error" title="Chapter could not be saved">
-            {requestError}
+          <Alert variant="error" title={t('Chapter could not be saved')}>
+            {t(requestError)}
           </Alert>
         </div>
       )}
@@ -165,7 +167,7 @@ export function ChapterForm({ storyId, chapter, hasChoices = false, onSaved, onC
           name="title"
           value={title}
           onChange={(event) => setTitle(event.target.value)}
-          placeholder="Enter a chapter title..."
+          placeholder={t('Enter a chapter title...')}
           maxLength={120}
           hint="1 to 120 characters."
           error={errors.title}
@@ -178,7 +180,7 @@ export function ChapterForm({ storyId, chapter, hasChoices = false, onSaved, onC
           name="body"
           value={body}
           onChange={(event) => setBody(event.target.value)}
-          placeholder="Write your chapter here..."
+          placeholder={t('Write your chapter here...')}
           rows={10}
           maxLength={5000}
           hint="80 to 5000 characters."
@@ -197,37 +199,37 @@ export function ChapterForm({ storyId, chapter, hasChoices = false, onSaved, onC
 
         {hasChoices && (
           <Alert variant="info">
-            Remove outgoing choices before converting this chapter into an ending.
+            {t('Remove outgoing choices before converting this chapter into an ending.')}
           </Alert>
         )}
 
         {errors.isEnding && (
           <p role="alert" className="text-sm text-danger">
-            {errors.isEnding}
+            {t(errors.isEnding)}
           </p>
         )}
 
         <div className="flex flex-wrap justify-end gap-3 border-t border-line pt-6">
           <Button variant="secondary" onClick={handleCancel} disabled={pending}>
-            Cancel
+            {t('Cancel')}
           </Button>
 
           <Button type="submit" disabled={pending}>
-            {pending ? 'Saving...' : editing ? 'Save chapter' : 'Create chapter'}
+            {pending ? t('Saving...') : editing ? t('Save chapter') : t('Create chapter')}
           </Button>
         </div>
       </form>
 
       <ConfirmDialog
         open={cancelConfirmOpen || navigation.blocked}
-        title={pending ? 'Save in progress' : 'Discard unsaved changes?'}
+        title={pending ? t('Save in progress') : t('Discard unsaved changes?')}
         description={
           pending
-            ? 'Please wait until the save operation finishes.'
-            : 'Your unsaved changes will be lost if you leave this form.'
+            ? t('Please wait until the save operation finishes.')
+            : t('Your unsaved changes will be lost if you leave this form.')
         }
-        confirmLabel="Discard changes"
-        cancelLabel="Keep editing"
+        confirmLabel={t('Discard changes')}
+        cancelLabel={t('Keep editing')}
         variant="danger"
         pending={pending}
         onConfirm={handleDiscardChanges}

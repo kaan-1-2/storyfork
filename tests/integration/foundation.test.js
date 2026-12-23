@@ -46,13 +46,13 @@ after(async () => {
 });
 
 test('empty-schema migrations and a second run are repeatable', async () => {
-  assert.deepEqual(await migrate(pool), ['001_baseline.sql']);
+  assert.deepEqual(await migrate(pool), ['001_baseline.sql', '002_ending_continuations.sql']);
   assert.deepEqual(await migrate(pool), []);
   const { rows } = await pool.query('SELECT name FROM schema_migrations');
-  assert.equal(rows.length, 1);
+  assert.equal(rows.length, 2);
 });
 
-test('seed creates usable identities, both ending paths, and a multi-author community tree', async () => {
+test('seed creates usable identities, all 13 endings, and a multi-author community tree', async () => {
   const summary = await seedDemo(pool, options);
   assert.equal(summary.accounts.length, 3);
   const users = await pool.query('SELECT * FROM users ORDER BY email');
@@ -65,10 +65,10 @@ test('seed creates usable identities, both ending paths, and a multi-author comm
   assert.equal(storyRows[0].status, 'published');
   assert.equal(storyRows[0].start_chapter_id, chapters[0].id);
   const endings = await pool.query(
-    'WITH RECURSIVE paths AS (SELECT id,is_ending FROM chapters WHERE id=$1 UNION ALL SELECT c.id,c.is_ending FROM paths p JOIN choices ch ON ch.chapter_id=p.id JOIN chapters c ON c.id=ch.target_chapter_id) SELECT id FROM paths WHERE is_ending',
+    'WITH RECURSIVE paths AS (SELECT id,is_ending FROM chapters WHERE id=$1 UNION SELECT c.id,c.is_ending FROM paths p JOIN choices ch ON ch.chapter_id=p.id JOIN chapters c ON c.id=ch.target_chapter_id) SELECT id FROM paths WHERE is_ending',
     [chapters[0].id],
   );
-  assert.equal(endings.rowCount, 2);
+  assert.equal(endings.rowCount, 13);
   assert.equal(
     (await pool.query('SELECT count(DISTINCT author_id)::int AS count FROM community_parts'))
       .rows[0].count,
@@ -76,7 +76,7 @@ test('seed creates usable identities, both ending paths, and a multi-author comm
   );
   assert.equal(
     (await pool.query('SELECT count(*)::int AS count FROM community_starters')).rows[0].count,
-    2,
+    5,
   );
 });
 

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { storiesApi } from '../api/stories.js';
 import { playthroughsApi } from '../api/playthroughs.js';
 import { useAuth } from '../features/auth/auth-context.js';
+import { FavoriteButton } from '../features/library/favorite-button.jsx';
 import { useApiQuery } from '../hooks/use-api-query.js';
 import { ConfirmDialog } from '../components/confirm-dialog.jsx';
 import {
@@ -14,6 +15,7 @@ import {
   ErrorState,
   LoadingState,
 } from '../components/ui.jsx';
+import { useI18n } from '../i18n/i18n-context.js';
 
 async function findProgress(storyId, signal) {
   let page = 1;
@@ -35,6 +37,7 @@ async function findProgress(storyId, signal) {
 
 function ReadingActions({ storyId, user }) {
   const navigate = useNavigate();
+  const { t } = useI18n();
 
   const loadProgress = useCallback((signal) => findProgress(storyId, signal), [storyId]);
 
@@ -80,23 +83,23 @@ function ReadingActions({ storyId, user }) {
 
     return (
       <div className="space-y-3">
-        <p className="text-muted">Sign in to start reading and save your progress.</p>
+        <p className="text-muted">{t('Sign in to start reading and save your progress.')}</p>
 
         <ButtonLink to={`/login?returnTo=${encodeURIComponent(returnTo)}`}>
-          Sign in to read
+          {t('Sign in to read')}
         </ButtonLink>
       </div>
     );
   }
 
   if (progressQuery.loading) {
-    return <LoadingState message="Checking reading progress..." />;
+    return <LoadingState message={t('Checking reading progress...')} />;
   }
 
   if (progressQuery.error) {
     return (
       <ErrorState
-        title="Unable to load reading progress"
+        title={t('Unable to load reading progress')}
         message={progressQuery.error.message}
         onRetry={progressQuery.retry}
       />
@@ -105,20 +108,20 @@ function ReadingActions({ storyId, user }) {
 
   return (
     <div className="space-y-4">
-      {requestError && <Alert variant="error">{requestError}</Alert>}
+      {requestError && <Alert variant="error">{t(requestError)}</Alert>}
 
       {progress && (
         <Alert variant="info">
           {progress.status === 'completed'
-            ? 'You have completed this story.'
-            : `Your progress is saved. ${progress.step} choices made.`}
+            ? t('You have completed this story.')
+            : t('Your progress is saved. {count} choices made.', { count: progress.step })}
         </Alert>
       )}
 
       <div className="flex flex-wrap gap-3">
         {!progress ? (
           <Button disabled={pending} onClick={startReading}>
-            {pending ? 'Starting...' : requestError ? 'Retry start' : 'Start reading'}
+            {pending ? t('Starting...') : requestError ? t('Retry start') : t('Start reading')}
           </Button>
         ) : (
           <>
@@ -126,7 +129,7 @@ function ReadingActions({ storyId, user }) {
               disabled={pending || Boolean(requestError)}
               onClick={() => navigate(`/read/${encodeURIComponent(progress.playthroughId)}`)}
             >
-              {progress.status === 'completed' ? 'View ending' : 'Resume reading'}
+              {progress.status === 'completed' ? t('View ending') : t('Resume reading')}
             </Button>
 
             <Button
@@ -140,17 +143,21 @@ function ReadingActions({ storyId, user }) {
                 }
               }}
             >
-              {pending ? 'Starting...' : requestError ? 'Retry restart' : 'Restart story'}
+              {pending ? t('Starting...') : requestError ? t('Retry restart') : t('Restart story')}
             </Button>
           </>
         )}
+
+        <FavoriteButton storyId={storyId} />
       </div>
 
       <ConfirmDialog
         open={confirmOpen}
-        title="Restart this story?"
-        description="A new reading journey will begin. Your previous playthrough will remain saved."
-        confirmLabel="Restart story"
+        title={t('Restart this story?')}
+        description={t(
+          'A new reading journey will begin. Your previous playthrough will remain saved.',
+        )}
+        confirmLabel={t('Restart story')}
         variant="primary"
         pending={pending}
         onConfirm={startReading}
@@ -162,6 +169,7 @@ function ReadingActions({ storyId, user }) {
 
 function StoryDetailsContent({ storyId }) {
   const { user } = useAuth();
+  const { t, tc, locale } = useI18n();
 
   const loadStory = useCallback((signal) => storiesApi.getStory(storyId, { signal }), [storyId]);
 
@@ -171,15 +179,15 @@ function StoryDetailsContent({ storyId }) {
   const catalogueQuery = useApiQuery(loadCatalogue);
 
   if (storyQuery.loading || catalogueQuery.loading) {
-    return <LoadingState message="Loading story..." />;
+    return <LoadingState message={t('Loading story...')} />;
   }
 
   if (storyQuery.error?.status === 404) {
     return (
       <EmptyState
-        title="Story not found"
-        description="This story is no longer available."
-        action={<ButtonLink to="/stories">Explore stories</ButtonLink>}
+        title={t('Story not found')}
+        description={t('This story is no longer available.')}
+        action={<ButtonLink to="/stories">{t('Explore stories')}</ButtonLink>}
       />
     );
   }
@@ -189,7 +197,7 @@ function StoryDetailsContent({ storyId }) {
   if (error) {
     return (
       <ErrorState
-        title="Unable to load story"
+        title={t('Unable to load story')}
         message={error.message}
         onRetry={() => {
           storyQuery.retry();
@@ -205,8 +213,8 @@ function StoryDetailsContent({ storyId }) {
   if (!story || !catalogue) {
     return (
       <EmptyState
-        title="Story unavailable"
-        description="The requested story could not be loaded."
+        title={t('Story unavailable')}
+        description={t('The requested story could not be loaded.')}
       />
     );
   }
@@ -216,7 +224,7 @@ function StoryDetailsContent({ storyId }) {
   const cover = catalogue.covers.find((item) => item.key === story.coverKey);
 
   const publishedDate = story.publishedAt
-    ? new Intl.DateTimeFormat('en', {
+    ? new Intl.DateTimeFormat(locale, {
         dateStyle: 'long',
       }).format(new Date(story.publishedAt))
     : null;
@@ -238,31 +246,33 @@ function StoryDetailsContent({ storyId }) {
 
           <div className="min-w-0 space-y-5">
             <span className="inline-flex rounded-full bg-lilac px-3 py-1 text-sm font-semibold text-plum">
-              {genre?.label || story.genre}
+              {genre ? t(genre.label) : story.genre}
             </span>
 
             <h1 className="break-words font-serif text-3xl font-bold text-ink sm:text-4xl">
-              {story.title}
+              {tc(story.title)}
             </h1>
 
             <div className="space-y-1 text-sm text-muted">
-              <p>By {story.author?.displayName || 'Unknown author'}</p>
+              <p>
+                {t('By {author}', { author: story.author?.displayName || t('Unknown author') })}
+              </p>
 
-              {publishedDate && <p>Published {publishedDate}</p>}
+              {publishedDate && <p>{t('Published {date}', { date: publishedDate })}</p>}
             </div>
 
             <p className="whitespace-pre-wrap break-words leading-7 text-ink">
-              {story.description}
+              {tc(story.description)}
             </p>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="rounded-xl border border-line bg-paper p-4">
-                <p className="text-sm text-muted">Chapters</p>
+                <p className="text-sm text-muted">{t('Chapters')}</p>
                 <p className="text-2xl font-semibold text-ink">{story.chapterCount}</p>
               </div>
 
               <div className="rounded-xl border border-line bg-paper p-4">
-                <p className="text-sm text-muted">Endings</p>
+                <p className="text-sm text-muted">{t('Endings')}</p>
                 <p className="text-2xl font-semibold text-ink">{story.endingCount}</p>
               </div>
             </div>
@@ -283,11 +293,12 @@ function StoryDetailsContent({ storyId }) {
 
 export function StoryDetailsPage() {
   const { storyId } = useParams();
+  const { t } = useI18n();
 
   return (
     <div className="page-width space-y-6 py-8 sm:py-12">
       <Link to="/stories" className="text-link">
-        ← Back to stories
+        ← {t('Back to stories')}
       </Link>
 
       <StoryDetailsContent key={storyId} storyId={storyId} />

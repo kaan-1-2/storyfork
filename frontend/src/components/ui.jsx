@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
+import { useI18n } from '../i18n/i18n-context.js';
 
 const buttonVariants = {
   primary: 'button-primary',
   secondary: 'button-secondary',
-  danger: 'bg-danger text-white hover:bg-red-900',
+  danger: 'bg-danger text-paper hover:bg-red-200',
 };
 
 export function Button({
@@ -31,7 +32,7 @@ export function ButtonLink({ children, to, variant = 'primary', className = '', 
 export function Card({ children, className = '', ...props }) {
   return (
     <article
-      className={`rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-6 ${className}`}
+      className={`rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-6 ${className}`}
       {...props}
     >
       {children}
@@ -75,7 +76,8 @@ export function Alert({ children, variant = 'info', title }) {
   );
 }
 
-export function LoadingState({ message = 'Loading...' }) {
+export function LoadingState({ message }) {
+  const { t } = useI18n();
   return (
     <div role="status" className="flex min-h-40 flex-col items-center justify-center gap-4 py-10">
       <span
@@ -83,15 +85,16 @@ export function LoadingState({ message = 'Loading...' }) {
         className="h-8 w-8 animate-spin rounded-full border-4 border-lilac border-t-plum motion-reduce:animate-none"
       />
 
-      <p className="text-muted">{message}</p>
+      <p className="text-muted">{message ?? t('Loading...')}</p>
     </div>
   );
 }
 
-export function EmptyState({ title = 'Nothing here yet', description, action }) {
+export function EmptyState({ title, description, action }) {
+  const { t } = useI18n();
   return (
     <Card className="py-12 text-center">
-      <h2 className="font-serif text-2xl text-ink">{title}</h2>
+      <h2 className="font-serif text-2xl text-ink">{title ?? t('Nothing here yet')}</h2>
 
       {description && (
         <p className="mx-auto mt-3 max-w-md leading-relaxed text-muted">{description}</p>
@@ -102,20 +105,17 @@ export function EmptyState({ title = 'Nothing here yet', description, action }) 
   );
 }
 
-export function ErrorState({
-  title = 'Something went wrong',
-  message = 'We could not load this content.',
-  onRetry,
-}) {
+export function ErrorState({ title, message, onRetry }) {
+  const { t } = useI18n();
   return (
     <div className="space-y-4">
-      <Alert variant="error" title={title}>
-        {message}
+      <Alert variant="error" title={title ?? t('Something went wrong')}>
+        {message ?? t('We could not load this content.')}
       </Alert>
 
       {onRetry && (
         <Button variant="secondary" onClick={onRetry}>
-          Try again
+          {t('Try again')}
         </Button>
       )}
     </div>
@@ -123,6 +123,7 @@ export function ErrorState({
 }
 
 export function StatusBadge({ status }) {
+  const { t } = useI18n();
   const variants = {
     draft: 'bg-amber-50 text-amber-900',
     published: 'bg-green-50 text-green-900',
@@ -141,7 +142,7 @@ export function StatusBadge({ status }) {
         variants[status] || 'bg-lilac text-plum'
       }`}
     >
-      {labels[status] || status}
+      {labels[status] ? t(labels[status]) : status}
     </span>
   );
 }

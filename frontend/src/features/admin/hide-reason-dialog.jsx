@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 
 import { TextAreaField } from '../../components/forms.jsx';
 import { Alert, Button } from '../../components/ui.jsx';
+import { useI18n } from '../../i18n/i18n-context.js';
 
 const CONSEQUENCES = {
   story:
@@ -16,6 +17,7 @@ const CONSEQUENCES = {
 // return), with a required reason. The <dialog> element stays mounted between items:
 // the browser can only return focus to the Hide button if the dialog closes in place.
 export function HideReasonDialog({ item, pending = false, error = '', onConfirm, onCancel }) {
+  const { t } = useI18n();
   const dialogRef = useRef(null);
   const reasonRef = useRef(null);
   const titleId = useId();
@@ -83,23 +85,23 @@ export function HideReasonDialog({ item, pending = false, error = '', onConfirm,
       aria-describedby={descriptionId}
       aria-busy={pending}
       onCancel={handleCancel}
-      className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-line bg-white p-6 text-ink shadow-xl backdrop:bg-black/50"
+      className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-line bg-surface p-6 text-ink shadow-xl backdrop:bg-black/50"
     >
       <form onSubmit={handleSubmit} noValidate>
         <h2 id={titleId} className="break-words font-serif text-2xl font-semibold">
-          Hide &quot;{item?.title}&quot;?
+          {t('Hide "{title}"?', { title: item?.title ?? '' })}
         </h2>
 
         <p id={descriptionId} className="mt-3 leading-relaxed text-muted">
-          {item ? CONSEQUENCES[item.resourceType] : ''}
+          {item ? t(CONSEQUENCES[item.resourceType]) : ''}
         </p>
 
         <div className="mt-5">
           <TextAreaField
             ref={reasonRef}
-            label="Reason"
+            label={t('Reason')}
             name="reason"
-            placeholder="Contains offensive language"
+            placeholder={t('Contains offensive language')}
             value={reason}
             onChange={(event) => {
               setReason(event.target.value);
@@ -107,8 +109,8 @@ export function HideReasonDialog({ item, pending = false, error = '', onConfirm,
             }}
             rows={3}
             maxLength={500}
-            hint="5 to 500 characters. Only administrators see the reason."
-            error={reasonError}
+            hint={t('5 to 500 characters. Only administrators see the reason.')}
+            error={t(reasonError)}
             required
             disabled={pending}
           />
@@ -116,17 +118,17 @@ export function HideReasonDialog({ item, pending = false, error = '', onConfirm,
 
         {error && (
           <div className="mt-4">
-            <Alert variant="error">{error}</Alert>
+            <Alert variant="error">{t(error)}</Alert>
           </div>
         )}
 
         <div className="mt-6 flex flex-wrap justify-end gap-3">
           <Button variant="secondary" disabled={pending} onClick={onCancel}>
-            Cancel
+            {t('Cancel')}
           </Button>
 
           <Button type="submit" variant="danger" disabled={pending}>
-            {pending ? 'Hiding...' : 'Hide'}
+            {pending ? t('Hiding...') : t('Hide')}
           </Button>
         </div>
       </form>

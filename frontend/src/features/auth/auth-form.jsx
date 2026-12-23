@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from './auth-context.js';
+import { useI18n } from '../../i18n/i18n-context.js';
 
 export function AuthForm({ mode = 'login', onSuccess, fixedEmail }) {
   const auth = useAuth();
+  const { t } = useI18n();
   const location = useLocation();
   const registering = mode === 'register';
   const [values, setValues] = useState({ displayName: '', email: fixedEmail || '', password: '' });
@@ -71,13 +73,13 @@ export function AuthForm({ mode = 'login', onSuccess, fixedEmail }) {
     <form onSubmit={submit} noValidate className="mt-7 space-y-5" aria-busy={pending}>
       {failure && (
         <div ref={summary} tabIndex={-1} className="form-alert" role="alert">
-          {failure}
+          {t(failure)}
         </div>
       )}
       {registering && (
         <div>
           <label className="field-label" htmlFor="displayName">
-            Display name
+            {t('Display name')}
           </label>
           <input
             className="form-input"
@@ -93,14 +95,14 @@ export function AuthForm({ mode = 'login', onSuccess, fixedEmail }) {
           />
           {errors.displayName && (
             <p id="displayName-error" className="field-error">
-              {errors.displayName}
+              {t(errors.displayName)}
             </p>
           )}
         </div>
       )}
       <div>
         <label className="field-label" htmlFor="email">
-          Email address
+          {t('Email address')}
         </label>
         <input
           className="form-input"
@@ -119,13 +121,13 @@ export function AuthForm({ mode = 'login', onSuccess, fixedEmail }) {
         />
         {errors.email && (
           <p id="email-error" className="field-error">
-            {errors.email}
+            {t(errors.email)}
           </p>
         )}
       </div>
       <div>
         <label className="field-label" htmlFor="password">
-          Password
+          {t('Password')}
         </label>
         <div className="password-field">
           <input
@@ -145,38 +147,38 @@ export function AuthForm({ mode = 'login', onSuccess, fixedEmail }) {
             className="password-toggle"
             type="button"
             onClick={() => setShowPassword((value) => !value)}
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            aria-label={showPassword ? t('Hide password') : t('Show password')}
             aria-pressed={showPassword}
           >
-            {showPassword ? 'Hide' : 'Show'}
+            {showPassword ? t('Hide') : t('Show')}
           </button>
         </div>
         <p id="password-help" className="mt-2 text-xs text-muted">
-          8–72 UTF-8 bytes. Your password is never trimmed.
+          {t('8–72 UTF-8 bytes. Your password is never trimmed.')}
         </p>
         {errors.password && (
           <p id="password-error" className="field-error">
-            {errors.password}
+            {t(errors.password)}
           </p>
         )}
       </div>
       <button className="button button-primary w-full" disabled={pending} type="submit">
         {pending
           ? registering
-            ? 'Creating your account…'
-            : 'Signing in…'
+            ? t('Creating your account…')
+            : t('Signing in…')
           : registering
-            ? 'Create account'
-            : 'Sign in'}
+            ? t('Create account')
+            : t('Sign in')}
       </button>
       {!fixedEmail && (
         <p className="text-sm text-muted">
-          {registering ? 'Already have an account? ' : 'New to StoryFork? '}
+          {registering ? t('Already have an account?') : t('New to StoryFork?')}{' '}
           <Link
             className="text-plum underline underline-offset-4"
             to={(registering ? '/login' : '/register') + location.search}
           >
-            {registering ? 'Sign in' : 'Create an account'}
+            {registering ? t('Sign in') : t('Create an account')}
           </Link>
         </p>
       )}

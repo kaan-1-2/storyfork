@@ -13,6 +13,8 @@ import {
   StatusBadge,
 } from '../../components/ui.jsx';
 import { HideReasonDialog } from './hide-reason-dialog.jsx';
+import { useI18n } from '../../i18n/i18n-context.js';
+import { getLocale } from '../../i18n/translate.js';
 
 const PAGE_SIZE = 12;
 
@@ -41,10 +43,11 @@ function formatDate(value) {
 
   if (Number.isNaN(date.getTime())) return null;
 
-  return new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(date);
+  return new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium' }).format(date);
 }
 
 function SearchForm({ initial, onSearch }) {
+  const { t } = useI18n();
   const [value, setValue] = useState(initial);
 
   function handleSubmit(event) {
@@ -56,7 +59,7 @@ function SearchForm({ initial, onSearch }) {
     <form role="search" onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3">
       <div className="min-w-0 flex-1 space-y-2">
         <label htmlFor="moderation-search" className="block text-sm font-semibold text-ink">
-          Search by title
+          {t('Search by title')}
         </label>
 
         <input
@@ -65,13 +68,13 @@ function SearchForm({ initial, onSearch }) {
           value={value}
           maxLength={120}
           onChange={(event) => setValue(event.target.value)}
-          placeholder="The Last Train"
-          className="w-full rounded-xl border border-line bg-white px-4 py-3 text-ink outline-none transition focus:border-plum focus:ring-2 focus:ring-plum/20"
+          placeholder={t('The Last Train')}
+          className="w-full rounded-xl border border-line bg-surface px-4 py-3 text-ink outline-none transition focus:border-plum focus:ring-2 focus:ring-plum/20"
         />
       </div>
 
       <Button type="submit" variant="secondary">
-        Search
+        {t('Search')}
       </Button>
 
       {initial && (
@@ -82,7 +85,7 @@ function SearchForm({ initial, onSearch }) {
             onSearch('');
           }}
         >
-          Clear
+          {t('Clear')}
         </Button>
       )}
     </form>
@@ -90,29 +93,30 @@ function SearchForm({ initial, onSearch }) {
 }
 
 function ModerationRow({ item, typeLabel, disabled, onHide, onUnhide }) {
+  const { t } = useI18n();
   const hidden = item.status === 'hidden';
   const hiddenDate = formatDate(item.hiddenAt);
 
   return (
-    <li className="rounded-2xl border border-line bg-white p-4 shadow-sm sm:p-5">
+    <li className="rounded-2xl border border-line bg-surface p-4 shadow-sm sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={item.status} />
 
             <span className="text-xs font-semibold uppercase tracking-wider text-plum">
-              {typeLabel}
+              {t(typeLabel)}
             </span>
           </div>
 
           <h3 className="mt-2 break-words font-serif text-xl text-ink">{item.title}</h3>
 
           <p className="mt-1 break-words text-sm text-muted">
-            By {item.author?.displayName || 'Unknown author'}
+            {t('By {author}', { author: item.author?.displayName || t('Unknown author') })}
             {item.communityStory && (
               <>
                 {' '}
-                <span aria-hidden="true">{'\u00b7'}</span> in{' '}
+                <span aria-hidden="true">{'\u00b7'}</span> {t('in')}{' '}
                 <span className="font-medium text-ink">{item.communityStory.title}</span>
               </>
             )}
@@ -120,7 +124,8 @@ function ModerationRow({ item, typeLabel, disabled, onHide, onUnhide }) {
 
           {hidden && (
             <p className="mt-2 break-words text-sm text-danger">
-              {hiddenDate ? `Hidden ${hiddenDate}. ` : ''}Reason: {item.reason}
+              {hiddenDate ? `${t('Hidden {date}.', { date: hiddenDate })} ` : ''}
+              {t('Reason: {reason}', { reason: item.reason })}
             </p>
           )}
         </div>
@@ -130,18 +135,18 @@ function ModerationRow({ item, typeLabel, disabled, onHide, onUnhide }) {
             variant="secondary"
             disabled={disabled}
             onClick={() => onUnhide(item)}
-            aria-label={`Unhide ${item.title}`}
+            aria-label={t('Unhide {title}', { title: item.title })}
           >
-            Unhide
+            {t('Unhide')}
           </Button>
         ) : (
           <Button
             variant="danger"
             disabled={disabled}
             onClick={() => onHide(item)}
-            aria-label={`Hide ${item.title}`}
+            aria-label={t('Hide {title}', { title: item.title })}
           >
-            Hide
+            {t('Hide')}
           </Button>
         )}
       </div>
@@ -150,6 +155,7 @@ function ModerationRow({ item, typeLabel, disabled, onHide, onUnhide }) {
 }
 
 export function ModerationPanel() {
+  const { t, locale } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [hideTarget, setHideTarget] = useState(null);
@@ -267,7 +273,7 @@ export function ModerationPanel() {
     try {
       await adminApi.setHidden(item.resourceType, item.id, { hidden: true, reason });
       setHideTarget(null);
-      setSuccessMessage(`"${item.title}" is now hidden.`);
+      setSuccessMessage(t('"{title}" is now hidden.', { title: item.title }));
       itemsQuery.retry();
     } catch (error) {
       setDialogError(error.message || 'The content could not be hidden. Try again.');
@@ -287,7 +293,7 @@ export function ModerationPanel() {
 
     try {
       await adminApi.setHidden(item.resourceType, item.id, { hidden: false });
-      setSuccessMessage(`"${item.title}" is visible again.`);
+      setSuccessMessage(t('"{title}" is visible again.', { title: item.title }));
     } catch (error) {
       setActionError(error.message || 'The content could not be unhidden. Try again.');
     } finally {
@@ -297,41 +303,43 @@ export function ModerationPanel() {
     }
   }
 
+  const typeName = t(typeInfo.label).toLocaleLowerCase(locale);
   const emptyTitle = q
-    ? `No ${typeInfo.label.toLowerCase()} match "${q}"`
+    ? t('No {type} match "{query}"', { type: typeName, query: q })
     : visibility === 'hidden'
-      ? `No hidden ${typeInfo.label.toLowerCase()}`
-      : `No published ${typeInfo.label.toLowerCase()}`;
+      ? t('No hidden {type}', { type: typeName })
+      : t('No published {type}', { type: typeName });
 
   return (
     <section aria-labelledby="admin-moderation-title" aria-busy={itemsQuery.loading}>
       <div className="mb-6">
         <h2 id="admin-moderation-title" className="font-serif text-3xl text-ink">
-          Moderation
+          {t('Moderation')}
         </h2>
 
         <p className="mt-2 max-w-2xl leading-relaxed text-muted">
-          Hide published content that breaks the rules. Hiding never deletes or rewrites an
-          author&apos;s work, and you can unhide it at any time.
+          {t(
+            "Hide published content that breaks the rules. Hiding never deletes or rewrites an author's work, and you can unhide it at any time.",
+          )}
         </p>
       </div>
 
       {successMessage && (
         <div className="mb-6">
-          <Alert variant="success">{successMessage}</Alert>
+          <Alert variant="success">{t(successMessage)}</Alert>
         </div>
       )}
 
       {actionError && (
         <div className="mb-6">
-          <Alert variant="error" title="The action could not be completed">
-            {actionError}
+          <Alert variant="error" title={t('The action could not be completed')}>
+            {t(actionError)}
           </Alert>
         </div>
       )}
 
-      <div className="mb-6 space-y-5 rounded-2xl border border-line bg-white p-5 sm:p-6">
-        <div className="flex flex-wrap gap-3" role="group" aria-label="Content type">
+      <div className="mb-6 space-y-5 rounded-2xl border border-line bg-surface p-5 sm:p-6">
+        <div className="flex flex-wrap gap-3" role="group" aria-label={t('Content type')}>
           {TYPES.map((item) => (
             <Button
               key={item.value}
@@ -339,12 +347,12 @@ export function ModerationPanel() {
               aria-pressed={type === item.value}
               onClick={() => updateFilters({ type: item.value === 'story' ? '' : item.value })}
             >
-              {item.label}
+              {t(item.label)}
             </Button>
           ))}
         </div>
 
-        <div className="flex flex-wrap gap-3" role="group" aria-label="Visibility">
+        <div className="flex flex-wrap gap-3" role="group" aria-label={t('Visibility')}>
           {VISIBILITY.map((item) => (
             <Button
               key={item.value}
@@ -352,7 +360,7 @@ export function ModerationPanel() {
               aria-pressed={visibility === item.value}
               onClick={() => updateFilters({ visibility: item.value })}
             >
-              {item.label}
+              {t(item.label)}
             </Button>
           ))}
         </div>
@@ -364,31 +372,31 @@ export function ModerationPanel() {
         {!itemsQuery.loading &&
           !itemsQuery.error &&
           pagination &&
-          `${pagination.total} ${pagination.total === 1 ? 'item' : 'items'}`}
+          (pagination.total === 1 ? t('1 item') : t('{count} items', { count: pagination.total }))}
       </p>
 
       {itemsQuery.loading ? (
-        <LoadingState message="Loading content..." />
+        <LoadingState message={t('Loading content...')} />
       ) : itemsQuery.error ? (
         <ErrorState
-          title="Content could not be loaded"
+          title={t('Content could not be loaded')}
           message={itemsQuery.error.message}
           onRetry={itemsQuery.retry}
         />
       ) : pagination && page > Math.max(1, pagination.totalPages) ? (
-        <LoadingState message="Finding the available page..." />
+        <LoadingState message={t('Finding the available page...')} />
       ) : items.length === 0 ? (
         <EmptyState
           title={emptyTitle}
           description={
             q || visibility
-              ? 'Try another search or filter.'
-              : 'Published content of this type will appear here.'
+              ? t('Try another search or filter.')
+              : t('Published content of this type will appear here.')
           }
           action={
             (q || visibility) && (
               <Button variant="secondary" onClick={() => updateFilters({ q: '', visibility: '' })}>
-                Show all {typeInfo.label.toLowerCase()}
+                {t('Show all {type}', { type: typeName })}
               </Button>
             )
           }
