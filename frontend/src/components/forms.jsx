@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { useI18n } from '../i18n/i18n-context.js';
 
 const fieldClass =
-  'w-full rounded-xl border border-line bg-surface px-4 py-3 text-ink outline-none transition focus:border-plum focus:ring-2 focus:ring-plum/20 disabled:cursor-not-allowed disabled:opacity-60';
+  'w-full rounded-xl border border-control bg-surface px-4 py-3 text-ink outline-none transition focus:border-plum focus:ring-2 focus:ring-plum/20 disabled:cursor-not-allowed disabled:opacity-60';
 
 // Labels, hints, and errors pass through the translator, so a form can hand over its
 // original English text. Text that is already translated is returned unchanged.

@@ -35,3 +35,7 @@ Keep fixes focused on acceptance failures; coordinate domain changes with the or
 ## Required validation and handoff
 
 Deliver the execution report, automated regression tests, failure fixes, and reproducible fixtures. A teammate should rerun the two demo flows from the guide. Give SF-11 and the team's submission coordinator the tested commit, remaining limits, and screenshots without credentials or private session data. If acceptance exposes a visual regression, coordinate a focused SF-12 follow-up and rerun it; SF-12's initial completion does not depend on this final acceptance.
+
+## Execution evidence
+
+The [local integration report](../testing-results.md) records the executed functional/security checks, focused control-contrast fix, browser/SQL evidence, and unexecuted checks. Follow the [acceptance replay](../integration/sf-10-replay.md) for reproducible fixtures and commands. Final acceptance remains blocked on the integrated SF-12 design review and required reruns; this evidence does not mark the issue complete.

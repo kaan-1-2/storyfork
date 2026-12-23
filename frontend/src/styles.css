@@ -9,6 +9,7 @@
   --color-amber: #f0a94a;
   --color-muted: #b8adb8;
   --color-line: #342b3c;
+  --color-control: #8b7b90;
   --color-lilac: #241c2c;
   --color-danger: #ff9486;
   --color-red-50: #35181a;
@@ -81,7 +82,7 @@
   .form-input {
     width: 100%;
     min-height: 48px;
-    border: 1px solid #7b6d80;
+    border: 1px solid var(--color-control);
     border-radius: 8px;
     padding: 10px 12px;
     background: var(--color-surface);
@@ -195,7 +196,7 @@
   }
   .button-secondary {
     background: transparent;
-    border-color: #7b6d80;
+    border-color: var(--color-control);
     color: var(--color-plum);
   }
   .button-secondary:hover {
