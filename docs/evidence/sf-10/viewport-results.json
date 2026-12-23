@@ -1,0 +1,609 @@
+[
+  {
+    "h1": "The Shared Lantern",
+    "overflow": false,
+    "page": 337,
+    "previewMarkup": 0,
+    "screen": "community draft + hostile plain-text preview",
+    "width": 359
+  },
+  {
+    "screen": "catalogue",
+    "h1": "Discover branching stories",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "story detail",
+    "h1": "The Lantern Test",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "completed reader",
+    "h1": "Forest ending",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "community catalogue",
+    "h1": "Stories we write together",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "community opening",
+    "h1": "The Shared Lantern",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "community ending",
+    "h1": "The Shared Lantern",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "community long text",
+    "h1": "The Shared Lantern",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "library favorites",
+    "h1": "Library",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "library progress",
+    "h1": "Library",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "library bookmarks",
+    "h1": "Library",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "contributions",
+    "h1": "Contributions",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "account",
+    "h1": "Welcome, Rowan Ash.",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "catalogue",
+    "h1": "Discover branching stories",
+    "overflow": false,
+    "page": 746,
+    "width": 768
+  },
+  {
+    "screen": "story detail",
+    "h1": "The Lantern Test",
+    "overflow": false,
+    "page": 746,
+    "width": 768
+  },
+  {
+    "screen": "completed reader",
+    "h1": "Forest ending",
+    "overflow": false,
+    "page": 746,
+    "width": 768
+  },
+  {
+    "screen": "community catalogue",
+    "h1": "Stories we write together",
+    "overflow": false,
+    "page": 746,
+    "width": 768
+  },
+  {
+    "screen": "community opening",
+    "h1": "The Shared Lantern",
+    "overflow": false,
+    "page": 746,
+    "width": 768
+  },
+  {
+    "screen": "community ending",
+    "h1": "The Shared Lantern",
+    "overflow": false,
+    "page": 746,
+    "width": 768
+  },
+  {
+    "screen": "community long text",
+    "h1": "The Shared Lantern",
+    "overflow": false,
+    "page": 746,
+    "width": 768
+  },
+  {
+    "screen": "library favorites",
+    "h1": "Library",
+    "overflow": false,
+    "page": 746,
+    "width": 768
+  },
+  {
+    "screen": "library progress",
+    "h1": "Library",
+    "overflow": false,
+    "page": 746,
+    "width": 768
+  },
+  {
+    "screen": "library bookmarks",
+    "h1": "Library",
+    "overflow": false,
+    "page": 746,
+    "width": 768
+  },
+  {
+    "screen": "contributions",
+    "h1": "Contributions",
+    "overflow": false,
+    "page": 746,
+    "width": 768
+  },
+  {
+    "screen": "account",
+    "h1": "Welcome, Rowan Ash.",
+    "overflow": false,
+    "page": 768,
+    "width": 768
+  },
+  {
+    "screen": "catalogue",
+    "h1": "Discover branching stories",
+    "overflow": false,
+    "page": 1417,
+    "width": 1440
+  },
+  {
+    "screen": "story detail",
+    "h1": "The Lantern Test",
+    "overflow": false,
+    "page": 1417,
+    "width": 1440
+  },
+  {
+    "screen": "completed reader",
+    "h1": "Forest ending",
+    "overflow": false,
+    "page": 1417,
+    "width": 1440
+  },
+  {
+    "screen": "community catalogue",
+    "h1": "Stories we write together",
+    "overflow": false,
+    "page": 1417,
+    "width": 1440
+  },
+  {
+    "screen": "community opening",
+    "h1": "The Shared Lantern",
+    "overflow": false,
+    "page": 1417,
+    "width": 1440
+  },
+  {
+    "screen": "community ending",
+    "h1": "The Shared Lantern",
+    "overflow": false,
+    "page": 1417,
+    "width": 1440
+  },
+  {
+    "screen": "community long text",
+    "h1": "The Shared Lantern",
+    "overflow": false,
+    "page": 1417,
+    "width": 1440
+  },
+  {
+    "screen": "library favorites",
+    "h1": "Library",
+    "overflow": false,
+    "page": 1417,
+    "width": 1440
+  },
+  {
+    "screen": "library progress",
+    "h1": "Library",
+    "overflow": false,
+    "page": 1417,
+    "width": 1440
+  },
+  {
+    "screen": "library bookmarks",
+    "h1": "Library",
+    "overflow": false,
+    "page": 1417,
+    "width": 1440
+  },
+  {
+    "screen": "contributions",
+    "h1": "Contributions",
+    "overflow": false,
+    "page": 1417,
+    "width": 1440
+  },
+  {
+    "screen": "account",
+    "h1": "Welcome, Rowan Ash.",
+    "overflow": false,
+    "page": 1440,
+    "width": 1440
+  },
+  {
+    "screen": "author stories",
+    "h1": "My stories",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "locked editor",
+    "h1": "The Lantern Test",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "author stories",
+    "h1": "My stories",
+    "overflow": false,
+    "page": 746,
+    "width": 768
+  },
+  {
+    "screen": "locked editor",
+    "h1": "The Lantern Test",
+    "overflow": false,
+    "page": 746,
+    "width": 768
+  },
+  {
+    "screen": "author stories",
+    "h1": "My stories",
+    "overflow": false,
+    "page": 1417,
+    "width": 1440
+  },
+  {
+    "screen": "locked editor",
+    "h1": "The Lantern Test",
+    "overflow": false,
+    "page": 1417,
+    "width": 1440
+  },
+  {
+    "screen": "story form",
+    "fields": [
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Story title*",
+        "type": "INPUT"
+      },
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Description*",
+        "type": "TEXTAREA"
+      },
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Genre*",
+        "type": "SELECT"
+      }
+    ],
+    "h1": "My stories",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "story form",
+    "fields": [
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Story title*",
+        "type": "INPUT"
+      },
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Description*",
+        "type": "TEXTAREA"
+      },
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Genre*",
+        "type": "SELECT"
+      }
+    ],
+    "h1": "My stories",
+    "overflow": false,
+    "page": 746,
+    "width": 768
+  },
+  {
+    "screen": "story form",
+    "fields": [
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Story title*",
+        "type": "INPUT"
+      },
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Description*",
+        "type": "TEXTAREA"
+      },
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Genre*",
+        "type": "SELECT"
+      }
+    ],
+    "h1": "My stories",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "admin openings",
+    "h1": "Admin",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "opening form",
+    "h1": "New opening",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "locked opening",
+    "h1": "The Shared Lantern",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "admin moderation",
+    "h1": "Admin",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "admin openings",
+    "h1": "Admin",
+    "overflow": false,
+    "page": 746,
+    "width": 768
+  },
+  {
+    "screen": "opening form",
+    "h1": "New opening",
+    "overflow": false,
+    "page": 746,
+    "width": 768
+  },
+  {
+    "screen": "locked opening",
+    "h1": "The Shared Lantern",
+    "overflow": false,
+    "page": 746,
+    "width": 768
+  },
+  {
+    "screen": "admin moderation",
+    "h1": "Admin",
+    "overflow": false,
+    "page": 746,
+    "width": 768
+  },
+  {
+    "screen": "admin openings",
+    "h1": "Admin",
+    "overflow": false,
+    "page": 1417,
+    "width": 1440
+  },
+  {
+    "screen": "opening form",
+    "h1": "New opening",
+    "overflow": false,
+    "page": 1417,
+    "width": 1440
+  },
+  {
+    "screen": "locked opening",
+    "h1": "The Shared Lantern",
+    "overflow": false,
+    "page": 1417,
+    "width": 1440
+  },
+  {
+    "screen": "admin moderation",
+    "h1": "Admin",
+    "overflow": false,
+    "page": 1417,
+    "width": 1440
+  },
+  {
+    "screen": "login",
+    "h1": "Welcome back.",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "login",
+    "controls": [
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Email address"
+      },
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Password"
+      }
+    ],
+    "h1": "Welcome back.",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "registration",
+    "controls": [
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Display name"
+      },
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Email address"
+      },
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Password"
+      }
+    ],
+    "h1": "Every author starts somewhere.",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "login",
+    "controls": [
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Email address"
+      },
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Password"
+      }
+    ],
+    "h1": "Welcome back.",
+    "overflow": false,
+    "page": 768,
+    "width": 768
+  },
+  {
+    "screen": "registration",
+    "controls": [
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Display name"
+      },
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Email address"
+      },
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Password"
+      }
+    ],
+    "h1": "Every author starts somewhere.",
+    "overflow": false,
+    "page": 746,
+    "width": 768
+  },
+  {
+    "screen": "login",
+    "controls": [
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Email address"
+      },
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Password"
+      }
+    ],
+    "h1": "Welcome back.",
+    "overflow": false,
+    "page": 1440,
+    "width": 1440
+  },
+  {
+    "screen": "registration",
+    "controls": [
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Display name"
+      },
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Email address"
+      },
+      {
+        "border": "rgb(137, 117, 139)",
+        "label": "Password"
+      }
+    ],
+    "h1": "Every author starts somewhere.",
+    "overflow": false,
+    "page": 1417,
+    "width": 1440
+  },
+  {
+    "screen": "home",
+    "h1": "Every choice opens a story.",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "home",
+    "h1": "Every choice opens a story.",
+    "overflow": false,
+    "page": 337,
+    "width": 359
+  },
+  {
+    "screen": "home",
+    "h1": "Every choice opens a story.",
+    "overflow": false,
+    "page": 758,
+    "width": 768
+  },
+  {
+    "screen": "home",
+    "h1": "Every choice opens a story.",
+    "overflow": false,
+    "page": 338,
+    "width": 361
+  }
+]

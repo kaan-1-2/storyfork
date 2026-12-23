@@ -1,0 +1,102 @@
+{
+  "version": [
+    {
+      "server_version": "18.6"
+    }
+  ],
+  "deletedDraft": [
+    {
+      "title": "Disposable SF10 draft",
+      "status": "deleted"
+    }
+  ],
+  "deletedOpening": [
+    {
+      "title": "Disposable SF10 opening",
+      "status": "deleted"
+    }
+  ],
+  "stories": [
+    {
+      "title": "The Lantern Test",
+      "status": "published",
+      "chapters": 3,
+      "choices": 2
+    }
+  ],
+  "journeys": [
+    {
+      "ending": "Forest ending",
+      "status": "completed",
+      "step": 1,
+      "journeys": 1
+    },
+    {
+      "ending": "River ending",
+      "status": "completed",
+      "step": 1,
+      "journeys": 2
+    }
+  ],
+  "parts": [
+    {
+      "id": "f9e378d2-bfb5-4ed6-aa41-3b7d9331eb46",
+      "title": "Avery follows the road safely",
+      "parent_part_id": null,
+      "depth": 1,
+      "is_ending": false,
+      "hidden": false,
+      "author": "Avery Vale"
+    },
+    {
+      "id": "42a9cae7-0293-4e80-a284-236dd6135f55",
+      "title": "Rowan reaches the sea",
+      "parent_part_id": "f9e378d2-bfb5-4ed6-aa41-3b7d9331eb46",
+      "depth": 2,
+      "is_ending": true,
+      "hidden": false,
+      "author": "Rowan Ash"
+    },
+    {
+      "id": "7f6abde5-82d8-4bc7-97fc-5989e5ec38f1",
+      "title": "Rowan stays at the gate",
+      "parent_part_id": null,
+      "depth": 1,
+      "is_ending": false,
+      "hidden": false,
+      "author": "Rowan Ash"
+    },
+    {
+      "id": "be5a1da2-97b6-442a-8702-34ff9459dd24",
+      "title": "The recovered letter",
+      "parent_part_id": null,
+      "depth": 1,
+      "is_ending": false,
+      "hidden": false,
+      "author": "Rowan Ash"
+    },
+    {
+      "id": "a7a42d8a-544e-4f89-b109-62ac23ee128a",
+      "title": "A plain text continuation",
+      "parent_part_id": "be5a1da2-97b6-442a-8702-34ff9459dd24",
+      "depth": 2,
+      "is_ending": false,
+      "hidden": false,
+      "author": "Rowan Ash"
+    }
+  ],
+  "favorites": [
+    {
+      "display_name": "Rowan Ash",
+      "title": "The Lantern Test"
+    }
+  ],
+  "bookmarks": [
+    {
+      "display_name": "Rowan Ash",
+      "title": "The Shared Lantern",
+      "part_id": "42a9cae7-0293-4e80-a284-236dd6135f55",
+      "part_title": "Rowan reaches the sea"
+    }
+  ]
+}
