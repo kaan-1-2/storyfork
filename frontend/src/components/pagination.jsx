@@ -1,21 +1,25 @@
 import { Button } from './ui.jsx';
+import { useI18n } from '../i18n/i18n-context.js';
 
 export function Pagination({ page, totalPages, total, onPageChange, disabled = false }) {
+  const { t } = useI18n();
   if (totalPages <= 1) {
     return null;
   }
 
   return (
     <nav
-      aria-label="Pagination"
-      className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-white p-4"
+      aria-label={t('Pagination')}
+      className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-surface p-4"
     >
       <div>
         <p className="font-medium text-ink">
-          Page {page} of {totalPages}
+          {t('Page {page} of {totalPages}', { page, totalPages })}
         </p>
 
-        {total !== undefined && <p className="text-sm text-muted">{total} results</p>}
+        {total !== undefined && (
+          <p className="text-sm text-muted">{t('{total} results', { total })}</p>
+        )}
       </div>
 
       <div className="flex items-center gap-3">
@@ -24,7 +28,7 @@ export function Pagination({ page, totalPages, total, onPageChange, disabled = f
           disabled={disabled || page <= 1}
           onClick={() => onPageChange(page - 1)}
         >
-          Previous
+          {t('Previous')}
         </Button>
 
         <Button
@@ -32,7 +36,7 @@ export function Pagination({ page, totalPages, total, onPageChange, disabled = f
           disabled={disabled || page >= totalPages}
           onClick={() => onPageChange(page + 1)}
         >
-          Next
+          {t('Next')}
         </Button>
       </div>
     </nav>

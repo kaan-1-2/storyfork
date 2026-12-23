@@ -9,6 +9,7 @@ import { Pagination } from '../components/pagination.jsx';
 import { Button, PageHeader, LoadingState, EmptyState, ErrorState } from '../components/ui.jsx';
 
 import { TextField, SelectField } from '../components/forms.jsx';
+import { useI18n } from '../i18n/i18n-context.js';
 
 const PAGE_SIZE = 12;
 
@@ -26,6 +27,7 @@ function readPage(value) {
 }
 
 export function DiscoveryPage() {
+  const { t } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const query = (searchParams.get('q') || '').trim().slice(0, 120);
@@ -69,10 +71,10 @@ export function DiscoveryPage() {
   const error = catalogueQuery.error || storiesQuery.error;
 
   const genreOptions = [
-    { value: '', label: 'All genres' },
+    { value: '', label: t('All genres') },
     ...genres.map((item) => ({
       value: item.key,
-      label: item.label,
+      label: t(item.label),
     })),
   ];
 
@@ -161,45 +163,50 @@ export function DiscoveryPage() {
   return (
     <div className="page-width py-12 sm:py-16">
       <PageHeader
-        eyebrow="Find your next adventure"
-        title="Discover branching stories"
-        description="Every story is a new world. Where will your choices take you?"
+        eyebrow={t('Find your next adventure')}
+        title={t('Discover branching stories')}
+        description={t('Every story is a new world. Where will your choices take you?')}
       />
 
       {/* Search and filters */}
 
       <section
-        className="mt-8 rounded-2xl border border-line bg-white p-5 shadow-sm sm:p-7"
+        className="mt-8 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-7"
         aria-labelledby="discovery-filters-title"
       >
         <h2 id="discovery-filters-title" className="font-serif text-2xl text-ink">
-          Find a story
+          {t('Find a story')}
         </h2>
 
         <form key={JSON.stringify([query, genre, sort])} onSubmit={applyFilters} className="mt-5">
           <div className="grid gap-5 md:grid-cols-[2fr_1fr_1fr]">
             <TextField
-              label="Search by title"
+              label={t('Search by title')}
               name="q"
               type="search"
-              placeholder="Search stories..."
+              placeholder={t('Search stories...')}
               defaultValue={query}
               maxLength={120}
             />
 
             <SelectField
-              label="Genre"
+              label={t('Genre')}
               name="genre"
               defaultValue={genre}
               options={genreOptions}
               disabled={catalogueQuery.loading}
             />
 
-            <SelectField label="Sort by" name="sort" defaultValue={sort} options={SORT_OPTIONS} />
+            <SelectField
+              label={t('Sort by')}
+              name="sort"
+              defaultValue={sort}
+              options={SORT_OPTIONS.map((option) => ({ ...option, label: t(option.label) }))}
+            />
           </div>
 
           <div className="mt-6 flex flex-wrap gap-3">
-            <Button type="submit">Apply filters</Button>
+            <Button type="submit">{t('Apply filters')}</Button>
 
             <Button
               variant="secondary"
@@ -208,7 +215,7 @@ export function DiscoveryPage() {
                 clearFilters();
               }}
             >
-              Clear filters
+              {t('Clear filters')}
             </Button>
           </div>
         </form>
@@ -219,39 +226,41 @@ export function DiscoveryPage() {
       <section className="mt-10" aria-labelledby="discovery-results-title" aria-busy={loading}>
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <h2 id="discovery-results-title" className="font-serif text-3xl text-ink">
-            {hasFilters ? 'Search results' : 'All stories'}
+            {hasFilters ? t('Search results') : t('All stories')}
           </h2>
 
           <p className="text-sm text-muted" aria-live="polite">
             {!loading &&
               !error &&
               pagination &&
-              `${pagination.total} ${pagination.total === 1 ? 'story' : 'stories'} found`}
+              (pagination.total === 1
+                ? t('1 story found')
+                : t('{count} stories found', { count: pagination.total }))}
           </p>
         </div>
 
         {loading ? (
-          <LoadingState message="Discovering stories..." />
+          <LoadingState message={t('Discovering stories...')} />
         ) : error ? (
           <ErrorState
-            title="Stories could not be loaded"
+            title={t('Stories could not be loaded')}
             message={error.message}
             onRetry={retryDiscovery}
           />
         ) : pagination && page > Math.max(1, pagination.totalPages) ? (
-          <LoadingState message="Finding the available page..." />
+          <LoadingState message={t('Finding the available page...')} />
         ) : stories.length === 0 ? (
           <EmptyState
-            title={hasFilters ? 'No matching stories' : 'No published stories yet'}
+            title={hasFilters ? t('No matching stories') : t('No published stories yet')}
             description={
               hasFilters
-                ? 'Try a different title or genre to find your next adventure.'
-                : 'New adventures will appear here when authors publish their stories.'
+                ? t('Try a different title or genre to find your next adventure.')
+                : t('New adventures will appear here when authors publish their stories.')
             }
             action={
               hasFilters ? (
                 <Button variant="secondary" onClick={clearFilters}>
-                  Clear filters
+                  {t('Clear filters')}
                 </Button>
               ) : undefined
             }

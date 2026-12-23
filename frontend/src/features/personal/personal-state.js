@@ -26,6 +26,6 @@ export async function findSavedEntry(client, section, resourceId, signal) {
   }
 }
 
-export function dateLabel(value) {
-  return new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(new Date(value));
+export function dateLabel(value, locale = 'en') {
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(value));
 }

@@ -545,12 +545,12 @@ test('the continuation list is paginated', async () => {
   const firstPage = await list('resourceType=community-part&pageSize=2').expect(200);
 
   assert.equal(firstPage.body.data.length, 2);
-  assert.equal(firstPage.body.pagination.total, 5);
-  assert.equal(firstPage.body.pagination.totalPages, 3);
+  assert.equal(firstPage.body.pagination.total, 8);
+  assert.equal(firstPage.body.pagination.totalPages, 4);
 
-  const lastPage = await list('resourceType=community-part&pageSize=2&page=3').expect(200);
+  const lastPage = await list('resourceType=community-part&pageSize=2&page=4').expect(200);
 
-  assert.equal(lastPage.body.data.length, 1);
+  assert.equal(lastPage.body.data.length, 2);
 });
 
 test('parts of a deleted opening are neither listed nor moderated', async () => {

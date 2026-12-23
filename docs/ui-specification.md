@@ -14,7 +14,8 @@ Use one token set for surfaces, ink, primary/secondary/destructive actions, spac
 
 | Route                          | Screen and essential behavior                                                                                                                                             |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                            | Home: concise explanation of both modes, discover/read/write calls to action, sample published cards                                                                      |
+| `/`                            | Home: three bundled stories offered as doors that open directly in the reader, both modes, sample published cards                                                         |
+| `/enter/:storyId`              | Signed-in entry: resumes the open journey or begins one, then opens the reader; a finished story opens its details                                                        |
 | `/stories`                     | Branching discovery: title search, genre filter, newest/title order, pagination; filters in URL                                                                           |
 | `/stories/:id`                 | Story detail: author, summary, genre, Start/Restart/Resume, favorite action; signed-out action leads to login with local return URL                                       |
 | `/read/:playthroughId`         | Reader: current chapter, ordered choices, progress/history, ending and restart; never submits a next chapter ID                                                           |

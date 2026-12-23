@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { personalAreaApi } from '../api/personal-area.js';
+import { useI18n } from '../i18n/i18n-context.js';
 import { useApiQuery } from '../hooks/use-api-query.js';
 import { communityPath } from '../features/community/community-state.js';
 import {
@@ -28,6 +29,7 @@ const labels = {
 };
 
 export function LibraryPage() {
+  const { t, tc, locale } = useI18n();
   const [params, setParams] = useSearchParams();
   const { section, page, pageKey } = readLibraryLocation(params);
   const query = useApiQuery(
@@ -55,7 +57,9 @@ export function LibraryPage() {
       setNotice(section === 'favorites' ? 'Favorite removed.' : 'Bookmark removed.');
       query.retry();
     } catch (failure) {
-      setError(`${failure.message} Removal was not confirmed. Refresh the list before retrying.`);
+      setError(
+        `${failure.message} ${t('Removal was not confirmed. Refresh the list before retrying.')}`,
+      );
     } finally {
       busy.current = false;
       setPending(null);
@@ -65,11 +69,13 @@ export function LibraryPage() {
   return (
     <div className="page-width py-10 sm:py-16">
       <PageHeader
-        eyebrow="Your bookshelf"
-        title="Library"
-        description="Keep favorites, return to your latest reading journey, and pick up a shared story where you saved it."
+        eyebrow={t('Your bookshelf')}
+        title={t('Library')}
+        description={t(
+          'Keep favorites, return to your latest reading journey, and pick up a shared story where you saved it.',
+        )}
       />
-      <nav aria-label="Library sections" className="mb-8 flex flex-wrap gap-3">
+      <nav aria-label={t('Library sections')} className="mb-8 flex flex-wrap gap-3">
         {librarySections.map((key) => {
           const next = new URLSearchParams(params);
           next.set('section', key);
@@ -80,14 +86,14 @@ export function LibraryPage() {
               aria-current={section === key ? 'page' : undefined}
               className={`button ${section === key ? 'button-primary' : 'button-secondary'}`}
             >
-              {labels[key]}
+              {t(labels[key])}
             </Link>
           );
         })}
       </nav>
       {notice && (
         <div className="mb-5">
-          <Alert variant="success">{notice}</Alert>
+          <Alert variant="success">{t(notice)}</Alert>
         </div>
       )}
       {error && (
@@ -101,42 +107,46 @@ export function LibraryPage() {
               query.retry();
             }}
           >
-            Refresh library
+            {t('Refresh library')}
           </Button>
         </div>
       )}
-      <section aria-label={labels[section]} aria-busy={query.loading || Boolean(pending)}>
+      <section aria-label={t(labels[section])} aria-busy={query.loading || Boolean(pending)}>
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-serif text-3xl">{labels[section]}</h2>
+          <h2 className="font-serif text-3xl">{t(labels[section])}</h2>
           <p role="status" className="text-sm text-muted">
             {pagination && !query.loading
-              ? `${pagination.total} saved ${pagination.total === 1 ? 'item' : 'items'}`
+              ? pagination.total === 1
+                ? t('1 saved item')
+                : t('{count} saved items', { count: pagination.total })
               : ''}
           </p>
         </div>
         {query.loading ? (
-          <LoadingState message="Loading your library..." />
+          <LoadingState message={t('Loading your library...')} />
         ) : query.error ? (
           <ErrorState
-            title="Your library could not be loaded"
+            title={t('Your library could not be loaded')}
             message={query.error.message}
             onRetry={query.retry}
           />
         ) : page > Math.max(1, pagination?.totalPages ?? 1) ? (
-          <LoadingState message="Finding the available page..." />
+          <LoadingState message={t('Finding the available page...')} />
         ) : !query.data?.data.length ? (
           <EmptyState
-            title="Nothing here yet"
+            title={t('Nothing here yet')}
             description={
               section === 'favorites'
-                ? 'Save a branching story from its details page.'
+                ? t('Save a branching story from its details page.')
                 : section === 'progress'
-                  ? 'Start a branching story to keep your latest journey here.'
-                  : 'Save a position from a shared opening or continuation.'
+                  ? t('Start a branching story to keep your latest journey here.')
+                  : t('Save a position from a shared opening or continuation.')
             }
             action={
               <ButtonLink to={section === 'bookmarks' ? '/community' : '/stories'}>
-                {section === 'bookmarks' ? 'Explore shared stories' : 'Explore branching stories'}
+                {section === 'bookmarks'
+                  ? t('Explore shared stories')
+                  : t('Explore branching stories')}
               </ButtonLink>
             }
           />
@@ -148,30 +158,37 @@ export function LibraryPage() {
                 return (
                   <Card key={story.id}>
                     <p className="eyebrow">
-                      {section === 'bookmarks' ? 'Shared story' : 'Branching story'}
+                      {section === 'bookmarks' ? t('Shared story') : t('Branching story')}
                     </p>
-                    <h3 className="mt-3 break-words font-serif text-2xl">{story.title}</h3>
-                    <p className="mt-2 text-sm text-muted">By {story.author.displayName}</p>
+                    <h3 className="mt-3 break-words font-serif text-2xl">{tc(story.title)}</h3>
+                    <p className="mt-2 text-sm text-muted">
+                      {t('By {author}', { author: story.author.displayName })}
+                    </p>
                     <p className="mt-4 line-clamp-3 whitespace-pre-wrap leading-relaxed text-muted">
-                      {story.description}
+                      {tc(story.description)}
                     </p>
                     {section === 'progress' ? (
                       <p className="mt-4 text-sm text-muted">
-                        {entry.status === 'completed' ? 'Completed journey' : 'In progress'} ·{' '}
-                        {entry.step} choices made · Updated {dateLabel(entry.updatedAt)}
+                        {entry.status === 'completed' ? t('Completed journey') : t('In progress')} ·{' '}
+                        {t('{count} choices made', { count: entry.step })} ·{' '}
+                        {t('Updated {date}', { date: dateLabel(entry.updatedAt, locale) })}
                       </p>
                     ) : (
                       <p className="mt-4 text-sm text-muted">
-                        Saved {dateLabel(entry.favoritedAt ?? entry.updatedAt)}
+                        {t('Saved {date}', {
+                          date: dateLabel(entry.favoritedAt ?? entry.updatedAt, locale),
+                        })}
                       </p>
                     )}
                     {section === 'bookmarks' && (
                       <p className="mt-3 text-sm text-muted">
                         {entry.partUnavailable
-                          ? 'The saved part is now unavailable. Its preserved path and later continuations can still be read.'
+                          ? t(
+                              'The saved part is now unavailable. Its preserved path and later continuations can still be read.',
+                            )
                           : entry.partId
-                            ? 'A continuation position is saved.'
-                            : 'The opening is saved.'}
+                            ? t('A continuation position is saved.')
+                            : t('The opening is saved.')}
                       </p>
                     )}
                     <div className="mt-5 flex flex-wrap gap-3">
@@ -186,26 +203,26 @@ export function LibraryPage() {
                       >
                         {section === 'progress'
                           ? entry.status === 'completed'
-                            ? 'View ending'
-                            : 'Resume reading'
+                            ? t('View ending')
+                            : t('Resume reading')
                           : section === 'bookmarks'
                             ? entry.partUnavailable
-                              ? 'Open preserved path'
-                              : 'Open saved position'
-                            : 'View story'}
+                              ? t('Open preserved path')
+                              : t('Open saved position')
+                            : t('View story')}
                       </ButtonLink>
                       {section !== 'progress' && (
                         <Button
                           variant="secondary"
                           disabled={Boolean(pending)}
                           onClick={() => remove(story.id)}
-                          aria-label={`Remove ${section === 'favorites' ? 'favorite' : 'bookmark'}: ${story.title}`}
+                          aria-label={`${section === 'favorites' ? t('Remove favorite') : t('Remove bookmark')}: ${tc(story.title)}`}
                         >
                           {pending === story.id
-                            ? 'Removing...'
+                            ? t('Removing...')
                             : section === 'favorites'
-                              ? 'Remove favorite'
-                              : 'Remove bookmark'}
+                              ? t('Remove favorite')
+                              : t('Remove bookmark')}
                         </Button>
                       )}
                     </div>

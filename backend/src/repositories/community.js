@@ -90,7 +90,15 @@ export function createCommunityRepository(pool) {
       `
       SELECT
         ${summaryColumns},
-        cs.opening_body AS "openingBody"
+        cs.opening_body AS "openingBody",
+        (
+          SELECT json_build_object('id', s.id, 'title', s.title, 'endingTitle', ch.title)
+          FROM chapters ch
+          JOIN stories s ON s.id = ch.story_id
+          WHERE ch.id = cs.source_chapter_id
+            AND s.status = 'published'
+            AND s.hidden_at IS NULL
+        ) AS "sourceStory"
       FROM community_starters cs
       JOIN users u ON u.id = cs.author_id
       WHERE cs.id = $1

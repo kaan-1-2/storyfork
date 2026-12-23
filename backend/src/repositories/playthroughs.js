@@ -1,3 +1,4 @@
+import { availableOpening } from './community-availability.js';
 import { createHash } from 'node:crypto';
 import { AppError } from '../middleware/errors.js';
 import { withTransaction } from './database.js';
@@ -79,6 +80,24 @@ async function readPlaythrough(client, run) {
     [run.id],
   );
 
+  let continuation = null;
+
+  if (run.status === 'completed') {
+    const continuationResult = await client.query(
+      `
+      SELECT cs.id AS "communityStoryId", cs.title
+      FROM community_starters cs
+      WHERE cs.source_chapter_id = $1
+        AND ${availableOpening('cs')}
+      ORDER BY cs.published_at ASC, cs.id ASC
+      LIMIT 1
+      `,
+      [run.current_chapter_id],
+    );
+
+    continuation = continuationResult.rows[0] ?? null;
+  }
+
   return {
     id: run.id,
     storyId: run.story_id,
@@ -90,6 +109,7 @@ async function readPlaythrough(client, run) {
     endingChapterId: run.ending_chapter_id,
     startedAt: run.started_at,
     completedAt: run.completed_at,
+    continuation,
   };
 }
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { communityApi } from '../../api/community.js';
+import { useI18n } from '../../i18n/i18n-context.js';
 import { useAuth } from '../auth/auth-context.js';
 import { useUnsavedChanges } from '../../hooks/use-unsaved-changes.js';
 import { ConfirmDialog } from '../../components/confirm-dialog.jsx';
@@ -30,6 +31,7 @@ export function ContributionForm({
   onClose,
   onSaved,
 }) {
+  const { t, tc } = useI18n();
   const auth = useAuth();
   const navigate = useNavigate();
   const editing = mode === 'edit';
@@ -136,41 +138,54 @@ export function ContributionForm({
   return (
     <Card className="mt-8" aria-labelledby="contribution-form-title">
       <h2 id="contribution-form-title" className="font-serif text-3xl">
-        {editing ? 'Edit your continuation' : 'Write a new continuation'}
+        {editing ? t('Edit your continuation') : t('Write a new continuation')}
       </h2>
       {concealed ? (
         <div className="mt-5 space-y-4">
           <Alert variant="warning">
-            This draft belongs to the account that started it. Sign in with that account to
-            continue, or discard the draft.
+            {t(
+              'This draft belongs to the account that started it. Sign in with that account to continue, or discard the draft.',
+            )}
           </Alert>
           <Button variant="danger" onClick={cancel}>
-            Discard draft
+            {t('Discard draft')}
           </Button>
         </div>
       ) : (
         <>
           <p className="mt-3 leading-relaxed text-muted">
             {editing
-              ? 'Your text can change only before anyone continues it.'
-              : `Part ${depth} of ${MAX_DEPTH}. Your continuation is published as soon as you submit it.`}
+              ? t('Your text can change only before anyone continues it.')
+              : t(
+                  'Part {depth} of {max}. Your continuation is published as soon as you submit it.',
+                  { depth, max: MAX_DEPTH },
+                )}
           </p>
           <p className="mt-2 text-sm text-muted">
             {editing
-              ? `Editing: ${part.title}`
+              ? t('Editing: {title}', { title: tc(part.title) })
               : parentPart
-                ? `Continuing part ${parentPart.depth}: ${parentPart.status === 'published' && contextAvailable ? parentPart.title : 'Unavailable continuation'}`
-                : 'Continuing the shared opening.'}
+                ? t('Continuing part {depth}: {title}', {
+                    depth: parentPart.depth,
+                    title:
+                      parentPart.status === 'published' && contextAvailable
+                        ? tc(parentPart.title)
+                        : t('Unavailable continuation'),
+                  })
+                : t('Continuing the shared opening.')}
           </p>
           <p className="mt-2 text-sm text-muted">
-            {Math.max(0, MAX_DEPTH - depth)} further {MAX_DEPTH - depth === 1 ? 'part' : 'parts'}{' '}
-            can follow this position.
+            {MAX_DEPTH - depth === 1
+              ? t('1 further part can follow this position.')
+              : t('{count} further parts can follow this position.', {
+                  count: Math.max(0, MAX_DEPTH - depth),
+                })}
           </p>
           {(blocked || conflict) && (
             <div className="mt-5">
-              <Alert variant="warning" title="Your draft is still here">
-                {conflict || 'This writing position is unavailable.'} Your text is kept below for
-                copying. You can discard it when you are ready.
+              <Alert variant="warning" title={t('Your draft is still here')}>
+                {t(conflict || 'This writing position is unavailable.')}{' '}
+                {t('Your text is kept below for copying. You can discard it when you are ready.')}
               </Alert>
             </div>
           )}
@@ -178,9 +193,11 @@ export function ContributionForm({
             <div className="mt-5">
               <Alert variant="info">
                 {error?.status === 401 || error?.status === 403
-                  ? 'Sign in again if prompted, then explicitly retry this draft.'
-                  : 'The result of your previous request could not be confirmed. Retry this same draft to safely check whether it was published.'}{' '}
-                The text is held unchanged until the request is resolved.
+                  ? t('Sign in again if prompted, then explicitly retry this draft.')
+                  : t(
+                      'The result of your previous request could not be confirmed. Retry this same draft to safely check whether it was published.',
+                    )}{' '}
+                {t('The text is held unchanged until the request is resolved.')}
               </Alert>
             </div>
           )}
@@ -188,7 +205,9 @@ export function ContributionForm({
             <div ref={errorRef} tabIndex={-1} className="mt-5 outline-none">
               <Alert
                 variant="error"
-                title={editing ? 'Changes were not confirmed' : 'Publication was not confirmed'}
+                title={
+                  editing ? t('Changes were not confirmed') : t('Publication was not confirmed')
+                }
               >
                 {error.message}
               </Alert>
@@ -201,7 +220,7 @@ export function ContributionForm({
               value={values.title}
               onChange={change('title')}
               error={errors.title}
-              hint={`${[...values.title.trim()].length} / 120 characters`}
+              hint={t('{count} / 120 characters', { count: [...values.title.trim()].length })}
               required
               autoFocus
               disabled={pending}
@@ -214,7 +233,9 @@ export function ContributionForm({
               onChange={change('body')}
               rows={12}
               error={errors.body}
-              hint={`${[...values.body.trim()].length} / 3000 characters. Write at least 80.`}
+              hint={t('{count} / 3000 characters. Write at least 80.', {
+                count: [...values.body.trim()].length,
+              })}
               required
               disabled={pending}
               readOnly={blocked || frozen}
@@ -239,43 +260,47 @@ export function ContributionForm({
                 aria-expanded={preview}
                 aria-controls="continuation-preview"
               >
-                {preview ? 'Hide preview' : 'Preview text'}
+                {preview ? t('Hide preview') : t('Preview text')}
               </Button>
               <Button variant="secondary" disabled={pending} onClick={copyDraft}>
-                Copy draft
+                {t('Copy draft')}
               </Button>
             </div>
             {copyMessage && (
               <p role="status" className="text-sm text-muted">
-                {copyMessage}
+                {t(copyMessage)}
               </p>
             )}
             {preview && (
               <section
                 id="continuation-preview"
-                aria-label="Plain-text preview"
+                aria-label={t('Plain-text preview')}
                 className="rounded-xl border border-line bg-paper p-5"
               >
-                <h3 className="font-serif text-2xl">{values.title || 'Untitled continuation'}</h3>
+                <h3 className="font-serif text-2xl">
+                  {values.title || t('Untitled continuation')}
+                </h3>
                 <p className="mt-4 whitespace-pre-wrap break-words font-serif text-lg leading-8 [overflow-wrap:anywhere]">
-                  {values.body || 'Your text will appear here.'}
+                  {values.body || t('Your text will appear here.')}
                 </p>
-                {values.isEnding && <p className="mt-4 font-semibold text-plum">An ending</p>}
+                {values.isEnding && (
+                  <p className="mt-4 font-semibold text-plum">{t('An ending')}</p>
+                )}
               </section>
             )}
             <div className="flex flex-wrap justify-end gap-3 border-t border-line pt-5">
               <Button variant="secondary" disabled={pending} onClick={cancel}>
-                {dirty ? 'Discard draft' : 'Cancel writing'}
+                {dirty ? t('Discard draft') : t('Cancel writing')}
               </Button>
               {!blocked && (
                 <Button type="submit" disabled={pending || refreshing || !signedIn}>
                   {pending
-                    ? 'Saving...'
+                    ? t('Saving...')
                     : frozen
-                      ? 'Retry publishing this draft'
+                      ? t('Retry publishing this draft')
                       : editing
-                        ? 'Save my changes'
-                        : 'Publish continuation'}
+                        ? t('Save my changes')
+                        : t('Publish continuation')}
                 </Button>
               )}
             </div>
@@ -284,20 +309,24 @@ export function ContributionForm({
       )}
       <ConfirmDialog
         open={cancelOpen}
-        title="Discard this draft?"
-        description="Your unsaved text and pending retry will be discarded. Copy the draft first if you want to keep it."
-        confirmLabel="Discard draft"
-        cancelLabel="Keep writing"
+        title={t('Discard this draft?')}
+        description={t(
+          'Your unsaved text and pending retry will be discarded. Copy the draft first if you want to keep it.',
+        )}
+        confirmLabel={t('Discard draft')}
+        cancelLabel={t('Keep writing')}
         pending={pending}
         onConfirm={onClose}
         onCancel={() => setCancelOpen(false)}
       />
       <ConfirmDialog
         open={navigation.blocked}
-        title="Leave this writing position?"
-        description="Changing stories or parents discards this unsaved draft. Copy it first, or stay here to keep writing."
-        confirmLabel="Discard and leave"
-        cancelLabel="Keep writing"
+        title={t('Leave this writing position?')}
+        description={t(
+          'Changing stories or parents discards this unsaved draft. Copy it first, or stay here to keep writing.',
+        )}
+        confirmLabel={t('Discard and leave')}
+        cancelLabel={t('Keep writing')}
         pending={pending}
         onConfirm={() => navigation.proceed?.()}
         onCancel={() => navigation.reset?.()}

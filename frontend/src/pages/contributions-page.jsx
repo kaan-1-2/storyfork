@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { personalAreaApi } from '../api/personal-area.js';
 import { communityApi } from '../api/community.js';
+import { useI18n } from '../i18n/i18n-context.js';
 import { useAuth } from '../features/auth/auth-context.js';
 import { ContributionForm } from '../features/community/contribution-form.jsx';
 import { PartCard } from '../features/community/community-cards.jsx';
@@ -21,6 +22,7 @@ import {
 } from '../components/ui.jsx';
 
 export function ContributionsPage() {
+  const { t, tc, locale } = useI18n();
   const auth = useAuth();
   const [params, setParams] = useSearchParams();
   const page = readPage(params.get('page'));
@@ -80,7 +82,7 @@ export function ContributionsPage() {
       setNotice('Your contribution was removed. Later continuations remain readable.');
     } catch (failure) {
       setError(
-        `${failure.message} Removal was not confirmed. The list has been refreshed; review its current state before retrying.`,
+        `${failure.message} ${t('Removal was not confirmed. The list has been refreshed; review its current state before retrying.')}`,
       );
     } finally {
       busy.current = false;
@@ -93,14 +95,16 @@ export function ContributionsPage() {
   return (
     <div className="page-width py-10 sm:py-16">
       <PageHeader
-        eyebrow="Your shared chapters"
-        title="Contributions"
-        description="Find the parts you have written, revisit their paths, and manage the text that belongs to you."
+        eyebrow={t('Your shared chapters')}
+        title={t('Contributions')}
+        description={t(
+          'Find the parts you have written, revisit their paths, and manage the text that belongs to you.',
+        )}
       />
       <div ref={listHeading} tabIndex={-1} className="outline-none">
         {notice && (
           <div className="mb-5">
-            <Alert variant="success">{notice}</Alert>
+            <Alert variant="success">{t(notice)}</Alert>
           </div>
         )}
         {error && (
@@ -129,28 +133,28 @@ export function ContributionsPage() {
             />
           </div>
         )}
-        <section aria-label="Your contributions" aria-busy={query.loading || pending}>
+        <section aria-label={t('Your contributions')} aria-busy={query.loading || pending}>
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-serif text-3xl">Your parts</h2>
+            <h2 className="font-serif text-3xl">{t('Your parts')}</h2>
             <p role="status" className="text-sm text-muted">
-              {pagination ? `${pagination.total} contributions` : ''}
+              {pagination ? t('{count} contributions', { count: pagination.total }) : ''}
             </p>
           </div>
           {query.loading ? (
-            <LoadingState message="Loading your contributions..." />
+            <LoadingState message={t('Loading your contributions...')} />
           ) : query.error ? (
             <ErrorState
-              title="Contributions could not be loaded"
+              title={t('Contributions could not be loaded')}
               message={query.error.message}
               onRetry={query.retry}
             />
           ) : page > Math.max(1, pagination?.totalPages ?? 1) ? (
-            <LoadingState message="Finding the available page..." />
+            <LoadingState message={t('Finding the available page...')} />
           ) : !query.data?.data.length ? (
             <EmptyState
-              title="Your next chapter is waiting"
-              description="Contribute to a shared opening and your writing will appear here."
-              action={<ButtonLink to="/community">Find a shared story</ButtonLink>}
+              title={t('Your next chapter is waiting')}
+              description={t('Contribute to a shared opening and your writing will appear here.')}
+              action={<ButtonLink to="/community">{t('Find a shared story')}</ButtonLink>}
             />
           ) : (
             <>
@@ -159,13 +163,15 @@ export function ContributionsPage() {
                   <div key={entry.part.id} className="min-w-0 space-y-3">
                     <div className="px-1">
                       <p className="font-semibold">
-                        {entry.openingAvailable ? entry.story.title : 'Unavailable opening'}
+                        {entry.openingAvailable ? tc(entry.story.title) : t('Unavailable opening')}
                       </p>
                       <p className="mt-1 text-sm text-muted">
                         {entry.part.parentPartId
-                          ? `Part ${entry.part.depth} · Continues an earlier part`
-                          : 'Part 1 · Continues the opening'}{' '}
-                        · Updated {dateLabel(entry.part.updatedAt)}
+                          ? t('Part {depth} · Continues an earlier part', {
+                              depth: entry.part.depth,
+                            })
+                          : t('Part 1 · Continues the opening')}{' '}
+                        · {t('Updated {date}', { date: dateLabel(entry.part.updatedAt, locale) })}
                       </p>
                       {entry.openingAvailable ? (
                         <ButtonLink
@@ -173,11 +179,11 @@ export function ContributionsPage() {
                           className="mt-3"
                           to={communityPath(entry.story.id, entry.part.parentPartId)}
                         >
-                          Read parent context
+                          {t('Read parent context')}
                         </ButtonLink>
                       ) : (
                         <p className="mt-2 text-sm text-muted">
-                          This opening is unavailable. Its text and navigation are hidden.
+                          {t('This opening is unavailable. Its text and navigation are hidden.')}
                         </p>
                       )}
                     </div>
@@ -212,10 +218,12 @@ export function ContributionsPage() {
       </div>
       <ConfirmDialog
         open={Boolean(target)}
-        title="Remove your contribution?"
-        description="Its text will be replaced with a placeholder. Later writers' continuations stay readable. This cannot be undone."
-        confirmLabel="Remove my part"
-        cancelLabel="Keep my part"
+        title={t('Remove your contribution?')}
+        description={t(
+          "Its text will be replaced with a placeholder. Later writers' continuations stay readable. This cannot be undone.",
+        )}
+        confirmLabel={t('Remove my part')}
+        cancelLabel={t('Keep my part')}
         pending={pending}
         onConfirm={remove}
         onCancel={() => setTarget(null)}

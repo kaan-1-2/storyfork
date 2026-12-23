@@ -20,14 +20,16 @@ import {
   EmptyState,
   ErrorState,
 } from '../components/ui.jsx';
+import { useI18n } from '../i18n/i18n-context.js';
 
 const MAX_CHAPTERS = 30;
 const MAX_CHOICES = 3;
 
 function EditorStat({ label, value }) {
+  const { t } = useI18n();
   return (
     <Card>
-      <p className="text-sm font-medium text-muted">{label}</p>
+      <p className="text-sm font-medium text-muted">{t(label)}</p>
       <p className="mt-2 font-serif text-3xl text-plum">{value}</p>
     </Card>
   );
@@ -42,10 +44,11 @@ function ChapterList({
   onSelect,
   onCreate,
 }) {
+  const { t } = useI18n();
   return (
     <Card>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-serif text-2xl text-ink">Chapters</h2>
+        <h2 className="font-serif text-2xl text-ink">{t('Chapters')}</h2>
 
         <span className="rounded-full bg-lilac px-3 py-1 text-sm font-medium text-plum">
           {chapters.length} / {MAX_CHAPTERS}
@@ -53,7 +56,7 @@ function ChapterList({
       </div>
 
       <p className="mt-2 text-sm leading-relaxed text-muted">
-        Explore the chapters that make up your story.
+        {t('Explore the chapters that make up your story.')}
       </p>
 
       {!published && (
@@ -63,23 +66,23 @@ function ChapterList({
             onClick={onCreate}
             disabled={disabled || chapters.length >= MAX_CHAPTERS}
           >
-            + Add chapter
+            + {t('Add chapter')}
           </Button>
 
           {chapters.length >= MAX_CHAPTERS && (
-            <p className="mt-2 text-sm text-muted">You have reached the 30-chapter limit.</p>
+            <p className="mt-2 text-sm text-muted">{t('You have reached the 30-chapter limit.')}</p>
           )}
         </div>
       )}
 
       {chapters.length === 0 ? (
         <div className="mt-6 rounded-xl border border-dashed border-line p-5 text-center">
-          <p className="font-medium text-ink">No chapters yet</p>
+          <p className="font-medium text-ink">{t('No chapters yet')}</p>
 
-          <p className="mt-2 text-sm text-muted">Your chapters will appear here.</p>
+          <p className="mt-2 text-sm text-muted">{t('Your chapters will appear here.')}</p>
         </div>
       ) : (
-        <div className="mt-6 space-y-3" role="group" aria-label="Story chapters">
+        <div className="mt-6 space-y-3" role="group" aria-label={t('Story chapters')}>
           {chapters.map((chapter) => {
             const selected = chapter.id === selectedChapterId;
 
@@ -93,26 +96,26 @@ function ChapterList({
                 disabled={disabled}
                 onClick={() => onSelect(chapter.id)}
                 className={`min-h-16 w-full rounded-xl border p-4 text-left transition disabled:cursor-not-allowed disabled:opacity-60 ${
-                  selected ? 'border-plum bg-lilac' : 'border-line bg-white hover:border-plum'
+                  selected ? 'border-plum bg-lilac' : 'border-line bg-surface hover:border-plum'
                 }`}
               >
                 <span className="block break-words font-semibold text-ink">{chapter.title}</span>
 
                 <span className="mt-2 flex flex-wrap gap-2">
                   {isStart && (
-                    <span className="rounded-full bg-plum px-2 py-1 text-xs font-medium text-white">
-                      Start chapter
+                    <span className="rounded-full bg-plum px-2 py-1 text-xs font-medium text-paper">
+                      {t('Start chapter')}
                     </span>
                   )}
 
                   {chapter.isEnding && (
                     <span className="rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-800">
-                      Ending
+                      {t('Ending')}
                     </span>
                   )}
 
                   {!isStart && !chapter.isEnding && (
-                    <span className="text-xs text-muted">Chapter</span>
+                    <span className="text-xs text-muted">{t('Chapter')}</span>
                   )}
                 </span>
               </button>
@@ -135,6 +138,7 @@ function ChoiceList({
   onDelete,
   onSelectChapter,
 }) {
+  const { t } = useI18n();
   const chapterChoices = choices
     .filter((choice) => choice.chapterId === chapter.id)
     .sort((first, second) => first.position - second.position);
@@ -151,7 +155,7 @@ function ChoiceList({
   return (
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-serif text-2xl text-ink">Choices</h2>
+        <h2 className="font-serif text-2xl text-ink">{t('Choices')}</h2>
 
         <span className="rounded-full bg-lilac px-3 py-1 text-sm font-medium text-plum">
           {chapterChoices.length} / {MAX_CHOICES}
@@ -160,24 +164,25 @@ function ChoiceList({
 
       {chapter.isEnding ? (
         <p className="mt-4 text-sm leading-relaxed text-muted">
-          Ending chapters do not have outgoing choices.
+          {t('Ending chapters do not have outgoing choices.')}
         </p>
       ) : (
         <>
           {!published && (
             <div className="mt-5">
               <Button onClick={onCreate} disabled={disabled || !canCreate}>
-                + Add choice
+                + {t('Add choice')}
               </Button>
 
               {chapterChoices.length >= MAX_CHOICES ? (
                 <p className="mt-2 text-sm text-muted">
-                  This chapter has reached the 3-choice limit.
+                  {t('This chapter has reached the 3-choice limit.')}
                 </p>
               ) : availableTargets.length === 0 ? (
                 <p className="mt-2 text-sm text-muted">
-                  Create and save another chapter first. Then return to this chapter and add a
-                  choice leading to it.
+                  {t(
+                    'Create and save another chapter first. Then return to this chapter and add a choice leading to it.',
+                  )}
                 </p>
               ) : null}
             </div>
@@ -185,7 +190,7 @@ function ChoiceList({
 
           {chapterChoices.length === 0 ? (
             <p className="mt-4 text-sm leading-relaxed text-muted">
-              This chapter does not have any choices yet.
+              {t('This chapter does not have any choices yet.')}
             </p>
           ) : (
             <div className="mt-5 space-y-3">
@@ -203,7 +208,9 @@ function ChoiceList({
                         <p className="break-words font-medium text-ink">{choice.label}</p>
 
                         <p className="mt-2 break-words text-sm text-muted">
-                          Target: {target?.title || 'Unavailable chapter'}
+                          {t('Target: {title}', {
+                            title: target?.title || t('Unavailable chapter'),
+                          })}
                         </p>
                       </div>
                     </div>
@@ -215,7 +222,7 @@ function ChoiceList({
                           disabled={disabled}
                           onClick={() => onSelectChapter(target.id)}
                         >
-                          View target
+                          {t('View target')}
                         </Button>
                       )}
 
@@ -225,18 +232,18 @@ function ChoiceList({
                             variant="secondary"
                             disabled={disabled}
                             onClick={() => onEdit(choice)}
-                            aria-label={`Edit choice ${choice.label}`}
+                            aria-label={t('Edit choice {label}', { label: choice.label })}
                           >
-                            Edit
+                            {t('Edit')}
                           </Button>
 
                           <Button
                             variant="danger"
                             disabled={disabled}
                             onClick={() => onDelete(choice)}
-                            aria-label={`Delete choice ${choice.label}`}
+                            aria-label={t('Delete choice {label}', { label: choice.label })}
                           >
-                            Delete
+                            {t('Delete')}
                           </Button>
                         </>
                       )}
@@ -268,19 +275,20 @@ function ChapterContent({
   onDeleteChoice,
   onSelectChapter,
 }) {
+  const { t } = useI18n();
   if (!chapter) {
     return (
       <EmptyState
-        title="Your story begins here"
+        title={t('Your story begins here')}
         description={
           published
-            ? 'There are no available chapters to display.'
-            : 'Create your first chapter to begin building your branching adventure.'
+            ? t('There are no available chapters to display.')
+            : t('Create your first chapter to begin building your branching adventure.')
         }
         action={
           !published && (
             <Button onClick={onCreate} disabled={disabled}>
-              Create your first chapter
+              {t('Create your first chapter')}
             </Button>
           )
         }
@@ -294,16 +302,16 @@ function ChapterContent({
     <div className="min-w-0 space-y-6">
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm font-semibold text-plum">Chapter content</p>
+          <p className="text-sm font-semibold text-plum">{t('Chapter content')}</p>
 
           {!published && (
             <div className="flex flex-wrap gap-2">
               <Button variant="secondary" onClick={() => onEdit(chapter)} disabled={disabled}>
-                Edit chapter
+                {t('Edit chapter')}
               </Button>
 
               <Button variant="danger" onClick={() => onDelete(chapter)} disabled={disabled}>
-                Delete chapter
+                {t('Delete chapter')}
               </Button>
             </div>
           )}
@@ -313,14 +321,14 @@ function ChapterContent({
 
         <div className="mt-4 flex flex-wrap gap-2">
           {isStart && (
-            <span className="rounded-full bg-plum px-3 py-1 text-sm font-medium text-white">
-              Start chapter
+            <span className="rounded-full bg-plum px-3 py-1 text-sm font-medium text-paper">
+              {t('Start chapter')}
             </span>
           )}
 
           {chapter.isEnding && (
             <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-800">
-              Ending chapter
+              {t('Ending chapter')}
             </span>
           )}
         </div>
@@ -332,14 +340,14 @@ function ChapterContent({
               disabled={disabled}
               onClick={() => onSetStart(isStart ? null : chapter.id)}
             >
-              {isStart ? 'Clear start chapter' : 'Set as start chapter'}
+              {isStart ? t('Clear start chapter') : t('Set as start chapter')}
             </Button>
           </div>
         )}
 
         {chapter.isEnding && (
           <div className="mt-4">
-            <Alert variant="success">This chapter is an ending.</Alert>
+            <Alert variant="success">{t('This chapter is an ending.')}</Alert>
           </div>
         )}
 
@@ -364,6 +372,7 @@ function ChapterContent({
 }
 
 function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
+  const { t } = useI18n();
   const { story, chapters, choices } = graph;
 
   const [selectedChapterId, setSelectedChapterId] = useState(null);
@@ -496,7 +505,7 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
   function handleChapterSaved(savedChapter) {
     const creating = formMode === 'create-chapter';
 
-    const savedTitle = savedChapter?.title || editingChapter?.title || 'Your chapter';
+    const savedTitle = savedChapter?.title || editingChapter?.title || t('Your chapter');
 
     if (savedChapter?.id) {
       setSelectedChapterId(savedChapter.id);
@@ -506,8 +515,8 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
 
     setSuccessMessage(
       creating
-        ? `"${savedTitle}" was created successfully.`
-        : `"${savedTitle}" was updated successfully.`,
+        ? t('"{title}" was created successfully.', { title: savedTitle })
+        : t('"{title}" was updated successfully.', { title: savedTitle }),
     );
 
     onRefresh();
@@ -516,14 +525,14 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
   function handleChoiceSaved(savedChoice) {
     const creating = formMode === 'create-choice';
 
-    const savedLabel = savedChoice?.label || editingChoice?.label || 'Your choice';
+    const savedLabel = savedChoice?.label || editingChoice?.label || t('Your choice');
 
     closeForm();
 
     setSuccessMessage(
       creating
-        ? `"${savedLabel}" was created successfully.`
-        : `"${savedLabel}" was updated successfully.`,
+        ? t('"{title}" was created successfully.', { title: savedLabel })
+        : t('"{title}" was updated successfully.', { title: savedLabel }),
     );
 
     onRefresh();
@@ -599,11 +608,18 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
 
       setDeleteTarget(null);
 
-      setSuccessMessage(`"${item.title || item.label}" was deleted successfully.`);
+      setSuccessMessage(
+        t('"{title}" was deleted successfully.', { title: item.title || item.label }),
+      );
 
       onRefresh();
     } catch (error) {
-      setDeleteError(error.message || `The ${type} could not be deleted.`);
+      setDeleteError(
+        error.message ||
+          (type === 'chapter'
+            ? t('The chapter could not be deleted.')
+            : t('The choice could not be deleted.')),
+      );
     } finally {
       actionLock.current = false;
       setDeleting(false);
@@ -616,15 +632,26 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
 
   if (deleteTarget) {
     deleteDescription = deletingChapter
-      ? `"${deleteTarget.item.title}" will be permanently deleted. This will also remove ${incomingChoiceCount} incoming and ${outgoingChoiceCount} outgoing choices. ${
+      ? [
+          t('"{title}" will be permanently deleted.', { title: deleteTarget.item.title }),
+          t('This will also remove {incoming} incoming and {outgoing} outgoing choices.', {
+            incoming: incomingChoiceCount,
+            outgoing: outgoingChoiceCount,
+          }),
           deleteTarget.item.id === story.startChapterId
-            ? 'Your story will no longer have a starting chapter. '
-            : ''
-        }This action cannot be undone.`
-      : `"${deleteTarget.item.label}" will be permanently deleted. Remaining choices will be reordered automatically.`;
+            ? t('Your story will no longer have a starting chapter.')
+            : '',
+          t('This action cannot be undone.'),
+        ]
+          .filter(Boolean)
+          .join(' ')
+      : [
+          t('"{title}" will be permanently deleted.', { title: deleteTarget.item.label }),
+          t('Remaining choices will be reordered automatically.'),
+        ].join(' ');
 
     if (deleteError) {
-      deleteDescription += ` ${deleteError}`;
+      deleteDescription += ` ${t(deleteError)}`;
     }
   }
 
@@ -639,7 +666,7 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
   return (
     <>
       <PageHeader
-        eyebrow="Story editor"
+        eyebrow={t('Story editor')}
         title={story.title}
         description={story.description}
         actions={
@@ -651,7 +678,7 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
               onClick={openPreview}
               disabled={busy || Boolean(formMode) || Boolean(deleteTarget)}
             >
-              Preview story
+              {t('Preview story')}
             </Button>
           </div>
         }
@@ -659,35 +686,36 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
 
       {published && (
         <div className="mb-6">
-          <Alert variant="info" title="Published story">
-            Published chapters and choices are locked. You can still edit story details from My
-            Stories.
+          <Alert variant="info" title={t('Published story')}>
+            {t(
+              'Published chapters and choices are locked. You can still edit story details from My Stories.',
+            )}
           </Alert>
         </div>
       )}
 
       {successMessage && (
         <div className="mb-6">
-          <Alert variant="success">{successMessage}</Alert>
+          <Alert variant="success">{t(successMessage)}</Alert>
         </div>
       )}
 
       {actionError && (
         <div className="mb-6">
-          <Alert variant="error">{actionError}</Alert>
+          <Alert variant="error">{t(actionError)}</Alert>
         </div>
       )}
 
       {refreshing && (
         <div className="mb-6">
-          <Alert variant="info">Refreshing story information...</Alert>
+          <Alert variant="info">{t('Refreshing story information...')}</Alert>
         </div>
       )}
 
       {refreshError && (
         <div className="mb-6">
           <ErrorState
-            title="Story information could not be refreshed"
+            title={t('Story information could not be refreshed')}
             message={refreshError.message}
             onRetry={onRefresh}
           />
@@ -701,12 +729,12 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
 
         <EditorStat label="Endings" value={endingCount} />
 
-        <EditorStat label="Start chapter" value={startChapter ? 'Set' : 'Not set'} />
+        <EditorStat label="Start chapter" value={startChapter ? t('Set') : t('Not set')} />
       </div>
 
       {!published && !startChapter && (
         <div className="mb-8">
-          <Alert variant="warning">Your story does not have a starting chapter yet.</Alert>
+          <Alert variant="warning">{t('Your story does not have a starting chapter yet.')}</Alert>
         </div>
       )}
 
@@ -743,7 +771,7 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
 
         <section
           className="min-w-0"
-          aria-label="Selected chapter"
+          aria-label={t('Selected chapter')}
           aria-busy={refreshing || settingStart}
         >
           {chapterFormOpen && !published ? (
@@ -788,10 +816,10 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
-        title={deletingChapter ? 'Delete this chapter?' : 'Delete this choice?'}
+        title={deletingChapter ? t('Delete this chapter?') : t('Delete this choice?')}
         description={deleteDescription}
-        confirmLabel={deletingChapter ? 'Delete chapter' : 'Delete choice'}
-        cancelLabel={deletingChapter ? 'Keep chapter' : 'Keep choice'}
+        confirmLabel={deletingChapter ? t('Delete chapter') : t('Delete choice')}
+        cancelLabel={deletingChapter ? t('Keep chapter') : t('Keep choice')}
         variant="danger"
         pending={deleting}
         onConfirm={confirmDelete}
@@ -802,6 +830,7 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
 }
 
 function StoryEditorContent({ storyId }) {
+  const { t } = useI18n();
   const loadEditor = useCallback((signal) => storiesApi.getEditor(storyId, { signal }), [storyId]);
 
   const editorQuery = useApiQuery(loadEditor);
@@ -817,9 +846,9 @@ function StoryEditorContent({ storyId }) {
   if (editorQuery.error?.status === 404) {
     return (
       <EmptyState
-        title="Story not found"
-        description="This story does not exist or you do not have access to it."
-        action={<ButtonLink to="/my-stories">Return to my stories</ButtonLink>}
+        title={t('Story not found')}
+        description={t('This story does not exist or you do not have access to it.')}
+        action={<ButtonLink to="/my-stories">{t('Return to my stories')}</ButtonLink>}
       />
     );
   }
@@ -836,30 +865,36 @@ function StoryEditorContent({ storyId }) {
   }
 
   if (editorQuery.loading) {
-    return <LoadingState message="Loading your story editor..." />;
+    return <LoadingState message={t('Loading your story editor...')} />;
   }
 
   if (editorQuery.error) {
     return (
       <ErrorState
-        title="Story editor could not be loaded"
+        title={t('Story editor could not be loaded')}
         message={editorQuery.error.message}
         onRetry={editorQuery.retry}
       />
     );
   }
 
-  return <EmptyState title="Story unavailable" description="No story information was returned." />;
+  return (
+    <EmptyState
+      title={t('Story unavailable')}
+      description={t('No story information was returned.')}
+    />
+  );
 }
 
 export function StoryEditorPage() {
   const { storyId } = useParams();
+  const { t } = useI18n();
 
   return (
     <div className="page-width py-10 sm:py-16">
       <div className="mb-6">
         <ButtonLink to="/my-stories" variant="secondary">
-          {'\u2190'} Back to my stories
+          {'\u2190'} {t('Back to my stories')}
         </ButtonLink>
       </div>
 

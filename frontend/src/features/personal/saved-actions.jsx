@@ -2,11 +2,13 @@ import { useCallback, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { personalAreaApi } from '../../api/personal-area.js';
 import { useApiQuery } from '../../hooks/use-api-query.js';
+import { useI18n } from '../../i18n/i18n-context.js';
 import { useAuth } from '../auth/auth-context.js';
 import { Alert, Button, ButtonLink, ErrorState } from '../../components/ui.jsx';
 import { findSavedEntry, positionIsSaved } from './personal-state.js';
 
 function SavedAction({ kind, resourceId, partId = null, available = true }) {
+  const { t } = useI18n();
   const auth = useAuth();
   const userId = auth.user?.id;
   const query = useApiQuery(
@@ -53,7 +55,7 @@ function SavedAction({ kind, resourceId, partId = null, available = true }) {
       query.retry();
     } catch (failure) {
       setError(
-        `${failure.message} The change was not confirmed. Retry the same action or refresh saved state.`,
+        `${failure.message} ${t('The change was not confirmed. Retry the same action or refresh saved state.')}`,
       );
     } finally {
       busy.current = false;
@@ -64,29 +66,29 @@ function SavedAction({ kind, resourceId, partId = null, available = true }) {
   if (query.loading)
     return (
       <p role="status" className="text-sm text-muted">
-        Checking saved state...
+        {t('Checking saved state...')}
       </p>
     );
   if (query.error)
     return (
       <ErrorState
-        title="Saved state could not be loaded"
+        title={t('Saved state could not be loaded')}
         message={query.error.message}
         onRetry={query.retry}
       />
     );
   return (
     <div className="space-y-3" aria-busy={pending}>
-      {notice && <Alert variant="success">{notice}</Alert>}
+      {notice && <Alert variant="success">{t(notice)}</Alert>}
       {error && <Alert variant="error">{error}</Alert>}
       {!favorite && query.data && !saved && (
         <p className="text-sm text-muted">
-          A different or now-unavailable position in this story is saved.
+          {t('A different or now-unavailable position in this story is saved.')}
         </p>
       )}
       {!available && (
         <p className="text-sm text-muted">
-          This unavailable part cannot be saved as a new position.
+          {t('This unavailable part cannot be saved as a new position.')}
         </p>
       )}
       <div className="flex flex-wrap gap-3">
@@ -96,7 +98,7 @@ function SavedAction({ kind, resourceId, partId = null, available = true }) {
               disabled={pending || auth.status !== 'authenticated'}
               onClick={() => mutate(intent)}
             >
-              {pending ? 'Saving...' : `Retry ${intent === 'save' ? 'save' : 'removal'}`}
+              {pending ? t('Saving...') : intent === 'save' ? t('Retry save') : t('Retry removal')}
             </Button>
             <Button
               variant="secondary"
@@ -107,7 +109,7 @@ function SavedAction({ kind, resourceId, partId = null, available = true }) {
                 query.retry();
               }}
             >
-              Refresh saved state
+              {t('Refresh saved state')}
             </Button>
           </>
         ) : (
@@ -119,14 +121,14 @@ function SavedAction({ kind, resourceId, partId = null, available = true }) {
               onClick={() => mutate(favorite && saved ? 'remove' : 'save')}
             >
               {pending
-                ? 'Saving...'
+                ? t('Saving...')
                 : favorite
                   ? saved
-                    ? 'Remove favorite'
-                    : 'Add to favorites'
+                    ? t('Remove favorite')
+                    : t('Add to favorites')
                   : saved
-                    ? 'Save this position again'
-                    : 'Save this position'}
+                    ? t('Save this position again')
+                    : t('Save this position')}
             </Button>
             {!favorite && query.data && (
               <Button
@@ -134,7 +136,7 @@ function SavedAction({ kind, resourceId, partId = null, available = true }) {
                 disabled={pending || auth.status !== 'authenticated'}
                 onClick={() => mutate('remove')}
               >
-                Remove bookmark
+                {t('Remove bookmark')}
               </Button>
             )}
           </>
@@ -142,7 +144,7 @@ function SavedAction({ kind, resourceId, partId = null, available = true }) {
       </div>
       {!favorite && saved && (
         <p role="status" className="text-sm font-semibold text-plum">
-          This position is saved.
+          {t('This position is saved.')}
         </p>
       )}
     </div>
@@ -150,14 +152,15 @@ function SavedAction({ kind, resourceId, partId = null, available = true }) {
 }
 
 function AuthenticatedSave({ kind, resourceId, partId, available }) {
+  const { t } = useI18n();
   const auth = useAuth();
   const location = useLocation();
-  if (auth.status === 'loading') return <p role="status">Checking your session...</p>;
+  if (auth.status === 'loading') return <p role="status">{t('Checking your session...')}</p>;
   if (auth.status === 'error')
     return (
       <ErrorState
-        title="Your session could not be checked"
-        message={auth.error}
+        title={t('Your session could not be checked')}
+        message={t(auth.error)}
         onRetry={auth.retry}
       />
     );
@@ -168,7 +171,9 @@ function AuthenticatedSave({ kind, resourceId, partId, available }) {
         variant="secondary"
         to={`/login?returnTo=${encodeURIComponent(location.pathname + location.search)}`}
       >
-        {kind === 'favorites' ? 'Sign in to save a favorite' : 'Sign in to save your position'}
+        {kind === 'favorites'
+          ? t('Sign in to save a favorite')
+          : t('Sign in to save your position')}
       </ButtonLink>
     );
   return (

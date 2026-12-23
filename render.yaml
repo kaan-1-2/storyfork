@@ -1,0 +1,43 @@
+# Render Blueprint for the public StoryFork deployment (SF-11).
+# One web service serves the built React app and /api/v1 from the same HTTPS origin.
+# Free plans: the web service sleeps after inactivity, and a free database expires after 30 days.
+databases:
+  - name: storyfork-db
+    plan: free
+    databaseName: storyfork
+    user: storyfork
+    postgresMajorVersion: '18'
+
+services:
+  - type: web
+    name: storyfork
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    # Migrations and the idempotent demo seed run before the server starts; the seed never
+    # overwrites existing accounts or content.
+    startCommand: >-
+      export PUBLIC_ORIGIN="${PUBLIC_ORIGIN:-$RENDER_EXTERNAL_URL}" &&
+      npm run db:migrate &&
+      node database/seeds/demo.js --allow-production &&
+      npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '24'
+      - key: TRUST_PROXY
+        value: '1'
+      - key: DATABASE_URL
+        fromDatabase:
+          name: storyfork-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DEMO_ADMIN_EMAIL
+        value: admin@storyfork.test
+      - key: DEMO_ADMIN_PASSWORD
+        sync: false
+      - key: DEMO_MEMBER_PASSWORD
+        sync: false

@@ -4,6 +4,7 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 import { Alert, PageHeader } from '../components/ui.jsx';
 import { OpeningsPanel } from '../features/admin/openings-panel.jsx';
 import { ModerationPanel } from '../features/admin/moderation-panel.jsx';
+import { useI18n } from '../i18n/i18n-context.js';
 
 const TABS = [
   { id: 'openings', label: 'Openings' },
@@ -11,6 +12,7 @@ const TABS = [
 ];
 
 export function AdminPage() {
+  const { t } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const tabRefs = useRef({});
@@ -49,20 +51,20 @@ export function AdminPage() {
   return (
     <div className="page-width py-10 sm:py-16">
       <PageHeader
-        eyebrow="Administration"
-        title="Admin"
-        description="Manage official community openings and moderate published content."
+        eyebrow={t('Administration')}
+        title={t('Admin')}
+        description={t('Manage official community openings and moderate published content.')}
       />
 
       {notice && (
         <div className="mb-6">
-          <Alert variant="success">{notice}</Alert>
+          <Alert variant="success">{t(notice)}</Alert>
         </div>
       )}
 
       <div
         role="tablist"
-        aria-label="Admin sections"
+        aria-label={t('Admin sections')}
         className="mb-8 flex gap-2 border-b border-line"
         onKeyDown={handleTabKeyDown}
       >
@@ -86,7 +88,7 @@ export function AdminPage() {
                 selected ? 'border-plum text-plum' : 'border-transparent text-muted hover:text-ink'
               }`}
             >
-              {item.label}
+              {t(item.label)}
             </button>
           );
         })}

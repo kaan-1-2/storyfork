@@ -3,43 +3,72 @@ import { useState } from 'react';
 import { useAuth } from '../features/auth/auth-context.js';
 import { SessionRecovery } from '../features/auth/session-recovery.jsx';
 import { Button, ButtonLink, Alert } from './ui.jsx';
+import { LanguageSwitcher } from '../i18n/i18n.jsx';
+import { useI18n } from '../i18n/i18n-context.js';
+
+// Each area of the site opens on a frame from one of our own scenes.
+const BACKDROPS = [
+  ['/stories', 'dusk-village'],
+  ['/community', 'river-of-ink'],
+  ['/library', 'open-book'],
+  ['/contributions', 'open-book'],
+  ['/my-stories', 'map-room'],
+  ['/editor', 'map-room'],
+  ['/login', 'lantern-tunnel'],
+  ['/register', 'white-road'],
+  ['/account', 'clock-tower'],
+  ['/admin', 'clock-tower'],
+  ['/status', 'distant-orbit'],
+];
+
+function Backdrop({ pathname }) {
+  // The home page brings its own live scene.
+  if (pathname === '/') return null;
+  const name = BACKDROPS.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? 'paper-forest';
+  return (
+    <div className="site-backdrop" aria-hidden="true">
+      <img src={`/covers/${name}.jpg`} alt="" />
+    </div>
+  );
+}
 
 function Navigation({ user, onNavigate }) {
+  const { t } = useI18n();
   return (
     <>
       <NavLink to="/" end className="nav-link" onClick={onNavigate}>
-        Home
+        {t('Home')}
       </NavLink>
 
       <NavLink to="/stories" className="nav-link" onClick={onNavigate}>
-        Branching stories
+        {t('Branching stories')}
       </NavLink>
 
       <NavLink to="/community" className="nav-link" onClick={onNavigate}>
-        Write together
+        {t('Write together')}
       </NavLink>
 
       <NavLink to="/status" className="nav-link" onClick={onNavigate}>
-        Connection
+        {t('Connection')}
       </NavLink>
 
       {user && (
         <>
           <NavLink to="/my-stories" className="nav-link" onClick={onNavigate}>
-            My stories
+            {t('My stories')}
           </NavLink>
 
           <NavLink to="/library" className="nav-link" onClick={onNavigate}>
-            Library
+            {t('Library')}
           </NavLink>
 
           <NavLink to="/contributions" className="nav-link" onClick={onNavigate}>
-            Contributions
+            {t('Contributions')}
           </NavLink>
 
           {user.role === 'admin' && (
             <NavLink to="/admin" className="nav-link" onClick={onNavigate}>
-              Admin
+              {t('Admin')}
             </NavLink>
           )}
         </>
@@ -49,28 +78,29 @@ function Navigation({ user, onNavigate }) {
 }
 
 function AccountActions({ auth, loggingOut, onLogout, onNavigate }) {
+  const { t } = useI18n();
   return (
     <>
       {auth.status === 'loading' && (
         <span role="status" className="text-sm text-muted">
-          Checking session...
+          {t('Checking session...')}
         </span>
       )}
 
       {auth.status === 'error' && (
         <Button variant="secondary" onClick={auth.retry}>
-          Retry connection
+          {t('Retry connection')}
         </Button>
       )}
 
       {auth.status === 'anonymous' && (
         <>
           <Link to="/login" className="nav-link" onClick={onNavigate}>
-            Sign in
+            {t('Sign in')}
           </Link>
 
           <ButtonLink to="/register" onClick={onNavigate}>
-            Create account
+            {t('Create account')}
           </ButtonLink>
         </>
       )}
@@ -82,7 +112,7 @@ function AccountActions({ auth, loggingOut, onLogout, onNavigate }) {
           </Link>
 
           <Button variant="secondary" disabled={loggingOut} onClick={onLogout}>
-            {loggingOut ? 'Signing out...' : 'Sign out'}
+            {loggingOut ? t('Signing out...') : t('Sign out')}
           </Button>
         </>
       )}
@@ -91,6 +121,7 @@ function AccountActions({ auth, loggingOut, onLogout, onNavigate }) {
 }
 
 function Header({ auth, loggingOut, onLogout, error }) {
+  const { t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
 
   function closeMenu() {
@@ -105,13 +136,13 @@ function Header({ auth, loggingOut, onLogout, error }) {
   };
 
   return (
-    <header className="border-b border-line bg-paper">
+    <header className="relative z-10">
       <div className="page-width py-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <Link
             to="/"
             className="flex items-center gap-3 text-ink no-underline"
-            aria-label="StoryFork home"
+            aria-label={t('StoryFork home')}
             onClick={closeMenu}
           >
             <span className="brand-mark" aria-hidden="true">
@@ -123,43 +154,51 @@ function Header({ auth, loggingOut, onLogout, error }) {
             </span>
           </Link>
 
-          <div className="hidden flex-wrap items-center gap-3 lg:flex">
-            <AccountActions {...accountProps} />
-          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="hidden flex-wrap items-center gap-3 lg:flex">
+              <AccountActions {...accountProps} />
+            </div>
 
-          <button
-            type="button"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-navigation"
-            onClick={() => setMenuOpen((previous) => !previous)}
-            className="flex min-h-11 items-center gap-2 rounded-lg border border-muted px-4 text-sm font-semibold text-plum lg:hidden"
-          >
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              className="h-5 w-5"
+            <LanguageSwitcher />
+
+            <button
+              type="button"
+              aria-expanded={menuOpen}
+              aria-controls="mobile-navigation"
+              onClick={() => setMenuOpen((previous) => !previous)}
+              className="flex min-h-11 items-center gap-2 rounded-lg border border-muted px-4 text-sm font-semibold text-plum lg:hidden"
             >
-              {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 6h16M4 12h16M4 18h16" />}
-            </svg>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                className="h-5 w-5"
+              >
+                {menuOpen ? (
+                  <path d="M6 6l12 12M18 6L6 18" />
+                ) : (
+                  <path d="M4 6h16M4 12h16M4 18h16" />
+                )}
+              </svg>
 
-            {menuOpen ? 'Close' : 'Menu'}
-          </button>
+              {menuOpen ? t('Close') : t('Menu')}
+            </button>
+          </div>
         </div>
 
         <nav
-          aria-label="Main navigation"
-          className="mt-4 hidden flex-wrap items-center gap-1 border-t border-line pt-3 text-sm font-semibold lg:flex"
+          aria-label={t('Main navigation')}
+          className="mt-4 hidden flex-wrap items-center gap-1 border-t border-white/10 pt-3 text-sm font-semibold lg:flex"
         >
           <Navigation user={auth.user} />
         </nav>
 
         <div id="mobile-navigation" hidden={!menuOpen} className="lg:hidden">
           <nav
-            aria-label="Mobile navigation"
+            aria-label={t('Mobile navigation')}
             className="mt-4 flex flex-col gap-1 border-t border-line pt-4 text-sm font-semibold"
           >
             <Navigation user={auth.user} onNavigate={closeMenu} />
@@ -172,7 +211,7 @@ function Header({ auth, loggingOut, onLogout, error }) {
 
         {error && (
           <div className="mt-4">
-            <Alert variant="error">{error}</Alert>
+            <Alert variant="error">{t(error)}</Alert>
           </div>
         )}
       </div>
@@ -182,6 +221,7 @@ function Header({ auth, loggingOut, onLogout, error }) {
 
 export function Layout() {
   const auth = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -207,13 +247,15 @@ export function Layout() {
   return (
     <>
       <div
-        className="flex min-h-screen flex-col"
+        className="relative flex min-h-screen flex-col"
         inert={expired}
         aria-hidden={expired || undefined}
         onFocusCapture={(event) => auth.rememberFocus(event.target)}
       >
+        <Backdrop pathname={location.pathname} />
+
         <a href="#main" className="skip-link">
-          Skip to content
+          {t('Skip to content')}
         </a>
 
         <Header
@@ -228,17 +270,19 @@ export function Layout() {
           <Outlet />
         </main>
 
-        <footer className="mt-12 border-t border-line">
+        <footer className="relative mt-12 border-t border-line">
           <div className="page-width flex flex-col justify-between gap-4 py-7 text-sm text-muted sm:flex-row">
             <div>
               <Link to="/" className="font-serif text-xl font-bold text-ink">
                 StoryFork<span className="text-amber">.</span>
               </Link>
 
-              <p className="mt-2">A place for stories to find new paths.</p>
+              <p className="mt-2">{t('A place for stories to find new paths.')}</p>
             </div>
 
-            <p className="self-start sm:self-center">Read a little. Imagine a little further.</p>
+            <p className="self-start sm:self-center">
+              {t('Read a little. Imagine a little further.')}
+            </p>
           </div>
         </footer>
       </div>

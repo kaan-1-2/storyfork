@@ -20,6 +20,7 @@ import { DiscoveryPage } from './pages/discovery-page.jsx';
 import { StoryDetailsPage } from './pages/story-details-page.jsx';
 import { MyStoriesPage } from './pages/my-stories-page.jsx';
 import { StoryEditorPage } from './pages/story-editor-page.jsx';
+import { EnterStoryPage } from './pages/enter-story-page.jsx';
 import { ReaderPage } from './pages/reader-page.jsx';
 import { AdminPage } from './pages/admin-page.jsx';
 import { AdminOpeningEditorPage } from './pages/admin-opening-editor-page.jsx';
@@ -81,6 +82,8 @@ const router = createBrowserRouter(
           <Route path="editor/:storyId" element={<StoryEditorPage />} />
 
           <Route path="read/:playthroughId" element={<ReaderPage />} />
+
+          <Route path="enter/:storyId" element={<EnterStoryPage />} />
 
           <Route path="library" element={<LibraryPage />} />
 

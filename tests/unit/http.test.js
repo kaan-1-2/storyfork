@@ -37,7 +37,7 @@ test('health succeeds only when its database query succeeds', async () => {
 test('catalogue responds independently of database availability and exposes only local cover URLs', async () => {
   const response = await request(app).get('/api/v1/catalogue').expect(200);
   assert.equal(response.body.data.genres.length, 5);
-  assert.equal(response.body.data.covers.length, 3);
+  assert.equal(response.body.data.covers.length, 10);
   assert.ok(
     response.body.data.covers.every(
       (cover) => cover.url.startsWith('/covers/') && cover.attribution,

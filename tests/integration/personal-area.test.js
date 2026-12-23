@@ -432,7 +432,16 @@ test('progress resumes the latest own run and aggregate statistics match SQL acr
   assert.equal(stats.starts, sql.starts);
   assert.equal(stats.completions, sql.completions);
   assert.equal(stats.completionRate, 1);
-  assert.deepEqual(stats.endings.map((e) => e.count).sort(), [1, 1]);
+  // The bundled story has many endings; each one is listed, and only the two reached count.
+  const endings = await pool.query(
+    'SELECT count(*)::int total FROM chapters WHERE story_id=$1 AND is_ending',
+    [demoIds.publishedStory],
+  );
+  assert.equal(stats.endings.length, endings.rows[0].total);
+  assert.deepEqual(
+    stats.endings.map((e) => e.count).filter((count) => count > 0),
+    [1, 1],
+  );
   await b.get(`${prefix}/stories/${demoIds.publishedStory}/stats`).expect(404);
   const draft = (await a.get(`${prefix}/stories/${demoIds.draftStory}/stats`).expect(200)).body
     .data;

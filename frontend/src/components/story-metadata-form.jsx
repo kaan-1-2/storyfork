@@ -5,8 +5,10 @@ import { useUnsavedChanges } from '../hooks/use-unsaved-changes.js';
 import { TextField, TextAreaField, SelectField } from './forms.jsx';
 import { Alert, Button, Card } from './ui.jsx';
 import { ConfirmDialog } from './confirm-dialog.jsx';
+import { useI18n } from '../i18n/i18n-context.js';
 
 export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, onCancel }) {
+  const { t } = useI18n();
   const editing = Boolean(story);
 
   const [title, setTitle] = useState(story?.title ?? '');
@@ -143,39 +145,39 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
 
   const genreOptions = genres.map((item) => ({
     value: item.key,
-    label: item.label,
+    label: t(item.label),
   }));
 
   return (
     <Card>
       <h2 className="font-serif text-3xl text-ink">
-        {editing ? 'Edit story details' : 'Create a new story'}
+        {editing ? t('Edit story details') : t('Create a new story')}
       </h2>
 
       <p className="mt-2 leading-relaxed text-muted">
         {editing
-          ? 'Update the information readers see about your story.'
-          : 'Every great adventure starts with an idea.'}
+          ? t('Update the information readers see about your story.')
+          : t('Every great adventure starts with an idea.')}
       </p>
 
       {isDirty && (
         <div className="mt-4">
-          <Alert variant="warning">You have unsaved changes.</Alert>
+          <Alert variant="warning">{t('You have unsaved changes.')}</Alert>
         </div>
       )}
 
       {editing && story.status === 'published' && (
         <div className="mt-5">
           <Alert variant="info">
-            You can update story details without changing published chapters or choices.
+            {t('You can update story details without changing published chapters or choices.')}
           </Alert>
         </div>
       )}
 
       {requestError && (
         <div className="mt-5">
-          <Alert variant="error" title="Story could not be saved">
-            {requestError}
+          <Alert variant="error" title={t('Story could not be saved')}>
+            {t(requestError)}
           </Alert>
         </div>
       )}
@@ -184,7 +186,7 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
         <TextField
           label="Story title"
           name="title"
-          placeholder="Enter your story title..."
+          placeholder={t('Enter your story title...')}
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           maxLength={120}
@@ -197,7 +199,7 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
         <TextAreaField
           label="Description"
           name="description"
-          placeholder="What is your story about?"
+          placeholder={t('What is your story about?')}
           value={description}
           onChange={(event) => setDescription(event.target.value)}
           rows={5}
@@ -211,7 +213,7 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
         <SelectField
           label="Genre"
           name="genre"
-          placeholder="Select a genre"
+          placeholder={t('Select a genre')}
           options={genreOptions}
           value={genre}
           onChange={(event) => setGenre(event.target.value)}
@@ -221,10 +223,10 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
         />
 
         <fieldset disabled={pending}>
-          <legend className="font-semibold text-ink">Choose a cover</legend>
+          <legend className="font-semibold text-ink">{t('Choose a cover')}</legend>
 
           <p className="mt-2 text-sm text-muted">
-            Optional. Select a cover from the StoryFork catalogue.
+            {t('Optional. Select a cover from the StoryFork catalogue.')}
           </p>
 
           <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -239,7 +241,7 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
               <label
                 key={cover.key}
                 className={`relative cursor-pointer rounded-xl border-2 p-2 transition focus-within:ring-2 focus-within:ring-plum ${
-                  coverKey === cover.key ? 'border-plum bg-lilac' : 'border-line bg-white'
+                  coverKey === cover.key ? 'border-plum bg-lilac' : 'border-line bg-surface'
                 }`}
               >
                 <input
@@ -267,7 +269,7 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
                 )}
 
                 <span className="mt-2 block text-center text-sm font-medium text-ink">
-                  {cover.label}
+                  {t(cover.label)}
                 </span>
               </label>
             ))}
@@ -275,32 +277,32 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
 
           {errors.coverKey && (
             <p role="alert" className="mt-2 text-sm text-danger">
-              {errors.coverKey}
+              {t(errors.coverKey)}
             </p>
           )}
         </fieldset>
 
         <div className="flex flex-wrap justify-end gap-3 border-t border-line pt-6">
           <Button variant="secondary" onClick={handleCancel} disabled={pending}>
-            Cancel
+            {t('Cancel')}
           </Button>
 
           <Button type="submit" disabled={pending}>
-            {pending ? 'Saving...' : editing ? 'Save changes' : 'Create story'}
+            {pending ? t('Saving...') : editing ? t('Save changes') : t('Create story')}
           </Button>
         </div>
       </form>
 
       <ConfirmDialog
         open={cancelConfirmOpen || navigation.blocked}
-        title={pending ? 'Save in progress' : 'Discard unsaved changes?'}
+        title={pending ? t('Save in progress') : t('Discard unsaved changes?')}
         description={
           pending
-            ? 'Please wait until the save operation finishes.'
-            : 'Your unsaved changes will be lost if you leave this form.'
+            ? t('Please wait until the save operation finishes.')
+            : t('Your unsaved changes will be lost if you leave this form.')
         }
-        confirmLabel="Discard changes"
-        cancelLabel="Keep editing"
+        confirmLabel={t('Discard changes')}
+        cancelLabel={t('Keep editing')}
         variant="danger"
         pending={pending}
         onConfirm={handleDiscardChanges}

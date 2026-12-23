@@ -77,3 +77,7 @@ erDiagram
 Use ordered `001_...sql` files and a migration history table. Never change applied migrations. The runner stops on failure, uses transactions where PostgreSQL supports them, and does not print DATABASE_URL. A dedicated test database runs migrations from empty state.
 
 Demo seed identifiers are stable and repeated runs update/create the same records without duplicates. Include admin plus two members; obtain passwords from environment variables, never committed literals. Seed one branching story with a start, two alternatives, and at least two endings, one owner-only draft, two official openings, and a community tree with two authors, siblings, and an ending. Supply long valid bodies and credited cover assets. Test-only fixtures cover hidden/deleted states and depth 20 separately; they need not clutter the demo.
+
+## Migration 002: ending continuations
+
+`community_starters.source_chapter_id` (nullable, references `chapters.id`) links an official community opening to the branching-story ending it continues. When a reader completes a playthrough on that ending, the playthrough response includes the opening as `continuation`, and the opening detail shows the source story. This connects Experience A to Experience B: an ending can become a shared story that readers extend one choice at a time.

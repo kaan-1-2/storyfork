@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { playthroughsApi } from '../api/playthroughs.js';
 import { useApiQuery } from '../hooks/use-api-query.js';
@@ -7,14 +7,67 @@ import {
   Alert,
   Button,
   ButtonLink,
-  Card,
   EmptyState,
   ErrorState,
   LoadingState,
 } from '../components/ui.jsx';
+import { CinematicScene } from '../components/scenes/cinematic-scene.jsx';
+import { pickScene } from '../components/scenes/scene-picker.js';
+import { LanguageSwitcher } from '../i18n/i18n.jsx';
+import { ChapterPlayer } from '../features/reader/chapter-player.jsx';
+import { challengeFor, isGameStory } from '../features/reader/challenges.js';
+import { decisionTime, MAX_CANDLES, rankFor } from '../features/reader/run-state.js';
+import { useFoundEndings, useRunState } from '../features/reader/use-run-state.js';
+import { useAuth } from '../features/auth/auth-context.js';
+import { storiesApi } from '../api/stories.js';
+import { transitionFor } from '../features/reader/transitions.js';
+import { useSoundscape } from '../features/reader/use-soundscape.js';
+import { useI18n } from '../i18n/i18n-context.js';
+
+// How long the camera travels toward the chosen path before the next scene arrives.
+const TRAVEL_MS = 950;
+// The story reaches full tension at this many choices.
+const FULL_TENSION_STEP = 14;
+const TIMER_KEY = 'storyfork.choiceTimer';
+
+function prefersReducedMotion() {
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+}
+
+function useFullscreen() {
+  const [isFullscreen, setIsFullscreen] = useState(() => Boolean(document.fullscreenElement));
+
+  useEffect(() => {
+    const update = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', update);
+    return () => document.removeEventListener('fullscreenchange', update);
+  }, []);
+
+  function toggleFullscreen() {
+    if (document.fullscreenElement) {
+      document.exitFullscreen?.();
+    } else {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    }
+  }
+
+  return {
+    isFullscreen,
+    toggleFullscreen,
+    fullscreenSupported: Boolean(document.documentElement.requestFullscreen),
+  };
+}
+
+// A steady pseudo-random spot for a chapter's shard, so it stays put between visits.
+function shardSpot(chapterId) {
+  let hash = 7;
+  for (const character of chapterId) hash = (hash * 31 + character.charCodeAt(0)) % 9973;
+  return { left: `${12 + (hash % 76)}%`, top: `${16 + ((hash * 7) % 34)}%` };
+}
 
 function ReaderContent({ playthroughId }) {
   const navigate = useNavigate();
+  const { t, tc, locale, language } = useI18n();
 
   const loadRun = useCallback(
     (signal) => playthroughsApi.get(playthroughId, { signal }),
@@ -29,12 +82,83 @@ function ReaderContent({ playthroughId }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const [retryAction, setRetryAction] = useState(null);
+  const [travel, setTravel] = useState(null);
+  const [arrival, setArrival] = useState('fade');
+  const { isFullscreen, toggleFullscreen, fullscreenSupported } = useFullscreen();
+  const [timerOn, setTimerOn] = useState(() => localStorage.getItem(TIMER_KEY) !== 'off');
 
   const actionLock = useRef(false);
   const pendingRequest = useRef(null);
   const chapterHeading = useRef(null);
 
   const run = updatedRun || runQuery.data;
+
+  // The original (untranslated) chapter text picks the scene, so both languages match.
+  const scene = run?.currentChapter
+    ? pickScene({
+        title: run.currentChapter.title,
+        body: run.currentChapter.body,
+        isEnding: run.currentChapter.isEnding,
+      })
+    : null;
+
+  const tension = run ? Math.min(run.step / FULL_TENSION_STEP, 1) : 0;
+  const { soundOn, soundSupported, toggleSound, playChoice, playCollect, playScare, setSuspense } =
+    useSoundscape({
+      scene,
+      chapterId: run?.currentChapter?.id,
+      tension,
+      completed: run?.status === 'completed',
+    });
+
+  const { user } = useAuth();
+  const { state: game, resolve, collect } = useRunState(playthroughId);
+  const [scared, setScared] = useState(false);
+  const chapterId = run?.currentChapter?.id;
+  const chapterTitle = run?.currentChapter?.title;
+  const storyId = run?.storyId;
+  const finished = run?.status === 'completed';
+  const playable = isGameStory(storyId);
+
+  const challenge = useMemo(
+    () =>
+      chapterId && !Object.hasOwn(game.resolved, chapterId)
+        ? challengeFor(storyId, chapterTitle)
+        : null,
+    [chapterId, chapterTitle, game.resolved, storyId],
+  );
+  const onChallengeResult = useCallback(
+    (result) => {
+      if (result === 'won') playCollect();
+      else {
+        playScare();
+        setScared(true);
+      }
+    },
+    [playCollect, playScare],
+  );
+  const onChallengeResolve = useCallback(
+    (result) => {
+      setScared(false);
+      resolve(chapterId, result);
+    },
+    [chapterId, resolve],
+  );
+
+  const foundEndings = useFoundEndings(user?.id, storyId, finished ? chapterId : null);
+  const loadStory = useCallback((signal) => storiesApi.getStory(storyId, { signal }), [storyId]);
+  const storyQuery = useApiQuery(loadStory, { enabled: finished });
+
+  // The reader takes over the whole window, so the page behind it must not scroll.
+  const immersive = Boolean(run);
+  useEffect(() => {
+    if (!immersive) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [immersive]);
 
   function reloadProgress() {
     pendingRequest.current = null;
@@ -44,7 +168,7 @@ function ReaderContent({ playthroughId }) {
     runQuery.retry();
   }
 
-  async function submitAction(type, choiceId = null) {
+  async function submitAction(type, choiceId = null, direction = 'forward') {
     if (actionLock.current || !run) return;
 
     actionLock.current = true;
@@ -72,22 +196,34 @@ function ReaderContent({ playthroughId }) {
 
         navigate(`/read/${encodeURIComponent(newRun.id)}`, { replace: true });
       } else {
+        const travelTime = prefersReducedMotion() ? 0 : TRAVEL_MS;
+        if (request.type === 'choice') {
+          setTravel({ direction, choiceId: request.choiceId });
+          playChoice();
+        }
+        const travelled = new Promise((resolve) => setTimeout(resolve, travelTime));
+
         const nextRun = await playthroughsApi.choose(playthroughId, {
           choiceId: request.choiceId,
           expectedStep: request.expectedStep,
           clientRequestId: request.clientRequestId,
         });
 
+        await travelled;
+
         pendingRequest.current = null;
         setRetryAction(null);
+        setArrival(direction);
+        setTravel(null);
         setUpdatedRun(nextRun);
 
         requestAnimationFrame(() => {
-          chapterHeading.current?.focus();
-          window.scrollTo({ top: 0, behavior: 'instant' });
+          chapterHeading.current?.focus({ preventScroll: true });
         });
       }
     } catch (error) {
+      setTravel(null);
+
       if (error.status === 404) {
         pendingRequest.current = null;
         setUnavailable(true);
@@ -106,24 +242,41 @@ function ReaderContent({ playthroughId }) {
     }
   }
 
+  // The player keeps one stable callback, so its decision timer is not reset on every render.
+  const latestSubmit = useRef(submitAction);
+  useEffect(() => {
+    latestSubmit.current = submitAction;
+  });
+  const choose = useCallback(
+    (choiceId, direction) => latestSubmit.current('choice', choiceId, direction),
+    [],
+  );
+
+  function toggleTimer() {
+    setTimerOn((current) => {
+      localStorage.setItem(TIMER_KEY, current ? 'off' : 'on');
+      return !current;
+    });
+  }
+
   if (unavailable || runQuery.error?.status === 404) {
     return (
       <EmptyState
-        title="Story unavailable"
-        description="This reading journey is no longer available."
-        action={<ButtonLink to="/stories">Explore stories</ButtonLink>}
+        title={t('Story unavailable')}
+        description={t('This reading journey is no longer available.')}
+        action={<ButtonLink to="/stories">{t('Explore stories')}</ButtonLink>}
       />
     );
   }
 
   if (runQuery.loading && !updatedRun) {
-    return <LoadingState message="Loading your reading journey..." />;
+    return <LoadingState message={t('Loading your reading journey...')} />;
   }
 
   if (runQuery.error && !updatedRun) {
     return (
       <ErrorState
-        title="Unable to load your journey"
+        title={t('Unable to load your journey')}
         message={runQuery.error.message}
         onRetry={reloadProgress}
       />
@@ -133,9 +286,9 @@ function ReaderContent({ playthroughId }) {
   if (!run) {
     return (
       <EmptyState
-        title="Reading journey not found"
-        description="Your saved progress could not be loaded."
-        action={<ButtonLink to="/stories">Explore stories</ButtonLink>}
+        title={t('Reading journey not found')}
+        description={t('Your saved progress could not be loaded.')}
+        action={<ButtonLink to="/stories">{t('Explore stories')}</ButtonLink>}
       />
     );
   }
@@ -148,171 +301,275 @@ function ReaderContent({ playthroughId }) {
   const history = [...(run.history || [])].sort((a, b) => a.step - b.step);
 
   const storyPath = `/stories/${encodeURIComponent(run.storyId)}`;
+  const locked = pending || Boolean(retryAction) || Boolean(travel);
+
+  const stageMotion = travel ? `travel-${travel.direction}` : `arrive-${arrival}`;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link to={storyPath} className="text-link">
-          ← Back to story
-        </Link>
-
-        <span
-          role="status"
-          className="rounded-full bg-lilac px-4 py-2 text-sm font-semibold text-plum"
-        >
-          {pending
-            ? 'Saving progress...'
-            : retryAction
-              ? 'Request pending'
-              : completed
-                ? 'Journey completed'
-                : 'Progress saved'}
-        </span>
+    <div className="immersive" data-scene={scene} style={{ '--tension': completed ? 0 : tension }}>
+      <div key={chapter.id} className={`immersive-stage ${stageMotion}`}>
+        <CinematicScene scene={scene} tension={completed ? 0 : tension} />
       </div>
+      <div className="immersive-shade" aria-hidden="true" />
+      <div className="immersive-dread" aria-hidden="true" />
 
-      {requestError && <Alert variant="error">{requestError}</Alert>}
+      {scared && <div className="immersive-scare" aria-hidden="true" />}
 
-      {retryAction && (
-        <Card>
-          <div className="space-y-3">
-            <p className="font-semibold text-ink">Your last request needs attention.</p>
+      <div className={`immersive-ui ${travel ? 'is-traveling' : ''}`}>
+        <header className="immersive-bar">
+          <Link to={storyPath} className="immersive-link">
+            ← {t('Back to story')}
+          </Link>
 
-            <p className="text-sm text-muted">
-              Retrying will use the same request identifier to avoid duplicate progress.
-            </p>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <span role="status" className="immersive-pill max-sm:sr-only">
+              {pending
+                ? t('Saving progress...')
+                : retryAction
+                  ? t('Request pending')
+                  : completed
+                    ? t('Journey completed')
+                    : t('Progress saved')}
+            </span>
 
-            <Button disabled={pending} onClick={() => submitAction(retryAction)}>
-              {pending ? 'Retrying...' : 'Retry request'}
-            </Button>
-          </div>
-        </Card>
-      )}
-
-      <Card>
-        <div className="mx-auto max-w-[68ch] space-y-6 py-4 sm:py-8">
-          <div className="space-y-3">
-            <p className="eyebrow">
-              {completed ? 'Your ending' : `Reading journey · Step ${run.step + 1}`}
-            </p>
-
-            <h1
-              ref={chapterHeading}
-              tabIndex={-1}
-              className="break-words font-serif text-3xl font-bold text-ink sm:text-4xl"
-            >
-              {chapter.title}
-            </h1>
-          </div>
-
-          <div className="whitespace-pre-wrap break-words font-serif text-lg leading-9 text-ink">
-            {chapter.body}
-          </div>
-
-          <div className="border-t border-line pt-6">
-            {completed ? (
-              <div className="space-y-5">
-                <div className="rounded-2xl bg-lilac p-6 text-center">
-                  <p className="eyebrow">Journey complete</p>
-
-                  <h2 className="mt-3 font-serif text-3xl font-bold text-plum">The End</h2>
-
-                  <p className="mt-3 text-muted">
-                    You reached an ending after making {run.step} choices.
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-3">
-                  <Button
-                    disabled={pending || Boolean(retryAction)}
-                    onClick={() => setConfirmOpen(true)}
-                  >
-                    Read again
-                  </Button>
-
-                  <ButtonLink to="/stories" variant="secondary">
-                    Explore more stories
-                  </ButtonLink>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                <h2 className="font-serif text-2xl font-semibold text-ink">What happens next?</h2>
-
-                {choices.map((choice) => (
-                  <button
-                    key={choice.id}
-                    type="button"
-                    disabled={pending || Boolean(retryAction)}
-                    onClick={() => submitAction('choice', choice.id)}
-                    className="flex min-h-14 w-full items-center justify-between gap-4 rounded-xl border border-line bg-paper px-5 py-4 text-left font-semibold text-plum transition hover:border-plum hover:bg-lilac disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <span className="min-w-0 break-words">{choice.label}</span>
-
-                    <span aria-hidden="true">→</span>
-                  </button>
+            {playable && (
+              <span
+                className="immersive-pill gap-1.5"
+                role="img"
+                title={t('Each candle gives you more time to decide')}
+                aria-label={t('{count} candles left', { count: game.candles })}
+              >
+                {Array.from({ length: MAX_CANDLES }, (_, index) => (
+                  <span key={index} className={`candle ${index < game.candles ? 'is-lit' : ''}`} />
                 ))}
+              </span>
+            )}
 
-                {choices.length === 0 && (
-                  <Alert variant="warning">No choices are currently available.</Alert>
+            <span
+              className="immersive-pill"
+              role="img"
+              title={t('Echo shards collected')}
+              aria-label={t('{count} echo shards collected', { count: game.shards.length })}
+            >
+              ✦ {game.shards.length}
+            </span>
+
+            <details className="immersive-history">
+              <summary className="immersive-pill cursor-pointer">
+                {t('{count} choices made', { count: history.length })}
+              </summary>
+              <div className="immersive-popover">
+                <p className="font-serif text-lg font-semibold">{t('Choice history')}</p>
+                {history.length === 0 ? (
+                  <p className="mt-2 text-sm text-white/70">{t('Your journey has just begun.')}</p>
+                ) : (
+                  <ol className="mt-3 space-y-2">
+                    {history.map((entry) => (
+                      <li key={entry.step} className="flex items-center gap-3 text-sm">
+                        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white/15 font-semibold">
+                          {entry.step}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block font-semibold">
+                            {t('Choice {step}', { step: entry.step })}
+                          </span>
+                          <span className="block text-white/65">
+                            {new Date(entry.selectedAt).toLocaleString(locale)}
+                          </span>
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
                 )}
               </div>
+            </details>
+
+            {!completed && (
+              <button
+                type="button"
+                className="immersive-pill"
+                disabled={locked}
+                onClick={() => setConfirmOpen(true)}
+              >
+                <span aria-hidden="true" className="sm:hidden">
+                  ↻
+                </span>
+                <span className="max-sm:sr-only">{t('Restart story')}</span>
+              </button>
             )}
+
+            {!completed && (
+              <button
+                type="button"
+                className="immersive-pill"
+                aria-pressed={timerOn}
+                onClick={toggleTimer}
+              >
+                <span aria-hidden="true" className={timerOn ? '' : 'opacity-40'}>
+                  ⏱
+                </span>
+                <span className="max-sm:sr-only">
+                  &nbsp;{timerOn ? t('Choice timer: on') : t('Choice timer: off')}
+                </span>
+              </button>
+            )}
+
+            {soundSupported && (
+              <button
+                type="button"
+                className="immersive-pill"
+                aria-pressed={soundOn}
+                onClick={toggleSound}
+              >
+                <span aria-hidden="true">{soundOn ? '🔊' : '🔇'}</span>
+                <span className="max-sm:sr-only">
+                  &nbsp;{soundOn ? t('Sound: on') : t('Sound: off')}
+                </span>
+              </button>
+            )}
+
+            {fullscreenSupported && (
+              <button
+                type="button"
+                className="immersive-pill max-sm:hidden"
+                onClick={toggleFullscreen}
+              >
+                {isFullscreen ? t('Exit full screen') : t('Full screen')}
+              </button>
+            )}
+
+            <LanguageSwitcher className="border-white/30" />
           </div>
-        </div>
-      </Card>
+        </header>
 
-      <Card>
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="font-serif text-xl font-semibold text-ink">Choice history</h2>
+        <ChapterPlayer
+          key={chapter.id}
+          title={tc(chapter.title)}
+          transition={transitionFor(history.at(-1)?.choiceId, language)}
+          body={tc(chapter.body)}
+          eyebrow={
+            completed
+              ? t('Your ending')
+              : t('Reading journey · Step {step}', { step: run.step + 1 })
+          }
+          choices={choices.map((choice) => ({ id: choice.id, label: tc(choice.label) }))}
+          completed={completed}
+          locked={locked}
+          travel={travel}
+          timerOn={timerOn}
+          paused={confirmOpen || pending || Boolean(retryAction)}
+          headingRef={chapterHeading}
+          onChoose={choose}
+          onSuspense={setSuspense}
+          challenge={challenge}
+          onChallengeResult={onChallengeResult}
+          onChallengeResolve={onChallengeResolve}
+          decisionMs={playable ? decisionTime(game.candles) : undefined}
+          shard={
+            game.shards.includes(chapter.id) ? null : (
+              <button
+                type="button"
+                className="echo-shard"
+                style={shardSpot(chapter.id)}
+                aria-label={t('Collect the echo shard')}
+                onClick={() => {
+                  collect(chapter.id);
+                  playCollect();
+                }}
+              >
+                ✦
+              </button>
+            )
+          }
+          notice={
+            requestError || retryAction ? (
+              <>
+                {requestError && <Alert variant="error">{t(requestError)}</Alert>}
 
-            <span className="text-sm text-muted">{history.length} choices made</span>
-          </div>
-
-          {history.length === 0 ? (
-            <p className="text-muted">Your journey has just begun.</p>
-          ) : (
-            <ol className="space-y-3">
-              {history.map((entry) => (
-                <li
-                  key={entry.step}
-                  className="flex items-center gap-4 rounded-xl border border-line bg-paper p-4"
-                >
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-lilac font-semibold text-plum">
-                    {entry.step}
-                  </span>
-
-                  <div className="min-w-0">
-                    <p className="font-semibold text-ink">Choice {entry.step}</p>
-
-                    <p className="text-sm text-muted">
-                      {new Date(entry.selectedAt).toLocaleString()}
+                {retryAction && (
+                  <div className="immersive-panel space-y-3">
+                    <p className="font-semibold">{t('Your last request needs attention.')}</p>
+                    <p className="text-sm text-white/70">
+                      {t(
+                        'Retrying will use the same request identifier to avoid duplicate progress.',
+                      )}
                     </p>
+                    <Button disabled={pending} onClick={() => submitAction(retryAction)}>
+                      {pending ? t('Retrying...') : t('Retry request')}
+                    </Button>
                   </div>
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
-      </Card>
+                )}
+              </>
+            ) : null
+          }
+          ending={
+            <div className="immersive-panel fade-up mx-auto max-h-[70vh] max-w-3xl space-y-5 overflow-y-auto text-center">
+              <div>
+                <p className="eyebrow">{t('Journey complete')}</p>
+                <h2 className="mt-2 font-serif text-4xl font-bold">{t('The End')}</h2>
+                <p className="mt-2 text-white/75">
+                  {t('You reached an ending after making {count} choices.', { count: run.step })}
+                </p>
+              </div>
 
-      {!completed && (
-        <div className="flex justify-end">
-          <Button
-            variant="secondary"
-            disabled={pending || Boolean(retryAction)}
-            onClick={() => setConfirmOpen(true)}
-          >
-            Restart story
-          </Button>
-        </div>
-      )}
+              <dl className="grid grid-cols-3 gap-3">
+                {[
+                  playable && [t('Candles left'), `${game.candles}/${MAX_CANDLES}`],
+                  [t('Echo shards'), `${game.shards.length}/${run.step}`],
+                  storyQuery.data && [
+                    t('Endings found'),
+                    `${foundEndings.length}/${storyQuery.data.endingCount}`,
+                  ],
+                ]
+                  .filter(Boolean)
+                  .map(([label, value]) => (
+                    <div key={label} className="rounded-xl bg-white/10 p-3">
+                      <dt className="text-xs text-white/70">{label}</dt>
+                      <dd className="mt-1 font-serif text-2xl font-bold">{value}</dd>
+                    </div>
+                  ))}
+              </dl>
+              {playable && <p className="font-serif text-xl text-[#f3d9a4]">{t(rankFor(game))}</p>}
+
+              {run.continuation && (
+                <div className="rounded-2xl border border-amber/50 bg-white/5 p-5 text-left">
+                  <p className="eyebrow">{t('This ending is only a beginning')}</p>
+                  <h3 className="mt-2 font-serif text-2xl font-bold">
+                    {t('Write what happens next')}
+                  </h3>
+                  <p className="mt-2 text-white/75">
+                    {t(
+                      'Other readers have kept this story going in "{title}". Read their paths, then add your own choice for the next reader.',
+                      { title: tc(run.continuation.title) },
+                    )}
+                  </p>
+                  <ButtonLink
+                    className="mt-4"
+                    to={`/community/${encodeURIComponent(run.continuation.communityStoryId)}`}
+                  >
+                    {t('Continue the story')}
+                  </ButtonLink>
+                </div>
+              )}
+
+              <div className="flex flex-wrap justify-center gap-3">
+                <Button disabled={locked} onClick={() => setConfirmOpen(true)}>
+                  {t('Read again')}
+                </Button>
+                <ButtonLink to="/stories">{t('Explore more stories')}</ButtonLink>
+              </div>
+            </div>
+          }
+        />
+      </div>
 
       <ConfirmDialog
         open={confirmOpen}
-        title="Start a new journey?"
-        description="Your current playthrough will remain saved. A new playthrough will begin from the first chapter."
-        confirmLabel="Restart story"
+        title={t('Start a new journey?')}
+        description={t(
+          'Your current playthrough will remain saved. A new playthrough will begin from the first chapter.',
+        )}
+        confirmLabel={t('Restart story')}
         variant="primary"
         pending={pending}
         onConfirm={() => submitAction('restart')}

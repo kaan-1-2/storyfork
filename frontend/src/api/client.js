@@ -1,13 +1,23 @@
+import { translate } from '../i18n/translate.js';
+
+// Messages are translated when the error is created, so every screen that shows
+// error.message or a field detail gets the reader's language.
 export class ApiError extends Error {
   constructor(
     message,
     { status = 0, code = 'NETWORK_ERROR', details = [], requestId = null } = {},
   ) {
-    super(message);
+    super(translate(message));
     this.name = 'ApiError';
     this.status = status;
     this.code = code;
-    this.details = details;
+    this.details = Array.isArray(details)
+      ? details.map((detail) =>
+          detail && typeof detail.message === 'string'
+            ? { ...detail, message: translate(detail.message) }
+            : detail,
+        )
+      : details;
     this.requestId = requestId;
   }
 }

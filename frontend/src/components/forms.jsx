@@ -1,13 +1,18 @@
 import { useId } from 'react';
+import { useI18n } from '../i18n/i18n-context.js';
 
 const fieldClass =
-  'w-full rounded-xl border border-control bg-white px-4 py-3 text-ink outline-none transition focus:border-plum focus:ring-2 focus:ring-plum/20 disabled:cursor-not-allowed disabled:opacity-60';
+  'w-full rounded-xl border border-control bg-surface px-4 py-3 text-ink outline-none transition focus:border-plum focus:ring-2 focus:ring-plum/20 disabled:cursor-not-allowed disabled:opacity-60';
 
+// Labels, hints, and errors pass through the translator, so a form can hand over its
+// original English text. Text that is already translated is returned unchanged.
 function Field({ id, label, hint, error, required, children }) {
+  const { t } = useI18n();
+
   return (
     <div className="min-w-0 space-y-2">
       <label htmlFor={id} className="block text-sm font-semibold text-ink">
-        {label}
+        {t(label)}
         {required && (
           <span className="ml-1 text-danger" aria-hidden="true">
             *
@@ -19,13 +24,13 @@ function Field({ id, label, hint, error, required, children }) {
 
       {hint && (
         <p id={`${id}-hint`} className="text-sm text-muted">
-          {hint}
+          {t(hint)}
         </p>
       )}
 
       {error && (
         <p id={`${id}-error`} role="alert" className="text-sm font-medium text-danger">
-          {error}
+          {t(error)}
         </p>
       )}
     </div>
@@ -132,11 +137,12 @@ export function SelectField({
 }
 
 export function CheckboxField({ id, label, description, ...props }) {
+  const { t } = useI18n();
   const generatedId = useId();
   const fieldId = id || generatedId;
 
   return (
-    <div className="rounded-xl border border-line bg-white p-4">
+    <div className="rounded-xl border border-line bg-surface p-4">
       <label htmlFor={fieldId} className="flex cursor-pointer items-start gap-3">
         <input
           {...props}
@@ -147,11 +153,11 @@ export function CheckboxField({ id, label, description, ...props }) {
         />
 
         <span className="min-w-0">
-          <span className="block font-medium text-ink">{label}</span>
+          <span className="block font-medium text-ink">{t(label)}</span>
 
           {description && (
             <span id={`${fieldId}-description`} className="mt-1 block text-sm text-muted">
-              {description}
+              {t(description)}
             </span>
           )}
         </span>

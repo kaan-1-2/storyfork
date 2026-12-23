@@ -1,17 +1,19 @@
 import { useEffect, useId, useRef } from 'react';
 import { Button } from './ui.jsx';
+import { useI18n } from '../i18n/i18n-context.js';
 
 export function ConfirmDialog({
   open,
-  title = 'Are you sure?',
+  title,
   description,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
+  confirmLabel,
+  cancelLabel,
   variant = 'danger',
   pending = false,
   onConfirm,
   onCancel,
 }) {
+  const { t } = useI18n();
   const dialogRef = useRef(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -47,10 +49,10 @@ export function ConfirmDialog({
       aria-describedby={description ? descriptionId : undefined}
       aria-busy={pending}
       onCancel={handleCancel}
-      className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-white p-6 text-ink shadow-xl backdrop:bg-black/50"
+      className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-line bg-surface p-6 text-ink shadow-xl backdrop:bg-black/50"
     >
       <h2 id={titleId} className="font-serif text-2xl font-semibold">
-        {title}
+        {title ?? t('Are you sure?')}
       </h2>
 
       {description && (
@@ -61,11 +63,11 @@ export function ConfirmDialog({
 
       <div className="mt-6 flex flex-wrap justify-end gap-3">
         <Button variant="secondary" disabled={pending} onClick={onCancel} autoFocus>
-          {cancelLabel}
+          {cancelLabel ?? t('Cancel')}
         </Button>
 
         <Button variant={variant} disabled={pending} onClick={onConfirm}>
-          {pending ? 'Please wait...' : confirmLabel}
+          {pending ? t('Please wait...') : (confirmLabel ?? t('Confirm'))}
         </Button>
       </div>
     </dialog>

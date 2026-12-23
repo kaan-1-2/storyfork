@@ -1,13 +1,124 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 
+import { playthroughsApi } from '../api/playthroughs.js';
 import { storiesApi } from '../api/stories.js';
+import { useAuth } from '../features/auth/auth-context.js';
+import { DOORS, storyEntryPath } from '../features/home/doors.js';
 import { useApiQuery } from '../hooks/use-api-query.js';
+import { CinematicScene } from '../components/scenes/cinematic-scene.jsx';
 import { StoryCard } from '../components/story-card.jsx';
 
 import { ButtonLink, LoadingState, EmptyState, ErrorState } from '../components/ui.jsx';
+import { useI18n } from '../i18n/i18n-context.js';
+
+// The landing page is a set of real doors: each choice shows a story, and the button enters it.
+function Hero() {
+  const { t, tc, language } = useI18n();
+  const { user } = useAuth();
+  const [door, setDoor] = useState(DOORS[0]);
+  const userId = user?.id;
+  const progressQuery = useApiQuery(
+    useCallback(
+      (signal) => {
+        void userId;
+        return playthroughsApi.listProgress({ pageSize: 50 }, { signal });
+      },
+      [userId],
+    ),
+    { enabled: Boolean(userId) },
+  );
+  const progress = progressQuery.data?.data.find((entry) => entry.story.id === door.storyId);
+  const title = tc(door.title);
+
+  return (
+    <>
+      <div className="hero-stage" aria-hidden="true">
+        <CinematicScene key={door.scene} scene={door.scene} tension={0.45} />
+      </div>
+
+      <section className="page-width hero" aria-labelledby="welcome-title">
+        <p className="eyebrow">{t('Three stories. Which one is calling you?')}</p>
+
+        <h1
+          id="welcome-title"
+          className="mt-4 max-w-2xl font-serif text-5xl leading-[1.05] tracking-tight text-ink md:text-7xl"
+        >
+          {language === 'tr' ? (
+            <>
+              Her seçim <em className="text-plum">yeni bir hikâye</em> açar.
+            </>
+          ) : (
+            <>
+              Every choice opens <em className="text-plum">a story.</em>
+            </>
+          )}
+        </h1>
+
+        <div
+          className="mt-6 grid w-full max-w-md gap-2.5"
+          role="group"
+          aria-label={t('Choose a story')}
+        >
+          {DOORS.map((option, index) => (
+            <button
+              key={option.storyId}
+              type="button"
+              className="hero-choice"
+              aria-pressed={option === door}
+              onClick={() => setDoor(option)}
+            >
+              <kbd className="cine-key" aria-hidden="true">
+                {index + 1}
+              </kbd>
+              <span className="min-w-0">
+                <span className="block">{tc(option.title)}</span>
+                <span className="block font-sans text-sm font-normal text-ink/75">
+                  {t(option.teaser)}
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <p
+          className="mt-5 min-h-[3.5rem] max-w-lg text-lg leading-relaxed text-ink/90"
+          aria-live="polite"
+        >
+          {t(door.line)}
+        </p>
+
+        <div className="mt-5 flex flex-wrap gap-3">
+          <ButtonLink to={storyEntryPath(door.storyId)}>
+            {progress?.status === 'active'
+              ? t('Continue: {title}', { title })
+              : progress?.status === 'completed'
+                ? t('Return to: {title}', { title })
+                : t('Enter: {title}', { title })}
+            <span aria-hidden="true">{'\u2192'}</span>
+          </ButtonLink>
+
+          <ButtonLink to="/stories" variant="secondary">
+            {t('View all stories')}
+          </ButtonLink>
+        </div>
+
+        <p className="mt-3 text-sm text-ink/75">
+          {progress?.status === 'active'
+            ? t('Your progress is saved. {count} choices made.', { count: progress.step })
+            : progress?.status === 'completed'
+              ? t('You reached an ending. See it again or start over.')
+              : user
+                ? t('The story starts right away.')
+                : t('Sign in once, and the story starts right after.')}
+        </p>
+      </section>
+    </>
+  );
+}
 
 export function HomePage() {
+  const { t } = useI18n();
   const loadStories = useCallback(
     (signal) =>
       storiesApi.listStories(
@@ -40,205 +151,140 @@ export function HomePage() {
   }
 
   return (
-    <div className="page-width">
-      {/* Hero section */}
+    <>
+      <Hero />
 
-      <section
-        className="grid items-center gap-12 py-16 md:grid-cols-[1.1fr_0.9fr] md:py-24"
-        aria-labelledby="welcome-title"
-      >
-        <div>
-          <p className="eyebrow">A different kind of storytelling</p>
+      <div className="page-width">
+        {/* Story modes */}
 
-          <h1
-            id="welcome-title"
-            className="mt-5 max-w-2xl font-serif text-5xl leading-[1.08] tracking-tight text-ink md:text-7xl"
+        <section className="pb-16" aria-labelledby="two-ways">
+          <div className="mb-7">
+            <p className="eyebrow">{t('Your next page')}</p>
+
+            <h2 id="two-ways" className="mt-2 font-serif text-3xl text-ink sm:text-4xl">
+              {t('Two ways to get lost in a story')}
+            </h2>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-2">
+            <article className="poster">
+              <img src="/covers/lantern-tunnel.jpg" alt="" loading="lazy" />
+              <span className="mode-number">{t('01 / Choose your path')}</span>
+              <h3 className="mt-3 font-serif text-3xl">{t('Branching stories')}</h3>
+              <p className="mt-3 leading-relaxed text-muted">
+                {t(
+                  'Hold your breath, run, search the dark with a lantern. At least fifteen choices lie between you and any ending.',
+                )}
+              </p>
+              <Link className="text-link mt-3" to="/stories">
+                {t('Find your next adventure')}
+                <span aria-hidden="true">{'\u2192'}</span>
+              </Link>
+            </article>
+
+            <article className="poster">
+              <img src="/covers/open-book.jpg" alt="" loading="lazy" />
+              <span className="mode-number">{t('02 / Pass the pen')}</span>
+              <h3 className="mt-3 font-serif text-3xl">{t('Stories we write together')}</h3>
+              <p className="mt-3 leading-relaxed text-muted">
+                {t(
+                  'Begin with a shared opening, add your own continuation, and let another imagination carry it further. Every branch has a new voice.',
+                )}
+              </p>
+              <Link className="text-link mt-3" to="/community">
+                {t('See where a story could go')}
+                <span aria-hidden="true">{'\u2192'}</span>
+              </Link>
+            </article>
+          </div>
+        </section>
+
+        {/* Recently published stories */}
+
+        <section
+          className="border-t border-line py-16"
+          aria-labelledby="recent-stories-title"
+          aria-busy={loading}
+        >
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
+            <div>
+              <p className="eyebrow">{t('From the bookshelf')}</p>
+
+              <h2
+                id="recent-stories-title"
+                className="mt-2 font-serif text-3xl text-ink sm:text-4xl"
+              >
+                {t('Recently published stories')}
+              </h2>
+
+              <p className="mt-3 max-w-xl leading-relaxed text-muted">
+                {t(
+                  'Discover new worlds, unexpected decisions, and stories waiting for your next choice.',
+                )}
+              </p>
+            </div>
+
+            <ButtonLink to="/stories" variant="secondary">
+              {t('View all stories')}
+              <span aria-hidden="true">{'\u2192'}</span>
+            </ButtonLink>
+          </div>
+
+          {loading ? (
+            <LoadingState message={t('Finding your next adventure...')} />
+          ) : error ? (
+            <ErrorState
+              title={t('We could not load the bookshelf')}
+              message={error.message}
+              onRetry={retryFeaturedStories}
+            />
+          ) : stories.length === 0 ? (
+            <EmptyState
+              title={t('The bookshelf is waiting')}
+              description={t(
+                'There are no published branching stories yet. Check back later or start writing your own.',
+              )}
+              action={<ButtonLink to="/my-stories">{t('Create a story')}</ButtonLink>}
+            />
+          ) : (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {stories.map((story) => (
+                <StoryCard key={story.id} story={story} genres={genres} covers={covers} />
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Author invitation */}
+
+        <section
+          className="mb-16 rounded-3xl border border-line bg-lilac px-6 py-12 text-center sm:px-12"
+          aria-labelledby="author-invitation-title"
+        >
+          <p className="eyebrow">{t('Every writer starts somewhere')}</p>
+
+          <h2
+            id="author-invitation-title"
+            className="mt-4 font-serif text-3xl text-ink sm:text-4xl"
           >
-            Every choice opens <em className="text-plum">a story.</em>
-          </h1>
+            {t('Your story starts with a choice.')}
+          </h2>
 
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-muted">
-            Follow a path you did not expect. Or leave a few words for someone else to follow. There
-            is more than one way to turn the page.
+          <p className="mx-auto mt-4 max-w-xl leading-relaxed text-muted">
+            {t(
+              'Create your own branching adventure, build different paths, and share your imagination with the StoryFork community.',
+            )}
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink to="/stories">
-              Explore branching stories
-              <span aria-hidden="true">{'\u2197'}</span>
-            </ButtonLink>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <ButtonLink to="/my-stories">{t('Start writing')}</ButtonLink>
 
-            <ButtonLink to="/community" variant="secondary">
-              Write the next chapter
+            <ButtonLink to="/stories" variant="secondary">
+              {t('Explore stories')}
             </ButtonLink>
           </div>
-
-          <p className="mt-6 text-sm text-muted">
-            Find a new adventure, follow your curiosity, and make the story your own.
-          </p>
-        </div>
-
-        <div className="story-illustration" aria-hidden="true">
-          <div className="illustration-orbit"></div>
-
-          <div className="floating-note note-one">
-            What if you took
-            <br />
-            the other path?
-          </div>
-
-          <div className="book-cover">
-            <span className="text-xs uppercase tracking-[0.25em] text-white/75">
-              An unwritten adventure
-            </span>
-
-            <div className="book-path">Y</div>
-
-            <span className="font-serif text-3xl text-white">
-              The story
-              <br />
-              starts with you.
-            </span>
-
-            <div className="mt-5 h-px w-12 bg-white/50"></div>
-          </div>
-
-          <div className="floating-note note-two">
-            One beginning.
-            <br />
-            So many possibilities.
-          </div>
-
-          <span className="illustration-star star-one">{'\u2726'}</span>
-
-          <span className="illustration-star star-two">{'\u2727'}</span>
-        </div>
-      </section>
-
-      {/* Story modes */}
-
-      <section className="pb-16" aria-labelledby="two-ways">
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="eyebrow">Your next page</p>
-
-            <h2 id="two-ways" className="mt-2 font-serif text-3xl text-ink">
-              Two ways to get lost in a story
-            </h2>
-          </div>
-
-          <span className="text-sm text-muted">A reader today. An author tomorrow.</span>
-        </div>
-
-        <div className="grid gap-5 md:grid-cols-2">
-          <article className="mode-card">
-            <span className="mode-number">01 / Choose your path</span>
-
-            <h3 className="mt-5 font-serif text-2xl">Branching stories</h3>
-
-            <p className="mt-3 leading-relaxed text-muted">
-              An author sets the scene. You decide what happens next. Follow different choices and
-              discover where each ending leads.
-            </p>
-
-            <Link className="text-link mt-6" to="/stories">
-              Find your next adventure
-              <span aria-hidden="true">{'\u2192'}</span>
-            </Link>
-          </article>
-
-          <article className="mode-card bg-lilac">
-            <span className="mode-number">02 / Pass the pen</span>
-
-            <h3 className="mt-5 font-serif text-2xl">Stories we write together</h3>
-
-            <p className="mt-3 leading-relaxed text-muted">
-              Begin with a shared opening, add your own continuation, and let another imagination
-              carry it further. Every branch has a new voice.
-            </p>
-
-            <Link className="text-link mt-6" to="/community">
-              See where a story could go
-              <span aria-hidden="true">{'\u2192'}</span>
-            </Link>
-          </article>
-        </div>
-      </section>
-
-      {/* Recently published stories */}
-
-      <section
-        className="border-t border-line py-16"
-        aria-labelledby="recent-stories-title"
-        aria-busy={loading}
-      >
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
-          <div>
-            <p className="eyebrow">From the bookshelf</p>
-
-            <h2 id="recent-stories-title" className="mt-2 font-serif text-3xl text-ink sm:text-4xl">
-              Recently published stories
-            </h2>
-
-            <p className="mt-3 max-w-xl leading-relaxed text-muted">
-              Discover new worlds, unexpected decisions, and stories waiting for your next choice.
-            </p>
-          </div>
-
-          <ButtonLink to="/stories" variant="secondary">
-            View all stories
-            <span aria-hidden="true">{'\u2192'}</span>
-          </ButtonLink>
-        </div>
-
-        {loading ? (
-          <LoadingState message="Finding your next adventure..." />
-        ) : error ? (
-          <ErrorState
-            title="We could not load the bookshelf"
-            message={error.message}
-            onRetry={retryFeaturedStories}
-          />
-        ) : stories.length === 0 ? (
-          <EmptyState
-            title="The bookshelf is waiting"
-            description="There are no published branching stories yet. Check back later or start writing your own."
-            action={<ButtonLink to="/my-stories">Create a story</ButtonLink>}
-          />
-        ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {stories.map((story) => (
-              <StoryCard key={story.id} story={story} genres={genres} covers={covers} />
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Author invitation */}
-
-      <section
-        className="mb-16 rounded-3xl border border-line bg-lilac px-6 py-12 text-center sm:px-12"
-        aria-labelledby="author-invitation-title"
-      >
-        <p className="eyebrow">Every writer starts somewhere</p>
-
-        <h2 id="author-invitation-title" className="mt-4 font-serif text-3xl text-ink sm:text-4xl">
-          Your story starts with a choice.
-        </h2>
-
-        <p className="mx-auto mt-4 max-w-xl leading-relaxed text-muted">
-          Create your own branching adventure, build different paths, and share your imagination
-          with the StoryFork community.
-        </p>
-
-        <div className="mt-7 flex flex-wrap justify-center gap-3">
-          <ButtonLink to="/my-stories">Start writing</ButtonLink>
-
-          <ButtonLink to="/stories" variant="secondary">
-            Explore stories
-          </ButtonLink>
-        </div>
-      </section>
-    </div>
+        </section>
+      </div>
+    </>
   );
 }

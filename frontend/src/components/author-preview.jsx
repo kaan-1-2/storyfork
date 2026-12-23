@@ -1,8 +1,12 @@
 import { useState } from 'react';
 
 import { Alert, Button, Card } from './ui.jsx';
+import { useI18n } from '../i18n/i18n-context.js';
+import { StoryScene } from './scenes/story-scene.jsx';
+import { pickScene } from './scenes/scene-picker.js';
 
 export function AuthorPreview({ graph, onClose }) {
+  const { t } = useI18n();
   const { story, chapters, choices } = graph;
 
   const [history, setHistory] = useState(story.startChapterId ? [story.startChapterId] : []);
@@ -39,22 +43,25 @@ export function AuthorPreview({ graph, onClose }) {
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="rounded-full bg-lilac px-4 py-2 text-sm font-semibold text-plum">
-          Author preview
+          {t('Author preview')}
         </span>
 
         <Button variant="secondary" onClick={onClose}>
-          Close preview
+          {t('Close preview')}
         </Button>
       </div>
 
-      <Alert variant="info" title="Preview mode">
-        You are exploring the saved version of your story. Your progress will not be recorded or
-        included in reader statistics.
+      <Alert variant="info" title={t('Preview mode')}>
+        {t(
+          'You are exploring the saved version of your story. Your progress will not be recorded or included in reader statistics.',
+        )}
       </Alert>
 
       <Card>
         <header className="border-b border-line pb-6 text-center">
-          <p className="text-sm font-medium uppercase tracking-wider text-plum">Story preview</p>
+          <p className="text-sm font-medium uppercase tracking-wider text-plum">
+            {t('Story preview')}
+          </p>
 
           <h2 className="mt-3 break-words font-serif text-3xl text-ink sm:text-4xl">
             {story.title}
@@ -63,20 +70,34 @@ export function AuthorPreview({ graph, onClose }) {
 
         {!currentChapter ? (
           <div className="py-8">
-            <Alert variant="warning" title="Preview unavailable">
+            <Alert variant="warning" title={t('Preview unavailable')}>
               {story.startChapterId
-                ? 'The starting chapter could not be found.'
-                : 'Set a starting chapter in the story editor before previewing your story.'}
+                ? t('The starting chapter could not be found.')
+                : t('Set a starting chapter in the story editor before previewing your story.')}
             </Alert>
 
             <div className="mt-6 flex justify-center">
-              <Button onClick={onClose}>Return to editor</Button>
+              <Button onClick={onClose}>{t('Return to editor')}</Button>
             </div>
           </div>
         ) : (
           <>
-            <section className="py-8" aria-label="Current preview chapter" aria-live="polite">
-              <p className="text-center text-sm text-muted">Step {history.length}</p>
+            <div className="pt-6">
+              <StoryScene
+                key={currentChapter.id}
+                scene={pickScene({
+                  title: currentChapter.title,
+                  body: currentChapter.body,
+                  isEnding: currentChapter.isEnding,
+                })}
+                className="scene-compact"
+              />
+            </div>
+
+            <section className="py-8" aria-label={t('Current preview chapter')} aria-live="polite">
+              <p className="text-center text-sm text-muted">
+                {t('Step {step}', { step: history.length })}
+              </p>
 
               <h3 className="mt-3 break-words text-center font-serif text-3xl text-ink">
                 {currentChapter.title}
@@ -91,32 +112,38 @@ export function AuthorPreview({ graph, onClose }) {
               {currentChapter.isEnding ? (
                 <div className="rounded-2xl border border-green-200 bg-green-50 p-6 text-center">
                   <p className="text-sm font-semibold uppercase tracking-wider text-green-800">
-                    Ending reached
+                    {t('Ending reached')}
                   </p>
 
-                  <h3 className="mt-3 font-serif text-3xl text-green-900">The End</h3>
+                  <h3 className="mt-3 font-serif text-3xl text-green-900">{t('The End')}</h3>
 
                   <p className="mt-3 text-sm leading-relaxed text-green-800">
-                    You have reached an ending in this story. Restart the preview to explore another
-                    path.
+                    {t(
+                      'You have reached an ending in this story. Restart the preview to explore another path.',
+                    )}
                   </p>
 
                   {currentChoices.length > 0 && (
                     <div className="mt-4 text-left">
                       <Alert variant="warning">
-                        This ending contains outgoing choices. Review the chapter before publishing.
+                        {t(
+                          'This ending contains outgoing choices. Review the chapter before publishing.',
+                        )}
                       </Alert>
                     </div>
                   )}
                 </div>
               ) : currentChoices.length === 0 ? (
-                <Alert variant="warning" title="Incomplete story path">
-                  This chapter is not an ending and does not contain any choices. Return to the
-                  editor to continue building this path.
+                <Alert variant="warning" title={t('Incomplete story path')}>
+                  {t(
+                    'This chapter is not an ending and does not contain any choices. Return to the editor to continue building this path.',
+                  )}
                 </Alert>
               ) : (
                 <>
-                  <h3 className="text-center font-serif text-xl text-ink">What will you do?</h3>
+                  <h3 className="text-center font-serif text-xl text-ink">
+                    {t('What will you do?')}
+                  </h3>
 
                   <div className="mt-5 space-y-3">
                     {currentChoices.map((choice) => {
@@ -136,7 +163,7 @@ export function AuthorPreview({ graph, onClose }) {
 
                           {!targetExists && (
                             <p className="mt-2 text-sm text-danger">
-                              This choice points to an unavailable chapter.
+                              {t('This choice points to an unavailable chapter.')}
                             </p>
                           )}
                         </div>
@@ -149,11 +176,11 @@ export function AuthorPreview({ graph, onClose }) {
 
             <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
               <Button variant="secondary" disabled={history.length <= 1} onClick={handleBack}>
-                {'\u2190'} Previous chapter
+                {'\u2190'} {t('Previous chapter')}
               </Button>
 
               <Button variant="secondary" onClick={handleRestart}>
-                Restart preview
+                {t('Restart preview')}
               </Button>
             </footer>
           </>
@@ -161,10 +188,10 @@ export function AuthorPreview({ graph, onClose }) {
       </Card>
 
       <Card>
-        <h3 className="font-serif text-xl text-ink">Preview path</h3>
+        <h3 className="font-serif text-xl text-ink">{t('Preview path')}</h3>
 
         {history.length === 0 ? (
-          <p className="mt-3 text-sm text-muted">No chapters have been visited.</p>
+          <p className="mt-3 text-sm text-muted">{t('No chapters have been visited.')}</p>
         ) : (
           <ol className="mt-4 flex flex-wrap items-center gap-2">
             {history.map((chapterId, index) => {
@@ -183,10 +210,10 @@ export function AuthorPreview({ graph, onClose }) {
                   <span
                     aria-current={active ? 'step' : undefined}
                     className={`rounded-lg px-3 py-2 text-sm ${
-                      active ? 'bg-plum text-white' : 'bg-lilac text-plum'
+                      active ? 'bg-plum text-paper' : 'bg-lilac text-plum'
                     }`}
                   >
-                    {chapter?.title || 'Unavailable chapter'}
+                    {chapter?.title || t('Unavailable chapter')}
                   </span>
                 </li>
               );

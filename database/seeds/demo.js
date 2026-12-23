@@ -3,7 +3,8 @@ import { fileURLToPath } from 'node:url';
 import { loadEnvironment, readConfig } from '../../backend/src/config.js';
 import { createPool, withTransaction } from '../../backend/src/repositories/database.js';
 import { hashPassword, validatePassword } from '../../backend/src/services/passwords.js';
-import { demoIds, chapters, choices, openings, parts } from './content.js';
+import { demoIds, chapters, openings, parts } from './content.js';
+import { bundledStories } from './stories.js';
 
 export function readSeedOptions(env = process.env, { allowProduction = false } = {}) {
   if (env.NODE_ENV === 'production' && !allowProduction)
@@ -49,63 +50,57 @@ export async function seedDemo(pool, options) {
       if (rows[0].email !== account[1] || rows[0].role !== account[4])
         throw new Error('Demo account identity conflicts with existing data.');
     }
-    const storyRows = [
-      [
-        demoIds.publishedStory,
-        demoIds.memberA,
-        'The Bell at Dusk',
-        'A village bell calls you to a crossroads. Follow lost letters or a captured echo to bring its missing people home.',
-        'fantasy',
-        'paper-forest',
-      ],
-      [
-        demoIds.draftStory,
-        demoIds.memberA,
-        'A Signal Beyond the Moon',
-        'An unfinished science-fiction story for practicing chapter editing, choices, validation, and publication.',
-        'science-fiction',
-        'distant-orbit',
-      ],
-    ];
-    for (const row of storyRows)
+    // Published stories grow between releases, so a repeated seed brings an existing database
+    // to the current text and routes. Choice ids never change, so reading history survives.
+    for (const story of bundledStories) {
       await client.query(
-        'INSERT INTO stories (id,author_id,title,description,genre,cover_key) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO NOTHING',
-        row,
+        'INSERT INTO stories (id,author_id,title,description,genre,cover_key) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO UPDATE SET description=EXCLUDED.description,cover_key=EXCLUDED.cover_key,updated_at=now() WHERE (stories.description,stories.cover_key) IS DISTINCT FROM (EXCLUDED.description,EXCLUDED.cover_key)',
+        [story.id, story.authorId, story.title, story.description, story.genre, story.coverKey],
       );
-    for (const chapter of chapters) {
+      for (const chapter of story.chapters)
+        await client.query(
+          'INSERT INTO chapters (id,story_id,title,body,is_ending) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (id) DO UPDATE SET title=EXCLUDED.title,body=EXCLUDED.body,updated_at=now() WHERE (chapters.title,chapters.body) IS DISTINCT FROM (EXCLUDED.title,EXCLUDED.body)',
+          [chapter.id, story.id, chapter.title, chapter.body, chapter.isEnding],
+        );
+      for (const choice of story.choices)
+        await client.query(
+          'INSERT INTO choices (id,story_id,chapter_id,target_chapter_id,label,position) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO UPDATE SET target_chapter_id=EXCLUDED.target_chapter_id,label=EXCLUDED.label WHERE (choices.target_chapter_id,choices.label) IS DISTINCT FROM (EXCLUDED.target_chapter_id,EXCLUDED.label)',
+          [
+            choice.id,
+            story.id,
+            story.chapters[choice.source].id,
+            story.chapters[choice.target].id,
+            choice.label,
+            choice.position,
+          ],
+        );
       await client.query(
-        'INSERT INTO chapters (id,story_id,title,body,is_ending) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (id) DO NOTHING',
-        [chapter.id, demoIds.publishedStory, chapter.title, chapter.body, chapter.isEnding],
+        "UPDATE stories SET status='published',start_chapter_id=$2,published_at=COALESCE(published_at,now()) WHERE id=$1 AND status='draft'",
+        [story.id, story.chapters[0].id],
       );
     }
+    const draft = {
+      id: demoIds.draftStory,
+      title: 'A Signal Beyond the Moon',
+      description:
+        'An unfinished science-fiction story for practicing chapter editing, choices, validation, and publication.',
+    };
+    await client.query(
+      "INSERT INTO stories (id,author_id,title,description,genre,cover_key) VALUES ($1,$2,$3,$4,'science-fiction','distant-orbit') ON CONFLICT (id) DO NOTHING",
+      [draft.id, demoIds.memberA, draft.title, draft.description],
+    );
     await client.query(
       'INSERT INTO chapters (id,story_id,title,body,is_ending) VALUES ($1,$2,$3,$4,false) ON CONFLICT (id) DO NOTHING',
       [
         '30000000-0000-4000-8000-000000000006',
-        demoIds.draftStory,
+        draft.id,
         'An Unfamiliar Frequency',
         'The observatory receives a radio signal from the far side of the moon. It contains the voice of a colleague who is standing beside you. Before either of you can speak, the transmission asks you to keep the antenna pointed away from Earth.',
       ],
     );
-    for (const choice of choices)
-      await client.query(
-        'INSERT INTO choices (id,story_id,chapter_id,target_chapter_id,label,position) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO NOTHING',
-        [
-          choice.id,
-          demoIds.publishedStory,
-          chapters[choice.source].id,
-          chapters[choice.target].id,
-          choice.label,
-          choice.position,
-        ],
-      );
-    await client.query(
-      "UPDATE stories SET status='published',start_chapter_id=$2,published_at=COALESCE(published_at,now()) WHERE id=$1 AND status='draft'",
-      [demoIds.publishedStory, chapters[0].id],
-    );
     for (const opening of openings)
       await client.query(
-        "INSERT INTO community_starters (id,author_id,title,description,genre,cover_key,opening_body,status,published_at) VALUES ($1,$2,$3,$4,$5,$6,$7,'published',now()) ON CONFLICT (id) DO NOTHING",
+        "INSERT INTO community_starters (id,author_id,title,description,genre,cover_key,opening_body,status,published_at,source_chapter_id) VALUES ($1,$2,$3,$4,$5,$6,$7,'published',now(),$8) ON CONFLICT (id) DO NOTHING",
         [
           opening.id,
           demoIds.admin,
@@ -114,6 +109,7 @@ export async function seedDemo(pool, options) {
           opening.genre,
           opening.coverKey,
           opening.body,
+          opening.sourceChapter === undefined ? null : chapters[opening.sourceChapter].id,
         ],
       );
     for (const part of parts)
@@ -132,7 +128,7 @@ export async function seedDemo(pool, options) {
       );
     return {
       accounts: accounts.map(([id, email, , , role]) => ({ id, email, role })),
-      stories: storyRows.map(([id, , title]) => ({ id, title })),
+      stories: [...bundledStories, draft].map(({ id, title }) => ({ id, title })),
       communityStories: openings.map(({ id, title }) => ({ id, title })),
     };
   });

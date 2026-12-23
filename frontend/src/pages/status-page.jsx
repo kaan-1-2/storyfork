@@ -1,39 +1,42 @@
 import { useFoundation } from '../hooks/use-foundation.js';
+import { useI18n } from '../i18n/i18n-context.js';
 
 export function StatusPage() {
   const { loading, health, catalogue, error, retry } = useFoundation();
+  const { t } = useI18n();
   return (
     <section className="page-width py-14" aria-labelledby="connection-title">
-      <p className="eyebrow">A quick check-in</p>
+      <p className="eyebrow">{t('A quick check-in')}</p>
       <h1 id="connection-title" className="mt-3 font-serif text-4xl">
-        Your connection to StoryFork
+        {t('Your connection to StoryFork')}
       </h1>
       <p className="mt-4 max-w-xl text-muted leading-relaxed">
-        Check that our services are available and discover the genres and artwork waiting for your
-        stories.
+        {t(
+          'Check that our services are available and discover the genres and artwork waiting for your stories.',
+        )}
       </p>
       <div
-        className="mt-8 rounded-2xl border border-line bg-white p-6"
+        className="mt-8 rounded-2xl border border-line bg-surface p-6"
         aria-live="polite"
         aria-busy={loading}
       >
         <p className="font-semibold">
           {loading
-            ? 'Checking connection…'
+            ? t('Checking connection…')
             : health?.status === 'ok'
-              ? 'StoryFork is connected.'
-              : 'StoryFork is temporarily unavailable.'}
+              ? t('StoryFork is connected.')
+              : t('StoryFork is temporarily unavailable.')}
         </p>
         <p className="mt-2 text-sm text-muted">
           {loading
-            ? 'This should only take a moment.'
+            ? t('This should only take a moment.')
             : health?.status === 'ok'
-              ? 'The application service and database are responding.'
-              : 'Please try again in a moment.'}
+              ? t('The application service and database are responding.')
+              : t('Please try again in a moment.')}
         </p>
         {error && (
           <p role="alert" className="mt-4 text-danger">
-            {error}
+            {t(error)}
           </p>
         )}
         <button
@@ -42,19 +45,19 @@ export function StatusPage() {
           onClick={retry}
           disabled={loading}
         >
-          {loading ? 'Checking…' : 'Check again'}
+          {loading ? t('Checking…') : t('Check again')}
         </button>
       </div>
       {catalogue && (
         <div className="mt-10">
-          <h2 className="font-serif text-2xl">A little inspiration</h2>
-          <ul className="mt-4 flex flex-wrap gap-2" aria-label="Available genres">
+          <h2 className="font-serif text-2xl">{t('A little inspiration')}</h2>
+          <ul className="mt-4 flex flex-wrap gap-2" aria-label={t('Available genres')}>
             {catalogue.genres.map((genre) => (
               <li
                 key={genre.key}
-                className="rounded-full border border-line bg-white px-4 py-2 text-sm"
+                className="rounded-full border border-line bg-surface px-4 py-2 text-sm"
               >
-                {genre.label}
+                {t(genre.label)}
               </li>
             ))}
           </ul>
@@ -62,7 +65,7 @@ export function StatusPage() {
             {catalogue.covers.map((cover) => (
               <figure
                 key={cover.key}
-                className="overflow-hidden rounded-xl border border-line bg-white"
+                className="overflow-hidden rounded-xl border border-line bg-surface"
               >
                 <img
                   src={cover.url}
