@@ -9,7 +9,9 @@ StoryFork is a full-stack interactive storytelling platform with two complementa
 
 The application includes registration and session recovery, branching-story discovery and authoring, saved branching playthroughs, official-opening administration, community reading/writing, private library sections, contribution management, and author statistics. Community paths preserve authorship, support alternatives, and retain drafts during failed saves or edit conflicts. Favorites and saved community positions persist in PostgreSQL. An ending of a branching story can open a community story where readers write what happens next. Final integration acceptance and deployment remain tracked in the backlog. An issue is complete only after its acceptance criteria have been verified and its pull request has been reviewed and merged.
 
-The demo seed ships three branching stories in English and Turkish: _The Bell at Dusk_ (61 chapters, 13 endings), _Lever Nineteen_ (42 chapters, 7 endings), and _Eleven Minutes of Dark_ (45 chapters, 7 endings). Every ending is at least 15 choices away from the opening. A short transition after each choice (`frontend/src/features/reader/transitions.js`) carries the reader into the next chapter. The reader plays like a small game: WebGL scenes, a soundtrack synthesised in the browser, playable moments, candles, and collectible echo shards. Game progress is kept in the browser only.
+The demo seed ships five branching stories in English and Turkish: _The Bell at Dusk_ (61 chapters, 13 endings), _Lever Nineteen_ (42 chapters, 7 endings), _Eleven Minutes of Dark_ (45 chapters, 7 endings), _The Fifteenth Waking_ (34 chapters, 5 endings), and _Three Flashes_ (34 chapters, 5 endings). Every ending is at least 15 choices away from the opening. A short transition after each choice (`frontend/src/features/reader/transitions.js`) carries the reader into the next chapter. The reader plays like a small game: WebGL scenes, a soundtrack synthesised in the browser, playable moments, candles, and collectible echo shards. Game progress is kept in the browser only.
+
+`frontend/src/features/reader/director.js` reads each sentence as it appears, in either language. It gives every chapter its own light, weather and camera move, lets the picture react (a knock shakes the scene, a lamp flashes three times, water rises), and sets the pace of the soundtrack, which races in danger and slows down in silence. The fate map shows the reader's path, the doors that stayed closed, and how many readers made the same choice. Four themes change the look of the site.
 
 Track implementation in the [twelve GitHub issues](https://github.com/kaan-1-2/storyfork/issues). Begin with [SF-01: Runnable Foundation](https://github.com/kaan-1-2/storyfork/issues/1), then follow the dependency table in the backlog.
 
@@ -42,14 +44,22 @@ Exact dependency versions are pinned in the workspace manifests and root `packag
 ## Repository layout
 
 ```text
-frontend/src/          React application
-backend/src/           Express application and data access
+frontend/src/pages/        One file per screen
+frontend/src/components/   Shared interface parts and the WebGL scenes
+frontend/src/features/     Reader, editor, community and personal logic
+frontend/src/api/          Calls to our own API (the services layer of the frontend)
+backend/src/routes/        URLs and access rules
+backend/src/controllers/   HTTP in, HTTP out
+backend/src/services/      Business rules and validation
+backend/src/repositories/  Models: every SQL query lives here
 database/migrations/   Ordered SQL migrations
 database/seeds/        Repeatable development/demo data
-tests/integration/     Cross-feature API and browser checks
+tests/unit/            Rules and helpers without a database
+tests/integration/     API checks against a real PostgreSQL
+tests/e2e/             Whole journeys in a real browser
 docs/                  Specifications and setup documentation
 docs/backlog/          Reviewed issue descriptions
-docs/report/           Report, diagrams, and presentation sources
+docs/report/           Report and presentation sources; `npm run docs:report` makes the PDFs
 .github/               Pull request and issue templates
 ```
 
@@ -68,7 +78,7 @@ Open `http://127.0.0.1:5173`; the backend listens on port 3000. Use Branching st
 
 Use [the authentication guide](docs/authentication.md) for session/client/middleware integration, rate limits, and the shared member/admin sign-in flow. The seed's account emails are documented in the setup guide; passwords come only from your untracked environment.
 
-Validate with `npm run lint`, `npm run format:check`, `npm test`, `npm run test:integration`, and `npm run build`. Use `npm start` for the built production application; production requires a configured HTTPS public origin. See the guide for environment details and [SF-01 verification](docs/sf-01-verification.md) for actual results and limits.
+Validate with `npm run lint`, `npm run format:check`, `npm test`, `npm run test:integration`, `npm run build`, and `npm run test:e2e` (needs the build and Google Chrome). The latest results are in [testing results](docs/testing-results.md). Use `npm start` for the built production application; production requires a configured HTTPS public origin. See the guide for environment details and [SF-01 verification](docs/sf-01-verification.md) for actual results and limits.
 
 ## Academic deliverables
 

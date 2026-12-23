@@ -1,10 +1,11 @@
 import { NavLink, Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useAuth } from '../features/auth/auth-context.js';
 import { SessionRecovery } from '../features/auth/session-recovery.jsx';
-import { Button, ButtonLink, Alert } from './ui.jsx';
+import { Button, ButtonLink, Alert, LoadingState } from './ui.jsx';
 import { LanguageSwitcher } from '../i18n/i18n.jsx';
 import { useI18n } from '../i18n/i18n-context.js';
+import { ThemeSwitcher } from '../theme/theme-switcher.jsx';
 
 // Each area of the site opens on a frame from one of our own scenes.
 const BACKDROPS = [
@@ -46,10 +47,6 @@ function Navigation({ user, onNavigate }) {
 
       <NavLink to="/community" className="nav-link" onClick={onNavigate}>
         {t('Write together')}
-      </NavLink>
-
-      <NavLink to="/status" className="nav-link" onClick={onNavigate}>
-        {t('Connection')}
       </NavLink>
 
       {user && (
@@ -145,9 +142,7 @@ function Header({ auth, loggingOut, onLogout, error }) {
             aria-label={t('StoryFork home')}
             onClick={closeMenu}
           >
-            <span className="brand-mark" aria-hidden="true">
-              Y
-            </span>
+            <img src="/logo.svg" alt="" className="h-11 w-11" />
 
             <span className="font-serif text-2xl font-bold tracking-tight">
               StoryFork<span className="text-amber">.</span>
@@ -157,6 +152,10 @@ function Header({ auth, loggingOut, onLogout, error }) {
           <div className="flex flex-wrap items-center gap-3">
             <div className="hidden flex-wrap items-center gap-3 lg:flex">
               <AccountActions {...accountProps} />
+            </div>
+
+            <div className="hidden sm:block">
+              <ThemeSwitcher />
             </div>
 
             <LanguageSwitcher />
@@ -191,7 +190,7 @@ function Header({ auth, loggingOut, onLogout, error }) {
 
         <nav
           aria-label={t('Main navigation')}
-          className="mt-4 hidden flex-wrap items-center gap-1 border-t border-white/10 pt-3 text-sm font-semibold lg:flex"
+          className="mt-4 hidden flex-wrap items-center gap-1 border-t border-line/60 pt-3 text-sm font-semibold lg:flex"
         >
           <Navigation user={auth.user} />
         </nav>
@@ -203,6 +202,10 @@ function Header({ auth, loggingOut, onLogout, error }) {
           >
             <Navigation user={auth.user} onNavigate={closeMenu} />
           </nav>
+
+          <div className="mt-4 sm:hidden">
+            <ThemeSwitcher />
+          </div>
 
           <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
             <AccountActions {...accountProps} />
@@ -267,14 +270,22 @@ export function Layout() {
         />
 
         <main id="main" tabIndex={-1} className="flex-1">
-          <Outlet />
+          <Suspense fallback={<LoadingState />}>
+            <Outlet />
+          </Suspense>
         </main>
 
         <footer className="relative mt-12 border-t border-line">
           <div className="page-width flex flex-col justify-between gap-4 py-7 text-sm text-muted sm:flex-row">
             <div>
-              <Link to="/" className="font-serif text-xl font-bold text-ink">
-                StoryFork<span className="text-amber">.</span>
+              <Link
+                to="/"
+                className="inline-flex items-center gap-2 font-serif text-xl font-bold text-ink"
+              >
+                <img src="/logo.svg" alt="" className="h-8 w-8" />
+                <span>
+                  StoryFork<span className="text-amber">.</span>
+                </span>
               </Link>
 
               <p className="mt-2">{t('A place for stories to find new paths.')}</p>

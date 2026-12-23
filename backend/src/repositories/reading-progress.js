@@ -1,4 +1,5 @@
 import { AppError } from '../middleware/errors.js';
+import { coverUrlColumn } from './story-covers.js';
 
 export function createReadingProgressRepository(pool) {
   async function listProgress(userId, { page, pageSize }) {
@@ -29,6 +30,7 @@ export function createReadingProgressRepository(pool) {
             'description', s.description,
             'genre', s.genre,
             'coverKey', s.cover_key,
+            'coverUrl', ${coverUrlColumn('s')},
             'author', json_build_object(
               'id', u.id,
               'displayName', u.display_name

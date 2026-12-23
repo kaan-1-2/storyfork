@@ -5,6 +5,7 @@ import { createPool, withTransaction } from '../../backend/src/repositories/data
 import { hashPassword, validatePassword } from '../../backend/src/services/passwords.js';
 import { demoIds, chapters, openings, parts } from './content.js';
 import { bundledStories } from './stories.js';
+import { loadContent, translateContent } from '../../frontend/src/i18n/translate.js';
 
 export function readSeedOptions(env = process.env, { allowProduction = false } = {}) {
   if (env.NODE_ENV === 'production' && !allowProduction)
@@ -30,6 +31,7 @@ export function readSeedOptions(env = process.env, { allowProduction = false } =
 export async function seedDemo(pool, options) {
   validatePassword(options.adminPassword);
   validatePassword(options.memberPassword);
+  await loadContent('tr');
   const [adminHash, memberHash] = await Promise.all([
     hashPassword(options.adminPassword),
     hashPassword(options.memberPassword),
@@ -54,8 +56,16 @@ export async function seedDemo(pool, options) {
     // to the current text and routes. Choice ids never change, so reading history survives.
     for (const story of bundledStories) {
       await client.query(
-        'INSERT INTO stories (id,author_id,title,description,genre,cover_key) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO UPDATE SET description=EXCLUDED.description,cover_key=EXCLUDED.cover_key,updated_at=now() WHERE (stories.description,stories.cover_key) IS DISTINCT FROM (EXCLUDED.description,EXCLUDED.cover_key)',
-        [story.id, story.authorId, story.title, story.description, story.genre, story.coverKey],
+        'INSERT INTO stories (id,author_id,title,description,genre,cover_key,title_tr) VALUES ($1,$2,$3,$4,$5,$6,$7) ON CONFLICT (id) DO UPDATE SET description=EXCLUDED.description,cover_key=EXCLUDED.cover_key,title_tr=EXCLUDED.title_tr,updated_at=now() WHERE (stories.description,stories.cover_key,stories.title_tr) IS DISTINCT FROM (EXCLUDED.description,EXCLUDED.cover_key,EXCLUDED.title_tr)',
+        [
+          story.id,
+          story.authorId,
+          story.title,
+          story.description,
+          story.genre,
+          story.coverKey,
+          translateContent(story.title, 'tr'),
+        ],
       );
       for (const chapter of story.chapters)
         await client.query(
@@ -100,7 +110,7 @@ export async function seedDemo(pool, options) {
     );
     for (const opening of openings)
       await client.query(
-        "INSERT INTO community_starters (id,author_id,title,description,genre,cover_key,opening_body,status,published_at,source_chapter_id) VALUES ($1,$2,$3,$4,$5,$6,$7,'published',now(),$8) ON CONFLICT (id) DO NOTHING",
+        "INSERT INTO community_starters (id,author_id,title,description,genre,cover_key,opening_body,status,published_at,source_chapter_id,title_tr) VALUES ($1,$2,$3,$4,$5,$6,$7,'published',now(),$8,$9) ON CONFLICT (id) DO UPDATE SET title_tr=EXCLUDED.title_tr",
         [
           opening.id,
           demoIds.admin,
@@ -110,6 +120,7 @@ export async function seedDemo(pool, options) {
           opening.coverKey,
           opening.body,
           opening.sourceChapter === undefined ? null : chapters[opening.sourceChapter].id,
+          translateContent(opening.title, 'tr'),
         ],
       );
     for (const part of parts)

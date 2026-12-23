@@ -1,7 +1,7 @@
 // GLSL shared by every cinematic scene. A scene file exports one string that defines
 //   vec3 scene(vec2 uv)
 // where uv is centred on the screen, y points up and spans -0.5..0.5, and x is scaled by
-// the aspect ratio. It returns linear light; exposure, grading and film grain happen here.
+// the aspect ratio. It returns linear light; exposure, grading and film grain happen in post.js.
 
 export const HEADER = `#version 300 es
 precision highp float;
@@ -10,6 +10,10 @@ uniform vec2 uRes;
 uniform float uTime;
 uniform float uTension; // 0 calm .. 1 terrified
 uniform vec2 uPointer;  // -1..1, already smoothed; use it for slight parallax
+uniform vec2 uJitter;   // sub-pixel offset of this frame, for smooth edges
+uniform vec3 uFrame;    // framing of the shot: offset and zoom
+uniform float uRoll;    // tilt of the camera, in radians
+uniform float uFlashAge, uKnockAge; // seconds since the story spoke of it; negative: long ago
 out vec4 outColor;
 
 #define PI 3.14159265359
@@ -98,19 +102,19 @@ float flicker(float seed) {
 }
 `;
 
+// Writes linear light in a compressed form that also survives an 8-bit render target;
+// post.js turns it back into light, blends the frames and develops the final picture.
 export const FOOTER = `
-vec3 filmic(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
-
 void main() {
-  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+  vec2 uv = (gl_FragCoord.xy + uJitter - 0.5 * uRes) / uRes.y;
+  // Every chapter is framed by its own shot, held by a hand that is never quite still.
+  uv = rot(uRoll) * uv * uFrame.z + uFrame.xy;
+  uv += 0.006 * (vec2(noise(vec2(uTime * 0.35, 1.7)), noise(vec2(uTime * 0.31, 6.1))) - 0.5);
   // The image tightens and trembles a little as the tension rises.
   uv *= 1.0 - 0.03 * uTension * (0.5 + 0.5 * sin(uTime * 0.7));
   uv += 0.0012 * uTension * vec2(noise(vec2(uTime * 9.0, 1.0)) - 0.5, noise(vec2(uTime * 9.0, 5.0)) - 0.5);
-  vec3 col = filmic(max(scene(uv), 0.0));
-  col = pow(col, vec3(1.0 / 2.2));
-  vec2 q = gl_FragCoord.xy / uRes;
-  col *= 0.55 + 0.45 * pow(16.0 * q.x * q.y * (1.0 - q.x) * (1.0 - q.y), 0.22);
-  col += (hash21(gl_FragCoord.xy + fract(uTime) * 311.0) - 0.5) * 0.035;
-  outColor = vec4(col, 1.0);
+  vec3 light = scene(uv);
+  light = clamp(light, 0.0, 60.0);
+  outColor = vec4(sqrt(light / (1.0 + max(light.r, max(light.g, light.b)))), 1.0);
 }
 `;

@@ -2,7 +2,7 @@
 
 ## Visual direction
 
-A warm reading-room style: off-white background, dark ink text, muted plum primary actions, restrained amber highlights, rounded cards, and generous reading spacing. Use Tailwind design tokens and shared components. Story text uses a readable serif font with a system fallback; controls use a clear sans-serif. Keep body text at least 16px, reading lines around 60–75 characters, and visible focus outlines. Use bundled assets with attribution or CSS decoration; no required paid assets or content service.
+A cinema before the film starts: a near-black background, warm light text, candle-gold actions, rounded cards, and generous reading spacing. Three other themes, one of them light, change the colours through the same tokens. Use Tailwind design tokens and shared components. Story text uses a readable serif font with a system fallback; controls use a clear sans-serif. Keep body text at least 16px, reading lines around 60–75 characters, and visible focus outlines. Use bundled assets with attribution or CSS decoration; no required paid assets or content service.
 
 ## Cross-team design ownership
 
@@ -14,7 +14,7 @@ Use one token set for surfaces, ink, primary/secondary/destructive actions, spac
 
 | Route                          | Screen and essential behavior                                                                                                                                             |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                            | Home: three bundled stories offered as doors that open directly in the reader, both modes, sample published cards                                                         |
+| `/`                            | Home: five bundled stories offered as doors that open directly in the reader, both modes, sample published cards                                                          |
 | `/enter/:storyId`              | Signed-in entry: resumes the open journey or begins one, then opens the reader; a finished story opens its details                                                        |
 | `/stories`                     | Branching discovery: title search, genre filter, newest/title order, pagination; filters in URL                                                                           |
 | `/stories/:id`                 | Story detail: author, summary, genre, Start/Restart/Resume, favorite action; signed-out action leads to login with local return URL                                       |
@@ -27,7 +27,8 @@ Use one token set for surfaces, ink, primary/secondary/destructive actions, spac
 | `/library`                     | Separate tabs for favorites, branching progress, community bookmarks; independently paginated                                                                             |
 | `/contributions`               | Current user's contributions with status, story/path links, allowed edit/delete actions                                                                                   |
 | `/admin`                       | Admin-only official opening editor/list and moderation filters/actions with hide reasons                                                                                  |
-| `/connection`                  | Foundation connection/catalogue status, retry, and safe service errors                                                                                                    |
+| `/status`                      | System status for the team and the deployment check, not linked in the menu: service and catalogue check, retry, and safe service errors                                  |
+| `/admin/openings/:openingId`   | Admin-only editor of one official opening, with preview and publication                                                                                                   |
 | `/account`                     | Protected read-only account details and session refresh; no profile/role editor                                                                                           |
 | `/login`, `/register`          | Validated auth forms, safe errors, pending state, password visibility control                                                                                             |
 | `*`                            | Readable not-found page and navigation home                                                                                                                               |
@@ -73,3 +74,21 @@ My stories provides View statistics on each own story card, using `/stories/:id/
 - Every asynchronous list/page has loading, empty, error/retry, and success states. Distinguish no search results from unavailable content.
 - Disable duplicate submits during pending requests while keeping idempotency IDs for retries. Cancel/ignore stale search responses.
 - Never leave placeholder text, fake statistics, inaccessible tiny text, or debug identifiers in the final UI.
+
+## Reader direction and themes
+
+- Every chapter has its own camera move, light and air (snow, rain, embers, paper, mist), chosen from its text. Sentences trigger single moments in the picture and the sound together; the same moment never plays twice in a row.
+- The pulse of the soundtrack follows the sentence on screen: faster in danger, slower or silent in quiet passages. The sound button turns all of it off.
+- With reduced motion the scene is a still picture and moments are not shown. Brightness never flashes more than twice in a second.
+- The fate map opens from the reader's toolbar and on the ending panel.
+- Four themes (Candlelight, Deep sea, Red curtain, Reading room) are chosen in the header and remembered in the browser. The reader itself is always dark.
+
+## Refinements after the integration review
+
+- The logo (`frontend/public/logo.svg`) is an open book from which the paths of a story grow. It is the header mark, the browser tab icon, and the picture of a story without a cover.
+- An author can upload a photo as the cover. The browser scales it down first; the form shows it before saving.
+- A form that is refused moves the keyboard focus to its first mistake.
+- The choice timer never chooses for the reader. Hesitating costs one candle, and the choice stays open.
+- Bundled stories remember: some chapters add one line that follows from an earlier choice.
+- Spoken names of buttons begin with their visible text. New choices are announced to screen readers.
+- Pages and the Turkish story texts load on demand.

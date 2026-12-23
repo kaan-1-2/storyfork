@@ -1,3 +1,4 @@
+import { focusFirstError } from '../../components/focus-first-error.js';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -104,6 +105,7 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
     const nextErrors = validate();
 
     setErrors(nextErrors);
+    focusFirstError(event.currentTarget);
     setRequestError('');
     setSuccessMessage('');
 
@@ -361,9 +363,9 @@ export function OpeningEditorForm({ opening, genres = [], covers = [] }) {
                   ) : (
                     <div
                       aria-hidden="true"
-                      className="flex aspect-[4/5] items-center justify-center rounded-lg bg-lilac font-serif text-6xl text-plum"
+                      className="flex aspect-[4/5] items-center justify-center rounded-lg bg-lilac"
                     >
-                      Y
+                      <img src="/logo.svg" alt="" className="h-16 w-16" />
                     </div>
                   )}
 

@@ -46,10 +46,15 @@ after(async () => {
 });
 
 test('empty-schema migrations and a second run are repeatable', async () => {
-  assert.deepEqual(await migrate(pool), ['001_baseline.sql', '002_ending_continuations.sql']);
+  assert.deepEqual(await migrate(pool), [
+    '001_baseline.sql',
+    '002_ending_continuations.sql',
+    '003_story_covers.sql',
+    '004_turkish_titles.sql',
+  ]);
   assert.deepEqual(await migrate(pool), []);
   const { rows } = await pool.query('SELECT name FROM schema_migrations');
-  assert.equal(rows.length, 2);
+  assert.equal(rows.length, 4);
 });
 
 test('seed creates usable identities, all 13 endings, and a multi-author community tree', async () => {

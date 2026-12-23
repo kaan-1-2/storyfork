@@ -1,5 +1,6 @@
 import { AppError } from '../middleware/errors.js';
 import { withTransaction } from './database.js';
+import { coverUrlColumn } from './story-covers.js';
 import {
   availableOpening,
   availablePart,
@@ -10,6 +11,7 @@ import { partColumns, toPart } from './community-parts.js';
 
 const visibleStory = "s.status = 'published' AND s.hidden_at IS NULL";
 const storySummary = `s.id, s.title, s.description, s.genre, s.cover_key AS "coverKey",
+  ${coverUrlColumn('s')} AS "coverUrl",
   json_build_object('id',u.id,'displayName',u.display_name) AS author,
   s.published_at AS "publishedAt"`;
 

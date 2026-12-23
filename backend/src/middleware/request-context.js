@@ -18,3 +18,23 @@ export function rejectSafeMethodBodies(req, _res, next) {
   }
   next();
 }
+
+function containsNull(value) {
+  if (typeof value === 'string') return value.includes('\0');
+  if (value && typeof value === 'object') return Object.values(value).some(containsNull);
+  return false;
+}
+
+// PostgreSQL text cannot hold the NUL character, so no field of any feature may contain it.
+export function rejectNullCharacters(req, _res, next) {
+  if (/%00/.test(req.originalUrl) || containsNull(req.body)) {
+    return next(
+      new AppError(
+        400,
+        'VALIDATION_ERROR',
+        'The request contains a character that is not allowed.',
+      ),
+    );
+  }
+  next();
+}

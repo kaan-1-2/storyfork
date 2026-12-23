@@ -1,3 +1,4 @@
+import { titleMatches } from './title-search.js';
 import { withTransaction } from './database.js';
 import { lockOpening, lockPart } from './community-availability.js';
 import { AppError } from '../middleware/errors.js';
@@ -43,7 +44,7 @@ export function createModerationRepository(pool) {
 
     if (q) {
       params.push(q);
-      conditions.push(`strpos(lower(x.title), lower($${params.length})) > 0`);
+      conditions.push(titleMatches('x', `$${params.length}`, source.table !== 'community_parts'));
     }
 
     const where = conditions.join(' AND ');

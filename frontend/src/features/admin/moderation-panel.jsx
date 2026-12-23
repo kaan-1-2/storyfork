@@ -93,7 +93,7 @@ function SearchForm({ initial, onSearch }) {
 }
 
 function ModerationRow({ item, typeLabel, disabled, onHide, onUnhide }) {
-  const { t } = useI18n();
+  const { t, tc } = useI18n();
   const hidden = item.status === 'hidden';
   const hiddenDate = formatDate(item.hiddenAt);
 
@@ -109,7 +109,7 @@ function ModerationRow({ item, typeLabel, disabled, onHide, onUnhide }) {
             </span>
           </div>
 
-          <h3 className="mt-2 break-words font-serif text-xl text-ink">{item.title}</h3>
+          <h3 className="mt-2 break-words font-serif text-xl text-ink">{tc(item.title)}</h3>
 
           <p className="mt-1 break-words text-sm text-muted">
             {t('By {author}', { author: item.author?.displayName || t('Unknown author') })}
@@ -117,7 +117,7 @@ function ModerationRow({ item, typeLabel, disabled, onHide, onUnhide }) {
               <>
                 {' '}
                 <span aria-hidden="true">{'\u00b7'}</span> {t('in')}{' '}
-                <span className="font-medium text-ink">{item.communityStory.title}</span>
+                <span className="font-medium text-ink">{tc(item.communityStory.title)}</span>
               </>
             )}
           </p>
@@ -135,7 +135,7 @@ function ModerationRow({ item, typeLabel, disabled, onHide, onUnhide }) {
             variant="secondary"
             disabled={disabled}
             onClick={() => onUnhide(item)}
-            aria-label={t('Unhide {title}', { title: item.title })}
+            aria-label={`${t('Unhide')}: ${tc(item.title)}`}
           >
             {t('Unhide')}
           </Button>
@@ -144,7 +144,7 @@ function ModerationRow({ item, typeLabel, disabled, onHide, onUnhide }) {
             variant="danger"
             disabled={disabled}
             onClick={() => onHide(item)}
-            aria-label={t('Hide {title}', { title: item.title })}
+            aria-label={`${t('Hide')}: ${tc(item.title)}`}
           >
             {t('Hide')}
           </Button>
@@ -155,7 +155,7 @@ function ModerationRow({ item, typeLabel, disabled, onHide, onUnhide }) {
 }
 
 export function ModerationPanel() {
-  const { t, locale } = useI18n();
+  const { t, tc, locale } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [hideTarget, setHideTarget] = useState(null);
@@ -273,7 +273,7 @@ export function ModerationPanel() {
     try {
       await adminApi.setHidden(item.resourceType, item.id, { hidden: true, reason });
       setHideTarget(null);
-      setSuccessMessage(t('"{title}" is now hidden.', { title: item.title }));
+      setSuccessMessage(t('"{title}" is now hidden.', { title: tc(item.title) }));
       itemsQuery.retry();
     } catch (error) {
       setDialogError(error.message || 'The content could not be hidden. Try again.');
@@ -293,7 +293,7 @@ export function ModerationPanel() {
 
     try {
       await adminApi.setHidden(item.resourceType, item.id, { hidden: false });
-      setSuccessMessage(t('"{title}" is visible again.', { title: item.title }));
+      setSuccessMessage(t('"{title}" is visible again.', { title: tc(item.title) }));
     } catch (error) {
       setActionError(error.message || 'The content could not be unhidden. Try again.');
     } finally {

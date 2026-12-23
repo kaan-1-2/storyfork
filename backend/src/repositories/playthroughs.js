@@ -267,6 +267,71 @@ export function createPlaythroughRepository(pool) {
     });
   }
 
+  // Everything the fate map is drawn from: the graph, the reader's own choices, and how many
+  // readers last took each path. What the reader may see of it is decided in the service.
+  async function readMap(userId, playthroughId) {
+    return withTransaction(pool, async (client) => {
+      const run = await getOwnedRun(client, userId, playthroughId);
+      const story = await lockAvailableStory(client, run.story_id);
+
+      const chapters = await client.query(
+        `
+        SELECT id, title, is_ending AS "isEnding"
+        FROM chapters
+        WHERE story_id = $1
+        ORDER BY id ASC
+        `,
+        [run.story_id],
+      );
+
+      const choices = await client.query(
+        `
+        SELECT id, chapter_id AS "from", target_chapter_id AS "to", label
+        FROM choices
+        WHERE story_id = $1
+        ORDER BY chapter_id ASC, position ASC
+        `,
+        [run.story_id],
+      );
+
+      const taken = await client.query(
+        `
+        SELECT pc.choice_id AS "choiceId", bool_or(p.id = $3) AS "inThisRun"
+        FROM playthrough_choices pc
+        JOIN playthroughs p ON p.id = pc.playthrough_id
+        WHERE p.user_id = $1 AND p.story_id = $2
+        GROUP BY pc.choice_id
+        `,
+        [userId, run.story_id, run.id],
+      );
+
+      const readers = await client.query(
+        `
+        SELECT latest.choice_id AS "choiceId", COUNT(*)::int AS readers
+        FROM (
+          SELECT DISTINCT ON (p.user_id, c.chapter_id) pc.choice_id
+          FROM playthrough_choices pc
+          JOIN playthroughs p ON p.id = pc.playthrough_id
+          JOIN choices c ON c.id = pc.choice_id
+          WHERE p.story_id = $1
+          ORDER BY p.user_id, c.chapter_id, pc.selected_at DESC, pc.playthrough_id
+        ) latest
+        GROUP BY latest.choice_id
+        `,
+        [run.story_id],
+      );
+
+      return {
+        startChapterId: story.start_chapter_id,
+        currentChapterId: run.current_chapter_id,
+        chapters: chapters.rows,
+        choices: choices.rows,
+        taken: taken.rows,
+        readers: readers.rows,
+      };
+    });
+  }
+
   async function choose(userId, playthroughId, { choiceId, expectedStep, clientRequestId }) {
     return withTransaction(pool, async (client) => {
       const existing = await getOwnedRun(client, userId, playthroughId);
@@ -364,5 +429,5 @@ export function createPlaythroughRepository(pool) {
     });
   }
 
-  return { start, get, choose };
+  return { start, get, readMap, choose };
 }

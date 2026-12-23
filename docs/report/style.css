@@ -1,0 +1,142 @@
+@page {
+  size: A4;
+  margin: 19mm 18mm 18mm;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color: #221c2b;
+  font:
+    10.4pt/1.52 'Helvetica Neue',
+    Arial,
+    sans-serif;
+}
+h1,
+h2,
+h3 {
+  font-family: Georgia, serif;
+  line-height: 1.2;
+  break-after: avoid;
+}
+h2 {
+  margin: 24pt 0 10pt;
+  padding-top: 5pt;
+  border-top: 2.5pt solid #d99a45;
+  font-size: 20pt;
+}
+h3 {
+  margin: 16pt 0 5pt;
+  color: #57346f;
+  font-size: 13pt;
+}
+p,
+ul,
+ol {
+  margin: 0 0 8pt;
+}
+li {
+  margin-bottom: 3pt;
+}
+a {
+  color: #57346f;
+}
+code,
+pre {
+  font:
+    8.4pt/1.45 Menlo,
+    monospace;
+}
+code {
+  background: #f3eef7;
+  border-radius: 3px;
+  padding: 0 3px;
+}
+pre {
+  margin: 4pt 0 10pt;
+  padding: 8pt 10pt;
+  border-left: 3pt solid #d99a45;
+  background: #f7f3fa;
+  white-space: pre-wrap;
+  break-inside: avoid;
+}
+table {
+  width: 100%;
+  margin: 5pt 0 11pt;
+  border-collapse: collapse;
+  font-size: 9pt;
+  line-height: 1.38;
+}
+th {
+  background: #2b1c3b;
+  color: #fff;
+  text-align: left;
+}
+th,
+td {
+  padding: 4pt 6pt;
+  border-bottom: 0.6pt solid #d8cfe0;
+  vertical-align: top;
+}
+tr,
+figure {
+  break-inside: avoid;
+}
+figure {
+  margin: 8pt 0 12pt;
+}
+figure img,
+figure svg {
+  display: block;
+  width: 100%;
+  border-radius: 5px;
+}
+figcaption {
+  margin-top: 4pt;
+  color: #665b70;
+  font-size: 8.6pt;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10pt;
+}
+.todo {
+  background: #ffe9a8;
+  padding: 0 3px;
+}
+.pair img {
+  aspect-ratio: 16 / 8.4;
+  object-fit: cover;
+  object-position: top;
+}
+.pair figure {
+  margin: 0;
+}
+.cover {
+  break-after: page;
+  display: flex;
+  min-height: 250mm;
+  flex-direction: column;
+  justify-content: center;
+}
+.cover img {
+  width: 34mm;
+}
+.cover h1 {
+  margin: 12mm 0 3mm;
+  font-size: 40pt;
+}
+.cover .lead {
+  max-width: 130mm;
+  font:
+    15pt/1.45 Georgia,
+    serif;
+}
+.cover table {
+  margin-top: 16mm;
+}
+svg text {
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+}

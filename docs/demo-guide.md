@@ -90,9 +90,9 @@ npm run db:seed:demo
 npm run dev
 ```
 
-Open `http://127.0.0.1:5173`. Vite runs on port 5173 and proxies `/api` to the backend on port 3000 (or your PORT setting). The Connection page calls GET `/api/v1/health` and `/api/v1/catalogue`; a real database failure returns 503. Stop both dev processes with Ctrl+C. Root environment loading is independent of the current workspace directory.
+Open `http://127.0.0.1:5173`. Vite runs on port 5173 and proxies `/api` to the backend on port 3000 (or your PORT setting). The unlisted `/status` page calls GET `/api/v1/health` and `/api/v1/catalogue`; a real database failure returns 503. Stop both dev processes with Ctrl+C. Root environment loading is independent of the current workspace directory.
 
-`db:migrate` applies ordered SQL files, records checksums, and reports already-applied migrations without duplicating tables. `db:seed:demo` inserts stable fixtures transactionally and prints only account emails, content names, and IDs. Repeated seeding brings the text, covers, and choices of the three bundled branching stories up to date; it does not overwrite passwords or any other content, or restore deleted fixtures. Do not change the initial demo account identities after seeding; a conflicting email/role aborts the transaction.
+`db:migrate` applies ordered SQL files, records checksums, and reports already-applied migrations without duplicating tables. `db:seed:demo` inserts stable fixtures transactionally and prints only account emails, content names, and IDs. Repeated seeding brings the text, covers, and choices of the five bundled branching stories up to date; it does not overwrite passwords or any other content, or restore deleted fixtures. Do not change the initial demo account identities after seeding; a conflicting email/role aborts the transaction.
 
 ## Validation commands
 
@@ -151,26 +151,33 @@ Server startup deliberately fails when the build or required configuration is mi
 ## Demo fixtures
 
 - One admin, member A, and member B.
-- A published branching story with two endings and a separate editable draft.
-- Two published community openings; one contains a sibling branch, two authors, and an ending.
+- Five published branching stories with 5 to 13 endings each, and a separate editable draft.
+- Five published community openings; one contains a sibling branch, two authors, and an ending.
 - Seed summary lists stable record IDs/names and account emails, without passwords.
 
 The seed can run repeatedly without duplicating accounts/content. It must not erase user-created work. Any reset command is separate, clearly labeled, and limited to a disposable local/test database.
 
-## Planned full demonstration sequence (SF-10 and SF-11)
+## Fifteen-minute demonstration
 
-1. Open the home page and explain the two experiences.
-2. As member A, create/edit a short branching draft, add choices and endings, show an invalid publication message, correct it, then publish.
-3. As member B in a separate browser session, discover the story, start reading, choose a path, reload to show saved progress, reach an ending, and restart for another outcome.
-4. As member A, show author statistics matching the completed runs.
-5. Read an official community opening; as member A add a continuation.
-6. As member B, continue A's part, then return to the opening and add an alternative branch. Reload and show both contributions and author attribution.
-7. Demonstrate a locked parent edit, an ending, and a deleted/hidden placeholder with readable descendants using prepared fixtures.
-8. Save a branching favorite and community bookmark; reopen them in the library. Show another account has separate personal data.
-9. As admin, create/manage an opening and hide/unhide a demonstration contribution. Show an ordinary member cannot access admin actions.
-10. Repeat the core reading/contribution actions on the deployed URL and show one narrow-screen layout.
+Replace the letters with names. Everybody speaks once and answers questions about their own part.
 
-Use two browser profiles/incognito contexts so switching accounts does not accidentally reuse the same session. Never publish demo passwords in screenshots or presentation files.
+| Minutes | Speaker | What to show                                                                                                        |
+| ------- | ------- | ------------------------------------------------------------------------------------------------------------------- |
+| 0–1     | A       | The problem and the home page: read a branching story, or write one together                                        |
+| 1–4     | A       | The reader: enter "The Bell at Dusk", three choices, one playable moment, the fate map, switch the language         |
+| 4–7     | B       | My stories: a prepared draft with one deliberate mistake; preview, validate, correct, publish; show the photo cover |
+| 7–8     | B       | A second member reads that story to an ending; the author's statistics change                                       |
+| 8–10    | C       | Write together: a member adds a part, another member continues it, and the first part locks                         |
+| 10–11   | C       | Administrator: hide the part with a reason, then show it again; a member is refused at `/admin`                     |
+| 11–13   | D       | Architecture, database, one transaction explained, tests                                                            |
+| 13–15   | All     | Questions                                                                                                           |
+
+Before the demonstration:
+
+- Open the public address ten minutes early. The free server sleeps, and its first answer is slow.
+- Sign in the three accounts in three browser profiles, and prepare the draft with chapters of at least 80 characters.
+- Turn the choice timer off ("Timer: on" in the reader), so that nobody has to hurry while speaking. Test the sound of the room.
+- Keep a screen recording as a fallback, and say so if you use it. Never show passwords.
 
 ## Deployment requirements (SF-11)
 

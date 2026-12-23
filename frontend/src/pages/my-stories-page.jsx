@@ -19,6 +19,7 @@ import {
   EmptyState,
   ErrorState,
 } from '../components/ui.jsx';
+import { coverOf } from '../components/story-cover.js';
 import { useI18n } from '../i18n/i18n-context.js';
 import { getLocale } from '../i18n/translate.js';
 
@@ -53,10 +54,10 @@ function formatDate(value) {
 }
 
 function AuthorStoryCard({ story, genres, covers, onDelete, onEdit }) {
-  const { t } = useI18n();
+  const { t, tc } = useI18n();
   const genre = genres.find((item) => item.key === story.genre);
 
-  const cover = covers.find((item) => item.key === story.coverKey);
+  const cover = coverOf(story, covers);
 
   const updatedDate = formatDate(story.updatedAt);
   const published = story.status === 'published';
@@ -68,7 +69,7 @@ function AuthorStoryCard({ story, genres, covers, onDelete, onEdit }) {
         <div className="w-full shrink-0 overflow-hidden rounded-xl bg-lilac sm:w-32">
           {cover ? (
             <img
-              src={cover.url}
+              src={cover}
               alt=""
               loading="lazy"
               decoding="async"
@@ -79,7 +80,7 @@ function AuthorStoryCard({ story, genres, covers, onDelete, onEdit }) {
               className="flex aspect-[4/5] max-h-64 flex-col items-center justify-center gap-2 text-plum"
               aria-hidden="true"
             >
-              <span className="font-serif text-5xl">Y</span>
+              <img src="/logo.svg" alt="" className="h-16 w-16" />
 
               <span className="text-xs font-semibold uppercase tracking-widest">StoryFork</span>
             </div>
@@ -90,7 +91,7 @@ function AuthorStoryCard({ story, genres, covers, onDelete, onEdit }) {
           <StatusBadge status={story.status} />
 
           <h2 className="mt-3 break-words font-serif text-2xl text-ink sm:text-3xl">
-            {story.title}
+            {tc(story.title)}
           </h2>
 
           <div className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted">
@@ -105,7 +106,7 @@ function AuthorStoryCard({ story, genres, covers, onDelete, onEdit }) {
           </div>
 
           <p className="mt-4 line-clamp-3 break-words leading-relaxed text-muted">
-            {story.description}
+            {tc(story.description)}
           </p>
 
           {published && (
@@ -124,7 +125,7 @@ function AuthorStoryCard({ story, genres, covers, onDelete, onEdit }) {
         <Button
           variant="secondary"
           onClick={() => onEdit(story)}
-          aria-label={t('Edit details of {title}', { title: story.title })}
+          aria-label={`${t('Edit details')}: ${tc(story.title)}`}
         >
           {t('Edit details')}
         </Button>
@@ -139,7 +140,7 @@ function AuthorStoryCard({ story, genres, covers, onDelete, onEdit }) {
           <Button
             variant="danger"
             onClick={() => onDelete(story)}
-            aria-label={t('Delete {title}', { title: story.title })}
+            aria-label={`${t('Delete story')}: ${tc(story.title)}`}
           >
             {t('Delete story')}
           </Button>
@@ -151,7 +152,7 @@ function AuthorStoryCard({ story, genres, covers, onDelete, onEdit }) {
 }
 
 export function MyStoriesPage() {
-  const { t } = useI18n();
+  const { t, tc } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [formMode, setFormMode] = useState(null);
@@ -328,7 +329,7 @@ export function MyStoriesPage() {
 
       setSelectedStory(null);
 
-      setSuccessMessage(t('"{title}" was deleted successfully.', { title: story.title }));
+      setSuccessMessage(t('"{title}" was deleted successfully.', { title: tc(story.title) }));
 
       storiesQuery.retry();
     } catch (requestError) {

@@ -15,11 +15,14 @@ import { CinematicScene } from '../components/scenes/cinematic-scene.jsx';
 import { pickScene } from '../components/scenes/scene-picker.js';
 import { LanguageSwitcher } from '../i18n/i18n.jsx';
 import { ChapterPlayer } from '../features/reader/chapter-player.jsx';
+import { FateMap } from '../features/reader/fate-map.jsx';
+import { languageOf, lookFor, momentFor, paceFor } from '../features/reader/director.js';
 import { challengeFor, isGameStory } from '../features/reader/challenges.js';
 import { decisionTime, MAX_CANDLES, rankFor } from '../features/reader/run-state.js';
 import { useFoundEndings, useRunState } from '../features/reader/use-run-state.js';
 import { useAuth } from '../features/auth/auth-context.js';
 import { storiesApi } from '../api/stories.js';
+import { memoryFor } from '../features/reader/memories.js';
 import { transitionFor } from '../features/reader/transitions.js';
 import { useSoundscape } from '../features/reader/use-soundscape.js';
 import { useI18n } from '../i18n/i18n-context.js';
@@ -83,7 +86,7 @@ function ReaderContent({ playthroughId }) {
   const [unavailable, setUnavailable] = useState(false);
   const [retryAction, setRetryAction] = useState(null);
   const [travel, setTravel] = useState(null);
-  const [arrival, setArrival] = useState('fade');
+  const [mapOpen, setMapOpen] = useState(false);
   const { isFullscreen, toggleFullscreen, fullscreenSupported } = useFullscreen();
   const [timerOn, setTimerOn] = useState(() => localStorage.getItem(TIMER_KEY) !== 'off');
 
@@ -103,13 +106,41 @@ function ReaderContent({ playthroughId }) {
     : null;
 
   const tension = run ? Math.min(run.step / FULL_TENSION_STEP, 1) : 0;
-  const { soundOn, soundSupported, toggleSound, playChoice, playCollect, playScare, setSuspense } =
-    useSoundscape({
-      scene,
-      chapterId: run?.currentChapter?.id,
-      tension,
-      completed: run?.status === 'completed',
-    });
+  const {
+    soundOn,
+    soundSupported,
+    toggleSound,
+    playChoice,
+    playCollect,
+    playScare,
+    setSuspense,
+    setMood,
+  } = useSoundscape({
+    scene,
+    chapterId: run?.currentChapter?.id,
+    tension,
+    completed: run?.status === 'completed',
+  });
+
+  // Light, weather and air of this chapter, then what happens in it sentence by sentence.
+  const currentChapter = run?.currentChapter;
+  const look = useMemo(
+    () => (currentChapter ? lookFor({ ...currentChapter, scene }) : null),
+    [currentChapter, scene],
+  );
+  // A member's story may be written in another language than the interface.
+  const spoken = languageOf(tc(currentChapter?.body));
+  const [moment, setMoment] = useState(null);
+  const lastMoment = useRef(null);
+  const onCue = useCallback(
+    ({ text, position, count }) => {
+      const { kind } = momentFor(text, lastMoment.current, spoken);
+      lastMoment.current = kind;
+      setMoment({ kind });
+      setMood({ kind, pace: paceFor({ text, position, count, tension, language: spoken }) });
+    },
+    [setMood, spoken, tension],
+  );
 
   const { user } = useAuth();
   const { state: game, resolve, collect } = useRunState(playthroughId);
@@ -145,9 +176,32 @@ function ReaderContent({ playthroughId }) {
     [chapterId, resolve],
   );
 
+  // Hesitating too long costs a candle, once per chapter.
+  const onTimeUp = useCallback(() => {
+    playScare();
+    if (playable) resolve(`${chapterId}:time`, 'lost');
+  }, [chapterId, playScare, playable, resolve]);
+
   const foundEndings = useFoundEndings(user?.id, storyId, finished ? chapterId : null);
   const loadStory = useCallback((signal) => storiesApi.getStory(storyId, { signal }), [storyId]);
   const storyQuery = useApiQuery(loadStory, { enabled: finished });
+
+  // The map grows with every choice. The journey does not depend on it, so a failed request
+  // only hides the extras.
+  const mapStep = run?.step;
+  const loadMap = useCallback(
+    (signal) => {
+      void mapStep;
+      return playthroughsApi.getMap(playthroughId, { signal });
+    },
+    [mapStep, playthroughId],
+  );
+  const mapQuery = useApiQuery(loadMap, { enabled: mapStep !== undefined });
+  const mapDialog = useRef(null);
+  useEffect(() => {
+    if (mapOpen) mapDialog.current?.showModal();
+    else mapDialog.current?.close();
+  }, [mapOpen]);
 
   // The reader takes over the whole window, so the page behind it must not scroll.
   const immersive = Boolean(run);
@@ -213,7 +267,6 @@ function ReaderContent({ playthroughId }) {
 
         pendingRequest.current = null;
         setRetryAction(null);
-        setArrival(direction);
         setTravel(null);
         setUpdatedRun(nextRun);
 
@@ -303,15 +356,26 @@ function ReaderContent({ playthroughId }) {
   const storyPath = `/stories/${encodeURIComponent(run.storyId)}`;
   const locked = pending || Boolean(retryAction) || Boolean(travel);
 
-  const stageMotion = travel ? `travel-${travel.direction}` : `arrive-${arrival}`;
+  const lastShare = mapQuery.data?.edges.find(
+    (edge) => edge.id === history.at(-1)?.choiceId,
+  )?.share;
 
   return (
     <div className="immersive" data-scene={scene} style={{ '--tension': completed ? 0 : tension }}>
-      <div key={chapter.id} className={`immersive-stage ${stageMotion}`}>
-        <CinematicScene scene={scene} tension={completed ? 0 : tension} />
+      <div className="immersive-stage">
+        <CinematicScene
+          scene={scene}
+          seed={chapter.id}
+          look={look}
+          moment={moment}
+          tension={completed ? 0 : tension}
+          travel={travel?.direction}
+        />
       </div>
       <div className="immersive-shade" aria-hidden="true" />
       <div className="immersive-dread" aria-hidden="true" />
+      <div className="cine-letterbox cine-letterbox-top" aria-hidden="true" />
+      <div className="cine-letterbox cine-letterbox-bottom" aria-hidden="true" />
 
       {scared && <div className="immersive-scare" aria-hidden="true" />}
 
@@ -356,7 +420,7 @@ function ReaderContent({ playthroughId }) {
 
             <details className="immersive-history">
               <summary className="immersive-pill cursor-pointer">
-                {t('{count} choices made', { count: history.length })}
+                {t('Choices made: {count}', { count: history.length })}
               </summary>
               <div className="immersive-popover">
                 <p className="font-serif text-lg font-semibold">{t('Choice history')}</p>
@@ -383,6 +447,18 @@ function ReaderContent({ playthroughId }) {
                 )}
               </div>
             </details>
+
+            {mapQuery.data && (
+              <button
+                type="button"
+                className="immersive-pill"
+                disabled={locked}
+                onClick={() => setMapOpen(true)}
+              >
+                <span aria-hidden="true">✧</span>
+                <span className="max-sm:sr-only">&nbsp;{t('Fate map')}</span>
+              </button>
+            )}
 
             {!completed && (
               <button
@@ -442,10 +518,21 @@ function ReaderContent({ playthroughId }) {
           </div>
         </header>
 
+        {typeof lastShare === 'number' && !travel && (
+          <p key={chapter.id} className="share-note" role="status">
+            {t('{percent}% of readers chose this path.', { percent: lastShare })}
+          </p>
+        )}
+
         <ChapterPlayer
           key={chapter.id}
           title={tc(chapter.title)}
           transition={transitionFor(history.at(-1)?.choiceId, language)}
+          memory={memoryFor(
+            chapter.id,
+            history.map((entry) => entry.choiceId),
+            language,
+          )}
           body={tc(chapter.body)}
           eyebrow={
             completed
@@ -457,10 +544,12 @@ function ReaderContent({ playthroughId }) {
           locked={locked}
           travel={travel}
           timerOn={timerOn}
-          paused={confirmOpen || pending || Boolean(retryAction)}
+          paused={confirmOpen || mapOpen || pending || Boolean(retryAction)}
           headingRef={chapterHeading}
           onChoose={choose}
           onSuspense={setSuspense}
+          onTimeUp={onTimeUp}
+          onCue={onCue}
           challenge={challenge}
           onChallengeResult={onChallengeResult}
           onChallengeResolve={onChallengeResolve}
@@ -531,6 +620,8 @@ function ReaderContent({ playthroughId }) {
               </dl>
               {playable && <p className="font-serif text-xl text-[#f3d9a4]">{t(rankFor(game))}</p>}
 
+              {mapQuery.data && <FateMap map={mapQuery.data} />}
+
               {run.continuation && (
                 <div className="rounded-2xl border border-amber/50 bg-white/5 p-5 text-left">
                   <p className="eyebrow">{t('This ending is only a beginning')}</p>
@@ -562,6 +653,26 @@ function ReaderContent({ playthroughId }) {
           }
         />
       </div>
+
+      <dialog
+        ref={mapDialog}
+        className="fate-dialog"
+        aria-label={t('Fate map')}
+        onClose={() => setMapOpen(false)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) setMapOpen(false);
+        }}
+      >
+        <div className="fate-dialog-body">
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="font-serif text-2xl font-bold">{t('Fate map')}</h2>
+            <button type="button" className="immersive-pill" onClick={() => setMapOpen(false)}>
+              {t('Back to the scene')}
+            </button>
+          </div>
+          {mapOpen && mapQuery.data && <FateMap map={mapQuery.data} />}
+        </div>
+      </dialog>
 
       <ConfirmDialog
         open={confirmOpen}

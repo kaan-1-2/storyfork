@@ -5,7 +5,9 @@ import { bundledStories } from '../../database/seeds/stories.js';
 import { covers, isGenre } from '../../backend/src/catalogue.js';
 import { validateGraph } from '../../backend/src/services/graph-validation.js';
 import { transitionFor } from '../../frontend/src/features/reader/transitions.js';
-import { translateContent } from '../../frontend/src/i18n/translate.js';
+import { loadContent, translateContent } from '../../frontend/src/i18n/translate.js';
+
+await loadContent('tr');
 
 const MINIMUM_CHOICES = 15;
 

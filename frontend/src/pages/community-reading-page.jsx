@@ -193,7 +193,7 @@ function CommunityReadingContent({ storyId, partId, renderBookmarkAction }) {
             data && (
               <>
                 <header className="mb-6">
-                  <figure key={scene} className="scene scene-live">
+                  <figure className="scene scene-live">
                     <CinematicScene scene={scene} tension={0.4} />
                     <figcaption className="scene-caption">
                       <p className="eyebrow">{t('Stories we write together')}</p>

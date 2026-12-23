@@ -1,4 +1,5 @@
 ﻿import { withTransaction } from './database.js';
+import { coverUrlColumn } from './story-covers.js';
 import { AppError } from '../middleware/errors.js';
 import { validateGraph } from '../services/graph-validation.js';
 
@@ -8,6 +9,7 @@ const columns = `
   description,
   genre,
   cover_key AS "coverKey",
+  ${coverUrlColumn('stories')} AS "coverUrl",
   status,
   start_chapter_id AS "startChapterId",
   created_at AS "createdAt",

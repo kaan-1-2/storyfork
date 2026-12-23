@@ -1,11 +1,16 @@
+import { focusFirstError } from './focus-first-error.js';
 import { useRef, useState } from 'react';
 
 import { storiesApi } from '../api/stories.js';
+import { preparePicture } from './picture.js';
 import { useUnsavedChanges } from '../hooks/use-unsaved-changes.js';
 import { TextField, TextAreaField, SelectField } from './forms.jsx';
 import { Alert, Button, Card } from './ui.jsx';
 import { ConfirmDialog } from './confirm-dialog.jsx';
 import { useI18n } from '../i18n/i18n-context.js';
+
+// The choice of the author's own picture among the catalogue covers.
+const OWN_PICTURE = 'own-picture';
 
 export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, onCancel }) {
   const { t } = useI18n();
@@ -14,7 +19,13 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
   const [title, setTitle] = useState(story?.title ?? '');
   const [description, setDescription] = useState(story?.description ?? '');
   const [genre, setGenre] = useState(story?.genre ?? '');
-  const [coverKey, setCoverKey] = useState(story?.coverKey ?? '');
+  const savedCover = story?.coverUrl ? OWN_PICTURE : (story?.coverKey ?? '');
+  const [coverKey, setCoverKey] = useState(savedCover);
+  const [picture, setPicture] = useState(null);
+  const [preparing, setPreparing] = useState(false);
+  // When only the upload of a new story fails, saving again must not create it twice.
+  const createdStory = useRef(null);
+  const ownPicture = picture?.preview ?? story?.coverUrl ?? null;
 
   const [errors, setErrors] = useState({});
   const [requestError, setRequestError] = useState('');
@@ -28,7 +39,8 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
     title !== (story?.title ?? '') ||
     description !== (story?.description ?? '') ||
     genre !== (story?.genre ?? '') ||
-    coverKey !== (story?.coverKey ?? '');
+    coverKey !== savedCover ||
+    picture !== null;
 
   const navigation = useUnsavedChanges(isDirty, pending);
 
@@ -50,11 +62,30 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
       nextErrors.genre = 'Please select a valid genre.';
     }
 
-    if (coverKey && !covers.some((item) => item.key === coverKey)) {
+    if (coverKey === OWN_PICTURE) {
+      if (!ownPicture) nextErrors.coverKey = 'Please choose a photo first.';
+    } else if (coverKey && !covers.some((item) => item.key === coverKey)) {
       nextErrors.coverKey = 'Please select a valid cover.';
     }
 
     return nextErrors;
+  }
+
+  async function choosePicture(event) {
+    const [file] = event.target.files;
+    event.target.value = '';
+    if (!file) return;
+
+    setPreparing(true);
+    setErrors((current) => ({ ...current, coverKey: undefined }));
+    try {
+      setPicture(await preparePicture(file));
+      setCoverKey(OWN_PICTURE);
+    } catch (error) {
+      setErrors((current) => ({ ...current, coverKey: error.message }));
+    } finally {
+      setPreparing(false);
+    }
   }
 
   function handleCancel() {
@@ -106,6 +137,7 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
     const validationErrors = validate();
 
     setErrors(validationErrors);
+    focusFirstError(event.currentTarget);
     setRequestError('');
 
     if (Object.keys(validationErrors).length > 0) {
@@ -116,7 +148,7 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
       title: title.trim(),
       description: description.trim(),
       genre,
-      coverKey: coverKey || null,
+      coverKey: coverKey === OWN_PICTURE ? null : coverKey || null,
     };
 
     savingLock.current = true;
@@ -125,9 +157,17 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
     let savedStory;
 
     try {
-      savedStory = editing
-        ? await storiesApi.updateStory(story.id, payload)
+      const existing = story ?? createdStory.current;
+      savedStory = existing
+        ? await storiesApi.updateStory(existing.id, payload)
         : await storiesApi.createStory(payload);
+      createdStory.current = savedStory;
+
+      if (coverKey === OWN_PICTURE && picture) {
+        await storiesApi.uploadCover(savedStory.id, picture.blob);
+      } else if (coverKey !== OWN_PICTURE && savedStory.coverUrl) {
+        await storiesApi.removeCover(savedStory.id);
+      }
     } catch (error) {
       setRequestError(error.message || 'Your story could not be saved.');
       return;
@@ -226,8 +266,57 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
           <legend className="font-semibold text-ink">{t('Choose a cover')}</legend>
 
           <p className="mt-2 text-sm text-muted">
-            {t('Optional. Select a cover from the StoryFork catalogue.')}
+            {t('Optional. Upload your own photo or select a cover from the StoryFork catalogue.')}
           </p>
+
+          <div className="mt-4 flex flex-wrap items-center gap-4 rounded-xl border border-dashed border-control bg-lilac/50 p-4">
+            {ownPicture && (
+              <label
+                className={`relative w-28 cursor-pointer rounded-xl border-2 p-1.5 focus-within:ring-2 focus-within:ring-plum ${
+                  coverKey === OWN_PICTURE ? 'border-plum bg-lilac' : 'border-line bg-surface'
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="coverKey"
+                  value={OWN_PICTURE}
+                  checked={coverKey === OWN_PICTURE}
+                  onChange={() => setCoverKey(OWN_PICTURE)}
+                  className="absolute right-3 top-3 h-5 w-5 accent-plum"
+                />
+                <img
+                  src={ownPicture}
+                  alt=""
+                  className="aspect-[4/5] w-full rounded-lg object-cover"
+                />
+                <span className="mt-1 block text-center text-sm font-medium text-ink">
+                  {t('Your photo')}
+                </span>
+              </label>
+            )}
+
+            <div className="min-w-0 flex-1 basis-60">
+              <label className="button button-secondary cursor-pointer focus-within:ring-2 focus-within:ring-plum">
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={choosePicture}
+                  disabled={preparing}
+                />
+                {preparing
+                  ? t('Preparing your photo...')
+                  : ownPicture
+                    ? t('Choose another photo')
+                    : t('Upload your own photo')}
+              </label>
+              <p className="mt-2 text-sm text-muted">
+                {t(
+                  'Your main character, a place, a drawing: anything that is yours to share. Readers will see it when you publish.',
+                )}
+              </p>
+            </div>
+          </div>
 
           <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
             {[
@@ -262,9 +351,9 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
                 ) : (
                   <div
                     aria-hidden="true"
-                    className="flex aspect-[4/5] items-center justify-center rounded-lg bg-lilac font-serif text-6xl text-plum"
+                    className="flex aspect-[4/5] items-center justify-center rounded-lg bg-lilac"
                   >
-                    Y
+                    <img src="/logo.svg" alt="" className="h-16 w-16" />
                   </div>
                 )}
 
@@ -287,7 +376,7 @@ export function StoryMetadataForm({ story, genres = [], covers = [], onSaved, on
             {t('Cancel')}
           </Button>
 
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" disabled={pending || preparing}>
             {pending ? t('Saving...') : editing ? t('Save changes') : t('Create story')}
           </Button>
         </div>

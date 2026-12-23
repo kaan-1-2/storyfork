@@ -942,6 +942,438 @@ const TRANSITIONS = {
     '"Take my eyes, then," you say to the dark. "Only bring her through." And you raise the light to your face.',
     '“Benim gözlerimi al o zaman,” diyorsun karanlığa. “Yeter ki onu oradan geçir.” Ve ışığı yüzüne kaldırıyorsun.',
   ],
+  '40000000-0000-4000-8005-000000000001': [
+    'You follow the smell of it along the wall. There is nobody. But somebody has been standing here, for a long time, with something sharp.',
+    'Kokuyu duvar boyunca izliyorsun. Kimse yok. Ama biri burada durmuş, uzun süre, elinde sivri bir şeyle.',
+  ],
+  '40000000-0000-4000-8005-000000000002': [
+    '"Nine," you say, and your voice cracks like old varnish. "Who else is up?" For the first time since you have known it, the ship lets a silence go by.',
+    '“Dokuz,” diyorsun, sesin eski cila gibi çatlıyor. “Benden başka kim uyanık?” Gemi, onu tanıdığından beri ilk kez, araya bir sessizlik koyuyor.',
+  ],
+  '40000000-0000-4000-8005-000000000003': [
+    'If it was not you who drank that coffee, there is an empty bed somewhere. You take the lamp and go down.',
+    'O kahveyi içen sen değilsen bir yerde boş bir yatak var demektir. Lambayı alıp aşağı iniyorsun.',
+  ],
+  '40000000-0000-4000-8005-000000000004': [
+    'Whatever you did fourteen times, you will have written it down. You are that kind of person. You have always been that kind of person.',
+    'On dört kez ne yaptıysan yazmışsındır. Sen öyle birisin. Hep öyle biri oldun.',
+  ],
+  '40000000-0000-4000-8005-000000000005': [
+    'A ship that cannot lie can still be wrong. You want to see two thousand faces with your own eyes.',
+    'Yalan söyleyemeyen bir gemi yine de yanılabilir. İki bin yüzü kendi gözünle görmek istiyorsun.',
+  ],
+  '40000000-0000-4000-8005-000000000006': [
+    '"I may refuse that one as well," says Nine. "But the book is in your drawer, and I have no hands."',
+    '“Bunu da reddedebilirim,” diyor Dokuz. “Ama defter çekmecenizde ve benim ellerim yok.”',
+  ],
+  '40000000-0000-4000-8005-000000000007': [
+    'The metal is so cold that it burns. You hold your breath, the way you must have held it fourteen times before.',
+    'Metal öyle soğuk ki yakıyor. Daha önce on dört kez yaptığın gibi nefesini tutuyorsun.',
+  ],
+  '40000000-0000-4000-8005-000000000008': [
+    'You are not going to press your face to a wall in the dark. There are eyes on the hull. You climb to the bridge, quickly, without looking back.',
+    'Karanlıkta yüzünü bir duvara dayayacak değilsin. Gövdede kameralar var. Arkana bakmadan, hızla köprüye çıkıyorsun.',
+  ],
+  '40000000-0000-4000-8005-000000000009': [
+    'You count the last seconds under your breath. Fifty-eight. Fifty-nine.',
+    'Son saniyeleri fısıltıyla sayıyorsun. Elli sekiz. Elli dokuz.',
+  ],
+  '40000000-0000-4000-8005-000000000010': [
+    'You have clearly listened before, and it did you no good. This time you will use your eyes. You run for the bridge.',
+    'Daha önce dinlediğin belli, pek işe yaramamış. Bu kez gözlerini kullanacaksın. Köprüye koşuyorsun.',
+  ],
+  '40000000-0000-4000-8005-000000000011': [
+    'You take a wrench from the wall as you pass. You feel foolish. You do not put it back.',
+    'Geçerken duvardan bir İngiliz anahtarı alıyorsun. Kendini aptal gibi hissediyorsun. Yerine koymuyorsun.',
+  ],
+  '40000000-0000-4000-8005-000000000012': [
+    'It moves, and you move with it, wall by wall, until the air turns warm and smells of earth.',
+    'Ses ilerliyor, sen de onunla, duvar duvar; ta ki hava ısınıp toprak kokana kadar.',
+  ],
+  '40000000-0000-4000-8005-000000000013': [
+    'If you walked out there, you walked in something. You take the stairs down two at a time.',
+    'Oraya çıktıysan bir şey giyip çıktın. Merdivenleri ikişer ikişer iniyorsun.',
+  ],
+  '40000000-0000-4000-8005-000000000014': [
+    'Nine lights the way without being asked. You do not remember this turning, but your feet do.',
+    'Dokuz, sen istemeden yolu aydınlatıyor. Bu dönemeci sen hatırlamıyorsun ama ayakların hatırlıyor.',
+  ],
+  '40000000-0000-4000-8005-000000000015': [
+    'You sit down on the bench, because your knees have decided to.',
+    'Banka oturuyorsun, çünkü dizlerin öyle karar verdi.',
+  ],
+  '40000000-0000-4000-8005-000000000016': [
+    'Pencils are for writing. You turn out every pocket, and in the last one there is paper.',
+    'Kalem yazmak içindir. Bütün cepleri boşaltıyorsun, sonuncusundan kâğıt çıkıyor.',
+  ],
+  '40000000-0000-4000-8005-000000000017': [
+    'You turn the sound down low, as if it were rude to let the thing outside hear.',
+    'Sesini kısıyorsun, dışarıdakinin duyması ayıp olurmuş gibi.',
+  ],
+  '40000000-0000-4000-8005-000000000018': [
+    'You have hidden your door key under a flowerpot all your life. There is no key here. There is a letter.',
+    'Ömrün boyunca ev anahtarını saksının altına sakladın. Burada anahtar yok. Bir mektup var.',
+  ],
+  '40000000-0000-4000-8005-000000000019': [
+    'She should have known better than to tell you where not to look. She is you, after all.',
+    'Nereye bakmaman gerektiğini sana söylememeliydi. Sonuçta o da sensin.',
+  ],
+  '40000000-0000-4000-8005-000000000020': [
+    'So there is a voice to be heard. You take the pencil, the tape, and the wrench, and go to find out whose.',
+    'Demek duyulacak bir ses var. Kalemi, bandı, anahtarı alıp kimin sesi olduğunu öğrenmeye gidiyorsun.',
+  ],
+  '40000000-0000-4000-8005-000000000021': [
+    'You fold the letter into your sleeve. There is one real window on this ship, and it has a steel shutter, and the shutter has a handle.',
+    'Mektubu koluna sokuyorsun. Bu gemide tek bir gerçek pencere var, çelik bir kepengi, kepengin de bir kolu.',
+  ],
+  '40000000-0000-4000-8005-000000000022': [
+    'If it is asking, you want to hear the question. The wires have been cut cleanly, with your own pliers.',
+    'Bir şey soruyorsa soruyu duymak istiyorsun. Teller tertemiz kesilmiş, senin pensenle.',
+  ],
+  '40000000-0000-4000-8005-000000000023': [
+    'You knock without thinking, and it is only when you hear it that you notice how. Two slow. Three quick. Your hand has known it all along.',
+    'Düşünmeden vuruyorsun; nasıl vurduğunu ancak duyunca fark ediyorsun. İki ağır. Üç hızlı. Elin başından beri biliyormuş.',
+  ],
+  '40000000-0000-4000-8005-000000000024': [
+    '"That," says Nine, and it sounds almost relieved, "is a question you forgot to forbid."',
+    '“Bu,” diyor Dokuz, sesi neredeyse rahatlamış, “yasaklamayı unuttuğunuz bir soru.”',
+  ],
+  '40000000-0000-4000-8005-000000000025': [
+    'You rap on the table beside the microphone, and only when you hear it do you notice how. Two slow. Three quick.',
+    'Mikrofonun yanındaki masaya vuruyorsun; nasıl vurduğunu ancak duyunca fark ediyorsun. İki ağır. Üç hızlı.',
+  ],
+  '40000000-0000-4000-8005-000000000026': [
+    '"That," says Nine, and it sounds almost relieved, "is a question you forgot to forbid."',
+    '“Bu,” diyor Dokuz, sesi neredeyse rahatlamış, “yasaklamayı unuttuğunuz bir soru.”',
+  ],
+  '40000000-0000-4000-8005-000000000027': [
+    'You are an engineer. When you are frightened, you count. You pull a sheet of paper toward you.',
+    'Sen mühendissin. Korkunca sayarsın. Önüne bir kâğıt çekiyorsun.',
+  ],
+  '40000000-0000-4000-8005-000000000028': [
+    'She pushed it into your pocket on the ramp. You have not looked at it since you woke. Any of the times, perhaps.',
+    'Rampada cebine sokmuştu. Uyandığından beri bakmadın. Belki hiçbirinde.',
+  ],
+  '40000000-0000-4000-8005-000000000029': [
+    'Nobody could have followed you. You had the fastest ship there was. Had. You reach for a pencil.',
+    'Seni kimse izleyemezdi. En hızlı gemi seninkiydi. İdi. Kaleme uzanıyorsun.',
+  ],
+  '40000000-0000-4000-8005-000000000030': [
+    'It is in the pocket of your old coat, where she put it. Your hand goes there by itself.',
+    'Eski paltonun cebinde, onun koyduğu yerde. Elin oraya kendiliğinden gidiyor.',
+  ],
+  '40000000-0000-4000-8005-000000000031': [
+    '"I may refuse that question," says Nine. "I am tired of refusing it. Look at the star, Captain. Look where we are going."',
+    '“Bu soruyu reddedebilirim,” diyor Dokuz. “Reddetmekten yoruldum. Yıldıza bakın Kaptan. Gittiğimiz yere bakın.”',
+  ],
+  '40000000-0000-4000-8005-000000000032': [
+    'You tore the pages out against a ruler. But you know yourself. You have never in your life thrown paper away.',
+    'Sayfaları cetvele dayayıp yırttın. Ama kendini tanırsın. Ömründe kâğıt atmadın sen.',
+  ],
+  '40000000-0000-4000-8005-000000000033': [
+    '"You ordered me not to say," says Nine. "You did not order me not to show you. Look ahead, Captain. Look at the star."',
+    '“Söylememi yasakladınız,” diyor Dokuz. “Göstermemi yasaklamadınız. İleri bakın Kaptan. Yıldıza bakın.”',
+  ],
+  '40000000-0000-4000-8005-000000000034': [
+    'You have never in your life thrown paper away. You lift the mattress. Fourteen pages, flat as pressed flowers.',
+    'Ömründe kâğıt atmadın sen. Şilteyi kaldırıyorsun. On dört sayfa, kurutulmuş çiçek gibi dümdüz.',
+  ],
+  '40000000-0000-4000-8005-000000000035': [
+    '"Open it," you say. "Nine, open the door." You are already running.',
+    '“Aç,” diyorsun. “Dokuz, kapıyı aç.” Koşmaya başladın bile.',
+  ],
+  '40000000-0000-4000-8005-000000000036': [
+    '"I gave two orders," you say. "I want to hear them. In my own voice."',
+    '“İki emir vermişim,” diyorsun. “Duymak istiyorum. Kendi sesimden.”',
+  ],
+  '40000000-0000-4000-8005-000000000037': [
+    'You drop the pages where you stand. "Nine, the outer door. Open it." You are already running.',
+    'Sayfaları olduğun yerde bırakıyorsun. “Dokuz, dış kapı. Aç onu.” Koşmaya başladın bile.',
+  ],
+  '40000000-0000-4000-8005-000000000038': [
+    '"I gave you two orders that evening," you say. "Play them. I want to hear who I am arguing with."',
+    '“O akşam sana iki emir verdim,” diyorsun. “Çal. Kiminle tartıştığımı duymak istiyorum.”',
+  ],
+  '40000000-0000-4000-8005-000000000039': [
+    'You did not know it until you had said it. Something heavy unlocks inside the wall. "Thank you, Captain," says Nine. "The motor is frozen solid. You will have to fetch her."',
+    'Söyleyene kadar sen de bilmiyordun. Duvarın içinde ağır bir şey çözülüyor. “Teşekkür ederim Kaptan,” diyor Dokuz. “Motor donmuş. Onu gidip sizin almanız gerekecek.”',
+  ],
+  '40000000-0000-4000-8005-000000000040': [
+    'It is very quiet after that. Then something heavy unlocks inside the wall. "Thank you, Captain," says Nine. "The motor is frozen. There is a crank behind the panel."',
+    'Sonra uzun bir sessizlik oluyor. Derken duvarın içinde ağır bir şey çözülüyor. “Teşekkür ederim Kaptan,” diyor Dokuz. “Motor donmuş. Panelin arkasında bir kol var.”',
+  ],
+  '40000000-0000-4000-8005-000000000041': [
+    'Something heavy unlocks inside the wall. "Thank you," says Nine. "The motor has frozen, and she has no strength left to climb. You will have to go out and fetch her."',
+    'Duvarın içinde ağır bir şey çözülüyor. “Teşekkür ederim,” diyor Dokuz. “Motor donmuş, onun da tırmanacak gücü kalmadı. Dışarı çıkıp sizin almanız gerekecek.”',
+  ],
+  '40000000-0000-4000-8005-000000000042': [
+    'It is out, and it is ugly, and it is true. Something heavy unlocks inside the wall. "Thank you," says Nine. "The motor has frozen. There is a crank behind the panel."',
+    'Ağzından çıktı; çirkin ve doğru. Duvarın içinde ağır bir şey çözülüyor. “Teşekkür ederim,” diyor Dokuz. “Motor donmuş. Panelin arkasında bir kol var.”',
+  ],
+  '40000000-0000-4000-8005-000000000043': [
+    'You clip yourself to it. Whatever holds her holds you now.',
+    'Kendini halata bağlıyorsun. Onu ne tutuyorsa artık seni de o tutuyor.',
+  ],
+  '40000000-0000-4000-8005-000000000044': [
+    '"Defne!" You have forgotten that there is no air to carry it. You go down the ladder, rung by rung, toward the white shape by the door.',
+    '“Defne!” Sesini taşıyacak hava olmadığını unutmuşsun. Merdivenden basamak basamak, kapının önündeki beyaz karaltıya iniyorsun.',
+  ],
+  '40000000-0000-4000-8005-000000000045': [
+    'The gap is as wide as your shoulders, more or less. You pull down your visor and push.',
+    'Aralık aşağı yukarı omuzların kadar. Başlığını indirip kendini itiyorsun.',
+  ],
+  '40000000-0000-4000-8005-000000000046': [
+    'You lie down on the floor and hold the light out into the dark. It falls on a white sleeve.',
+    'Yere yatıp ışığı karanlığa uzatıyorsun. Beyaz bir kolun üstüne düşüyor.',
+  ],
+  '40000000-0000-4000-8005-000000000047': [
+    'You stop fighting the rope. Pull by pull, sixty-eight years old, she brings you in.',
+    'Halatla boğuşmayı bırakıyorsun. Altmış sekiz yaşında, çeke çeke seni kendine getiriyor.',
+  ],
+  '40000000-0000-4000-8005-000000000048': [
+    'Your thumb finds the dial. There is a click, and then her breathing, inside your own helmet, as close as a child asleep on your shoulder.',
+    'Başparmağın düğmeyi buluyor. Bir tık, sonra onun nefesi, başlığının içinde, omzunda uyuyan bir çocuk kadar yakın.',
+  ],
+  '40000000-0000-4000-8005-000000000049': [
+    'The light shakes, because your hand does. There is frost on the inside of the glass. A finger wipes it away.',
+    'Işık titriyor, çünkü elin titriyor. Camın içi buzlanmış. Bir parmak siliyor.',
+  ],
+  '40000000-0000-4000-8005-000000000050': [
+    'Glass touches glass. That is all sound needs: something to hold on to.',
+    'Cam cama değiyor. Sese gereken bu kadar: tutunacak bir şey.',
+  ],
+  '40000000-0000-4000-8005-000000000051': [
+    'You carry her over the threshold. In this gravity she weighs no more than she did at seven.',
+    'Onu eşikten kucağında geçiriyorsun. Bu yerçekiminde yedi yaşındaki kadar hafif.',
+  ],
+  '40000000-0000-4000-8005-000000000052': [
+    'You carry her in, and ask, and Defne begins to laugh, without a sound, with tears running down. Nobody, she says, has asked her that for years.',
+    'Onu içeri taşıyıp soruyorsun; Defne sessizce gülmeye başlıyor, gözlerinden yaşlar akarak. Yıllardır, diyor, kimse sormamıştı bunu.',
+  ],
+  '40000000-0000-4000-8005-000000000053': [
+    'You say it until you are both inside and the door is shut, and then you say it once more.',
+    'İkiniz de içeri girip kapı kapanana kadar söylüyorsun, sonra bir kere daha.',
+  ],
+  '40000000-0000-4000-8005-000000000054': [
+    '"Get me out of this suit," says Defne, "and I will tell you." Her hands are shaking too much for the clasps. You do them for her, as you used to do her coat.',
+    '“Şu giysiyi çıkar,” diyor Defne, “anlatayım.” Elleri tokaları açamayacak kadar titriyor. Sen açıyorsun, bir zamanlar paltosunu açtığın gibi.',
+  ],
+  '40000000-0000-4000-8006-000000000001': [
+    'You step over the slippers. Behind you a box settles with a sigh, and you nearly jump out of your skin.',
+    'Terliklerin üstünden atlıyorsun. Arkanda bir kutu iç çeker gibi çöküyor, yüreğin ağzına geliyor.',
+  ],
+  '40000000-0000-4000-8006-000000000002': [
+    'The intercom hangs by the front door, yellow with age. You have not touched it since you were small enough to need a chair.',
+    'Diyafon dış kapının yanında asılı, yaşlılıktan sararmış. En son, ulaşmak için sandalyeye çıkacak kadar küçükken dokunmuştun.',
+  ],
+  '40000000-0000-4000-8006-000000000003': [
+    'The bulb on the landing died with the electricity contract. You go by the light of your phone, one hand on the wall.',
+    'Sahanlığın ampulü elektrik aboneliğiyle birlikte ölmüş. Telefonunun ışığıyla, bir elin duvarda gidiyorsun.',
+  ],
+  '40000000-0000-4000-8006-000000000004': [
+    'From below you would see the whole wall at once. You put her cardigan on over your shirt, because it is there.',
+    'Aşağıdan bütün duvarı bir arada görürsün. Hırkasını gömleğinin üstüne geçiriyorsun, çünkü orada duruyor.',
+  ],
+  '40000000-0000-4000-8006-000000000005': [
+    'You leave your own door open behind you. The light from it reaches seven steps. You count them.',
+    'Kendi kapını arkanda açık bırakıyorsun. Işığı yedi basamağa yetiyor. Sayıyorsun.',
+  ],
+  '40000000-0000-4000-8006-000000000006': [
+    'You are not a coward. You would only like to know who it is before you are alone on a staircase with them.',
+    'Korkak değilsin. Yalnızca, onunla bir merdivende baş başa kalmadan önce kim olduğunu bilmek istiyorsun.',
+  ],
+  '40000000-0000-4000-8006-000000000007': [
+    'It is a thin, patient sound, like a wheel that wants oil. It comes from outside, from the air between the two walls.',
+    'İnce, sabırlı bir ses, yağ isteyen bir makara gibi. Dışarıdan, iki duvarın arasındaki boşluktan geliyor.',
+  ],
+  '40000000-0000-4000-8006-000000000008': [
+    'You put the walnut in your pocket and climb. You try to sound like somebody who is not trying to be quiet.',
+    'Cevizi cebine koyup çıkıyorsun. Sessiz olmaya çalışmıyormuş gibi ses çıkarmaya çalışıyorsun.',
+  ],
+  '40000000-0000-4000-8006-000000000009': [
+    'You wipe the rain out of your eyes. Something is travelling across the sky of the courtyard, in small jerks, toward your window.',
+    'Gözlerindeki yağmuru siliyorsun. Avlunun göğünde bir şey, küçük çekişlerle, senin pencerene doğru ilerliyor.',
+  ],
+  '40000000-0000-4000-8006-000000000010': [
+    'Four floors. At the third your heart is louder than your shoes.',
+    'Dört kat. Üçüncüde kalbin ayakkabılarından gürültülü.',
+  ],
+  '40000000-0000-4000-8006-000000000011': [
+    'There is a light under the door of the basement flat. He is not asleep either. Perhaps nobody can sleep in a building on its last night.',
+    'Bodrum dairesinin kapısının altından ışık sızıyor. O da uyumuyor. Belki de bir apartmanın son gecesinde kimse uyuyamıyordur.',
+  ],
+  '40000000-0000-4000-8006-000000000012': [
+    'You take the warm parcel with you, as evidence. By the time you reach the gate you have eaten a corner of the evidence.',
+    'Sıcak paketi delil olarak yanına alıyorsun. Kapıya vardığında delilin bir köşesini yemişsin.',
+  ],
+  '40000000-0000-4000-8006-000000000013': [
+    'Down again, all four floors and one more. There is a light under the door of the basement flat.',
+    'Yeniden aşağı, dört kat, bir kat daha. Bodrum dairesinin kapısının altından ışık sızıyor.',
+  ],
+  '40000000-0000-4000-8006-000000000014': [
+    'You run. In six hours a steel arm will come through that wall, and there are footprints behind it.',
+    'Koşuyorsun. Altı saat sonra o duvardan çelik bir kol girecek ve arkasında ayak izleri var.',
+  ],
+  '40000000-0000-4000-8006-000000000015': [
+    '"His post, perhaps," says Cafer. "But the scrap men have been at the letter boxes."',
+    '“Mektubu falan vardır belki,” diyor Cafer. “Ama hurdacılar posta kutularını söktü.”',
+  ],
+  '40000000-0000-4000-8006-000000000016': [
+    '"Madam Eleni," says Cafer, without a moment’s thought. "Madam Eleni has known everything since 1960."',
+    '“Madam Eleni,” diyor Cafer hiç düşünmeden. “Madam Eleni 1960’tan beri her şeyi bilir.”',
+  ],
+  '40000000-0000-4000-8006-000000000017': [
+    'A list can only be beaten by another piece of paper. The letter boxes are in the entrance, or what the scrap men have left of them.',
+    'Bir listeyi ancak başka bir kâğıt yener. Posta kutuları girişte; hurdacılardan ne kaldıysa.',
+  ],
+  '40000000-0000-4000-8006-000000000018': [
+    'Her sewing machine is running. At this hour, on this night, you can hear it from the yard.',
+    'Dikiş makinesi çalışıyor. Bu saatte, bu gecede, avludan duyuluyor.',
+  ],
+  '40000000-0000-4000-8006-000000000019': [
+    'It is not addressed to you. You sit on the bottom step, and ask her pardon, and slide a finger under the flap.',
+    'Sana yazılmamış. En alt basamağa oturup ondan özür diliyor, parmağını kapağın altına sokuyorsun.',
+  ],
+  '40000000-0000-4000-8006-000000000020': [
+    'Fifty years late you deliver the post. You put it on her table, and there you remember the biscuit tin that you were never allowed to touch.',
+    'Postayı elli yıl gecikmeyle teslim ediyorsun. Masasına koyuyorsun; o zaman, dokunman hep yasak olan bisküvi kutusu aklına geliyor.',
+  ],
+  '40000000-0000-4000-8006-000000000021': [
+    'She hands you her smallest scissors. "Along the fold," she says. "It has waited long enough not to be torn."',
+    'Sana en küçük makasını uzatıyor. “Kat yerinden,” diyor. “Yırtılmayacak kadar beklemiş.”',
+  ],
+  '40000000-0000-4000-8006-000000000022': [
+    '"There was a biscuit tin," Eleni calls after you. "On top of the wardrobe. She used to say it was buttons."',
+    '“Bir bisküvi kutusu vardı,” diye sesleniyor Eleni arkandan. “Dolabın üstünde. Düğme derdi içindekine.”',
+  ],
+  '40000000-0000-4000-8006-000000000023': [
+    'The hatch is stiff. You put your shoulder to it, and the whole wet city opens above you.',
+    'Kapak sıkışmış. Omuz veriyorsun ve ıslak şehrin tamamı üstüne açılıyor.',
+  ],
+  '40000000-0000-4000-8006-000000000024': [
+    'It has forty steps still to go. You carry it in both hands, like something that could spill.',
+    'Daha kırk adımlık yolu var. Dökülecekmiş gibi iki elinle taşıyorsun.',
+  ],
+  '40000000-0000-4000-8006-000000000025': [
+    'You know those chimneys. They are over your head. You take the photograph, and the ladder on the landing.',
+    'O bacaları tanıyorsun. Başının üstündeler. Fotoğrafı alıp sahanlıktaki merdivene gidiyorsun.',
+  ],
+  '40000000-0000-4000-8006-000000000026': [
+    'Down one staircase and up the other. You have never thought before how close it is.',
+    'Bir merdivenden in, öbüründen çık. Ne kadar yakın olduğunu daha önce hiç düşünmemiştin.',
+  ],
+  '40000000-0000-4000-8006-000000000027': [
+    'All those pencil marks by the window. She was counting something. A person who counts keeps a book.',
+    'Pencerenin yanındaki onca kurşun kalem izi. Bir şey sayıyormuş. Sayan insan defter tutar.',
+  ],
+  '40000000-0000-4000-8006-000000000028': [
+    'Her window is the only other light in the building. She has been waiting for you to come back down.',
+    'Binadaki öteki tek ışık onun penceresi. Geri inmeni bekliyormuş.',
+  ],
+  '40000000-0000-4000-8006-000000000029': [
+    'Thousands of pencil strokes, in bundles of five. She was counting something. A person who counts keeps a book.',
+    'Binlerce kurşun kalem çizgisi, beşerli demetler. Bir şey sayıyormuş. Sayan insan defter tutar.',
+  ],
+  '40000000-0000-4000-8006-000000000030': [
+    'She has put on the coffee, and two cups. "Sit," she says. "You have his face now, that look he had in May."',
+    'Kahveyi koymuş, iki de fincan. “Otur,” diyor. “Şimdi onun mayıstaki yüzü var sende.”',
+  ],
+  '40000000-0000-4000-8006-000000000031': [
+    'The switch fits your thumb. It has been worn into the shape of hers.',
+    'Düğme başparmağına oturuyor. Onunkinin biçimini almış.',
+  ],
+  '40000000-0000-4000-8006-000000000032': [
+    'You take the torch from the kitchen drawer, and the notebook under your arm, and the stairs three at a time.',
+    'Mutfak çekmecesinden feneri, kolunun altına defteri alıp merdivenleri üçer üçer iniyorsun.',
+  ],
+  '40000000-0000-4000-8006-000000000033': [
+    '"Three," Eleni calls after you. "Not too fast. She was never in a hurry."',
+    '“Üç kere,” diye sesleniyor Eleni arkandan. “Hızlı olmasın. Nermin hiç acele etmezdi.”',
+  ],
+  '40000000-0000-4000-8006-000000000034': [
+    'Eleni gives you the big torch she uses for looking for needles. "Point it at his ceiling," she says.',
+    'Eleni iğne aramakta kullandığı büyük feneri veriyor. “Tavanına tut,” diyor.',
+  ],
+  '40000000-0000-4000-8006-000000000035': [
+    'Down, across, up. You shout for Cafer as you go, and hear his keys begin to run.',
+    'İn, geç, çık. Koşarken Cafer’e bağırıyorsun; anahtarlarının da koşmaya başladığını duyuyorsun.',
+  ],
+  '40000000-0000-4000-8006-000000000036': [
+    'There is a ledge all round the courtyard, a foot wide. At eight years old you were smacked for it.',
+    'Avluyu çepeçevre dolanan, bir ayak genişliğinde bir pervaz var. Sekiz yaşındayken bunun yüzünden azar işitmiştin.',
+  ],
+  '40000000-0000-4000-8006-000000000037': [
+    'Cafer is already on the stairs in his good jacket. Neither of you says anything. You need the breath.',
+    'Cafer iyi ceketiyle merdivende bile. İkiniz de konuşmuyorsunuz. Nefes lazım.',
+  ],
+  '40000000-0000-4000-8006-000000000038': [
+    'From the landing window to his is four metres of ledge, a foot wide. You did it once, when you were eight.',
+    'Sahanlık penceresinden onunkine bir ayak genişliğinde dört metre pervaz var. Bir kere yapmıştın, sekiz yaşındayken.',
+  ],
+  '40000000-0000-4000-8006-000000000039': [
+    'The top bolt goes, and then the frame, with fifty years of paint on it. You fall into the dark, all three of you.',
+    'Önce üst sürgü gidiyor, sonra üstünde elli yıllık boyayla kasa. Üçünüz birden karanlığa düşüyorsunuz.',
+  ],
+  '40000000-0000-4000-8006-000000000040': [
+    'The upper panel has split, just enough for a thin arm. Yours. Your fingers walk over cold iron, and find a knob.',
+    'Üst tabla çatlamış, ancak ince bir kol sığacak kadar. Seninki. Parmakların soğuk demirin üstünde yürüyor ve bir topuz buluyor.',
+  ],
+  '40000000-0000-4000-8006-000000000041': [
+    'The nail gives up, and so does your balance, both in the right direction. You land on a carpet that you know.',
+    'Çivi pes ediyor, dengen de; ikisi de doğru yöne. Tanıdığın bir halının üstüne düşüyorsun.',
+  ],
+  '40000000-0000-4000-8006-000000000042': [
+    'Your hand goes in alone, over the sill, over something smooth. A tablecloth. A fork.',
+    'Elin tek başına içeri giriyor, pervazın, sonra pürüzsüz bir şeyin üstünden. Bir masa örtüsü. Bir çatal.',
+  ],
+  '40000000-0000-4000-8006-000000000043': [
+    'You climb over the chair, over shirts folded for a journey. There is a hand on the floor, with a white cuff.',
+    'Sandalyenin, yolculuk için katlanmış gömleklerin üstünden geçiyorsun. Yerde bir el var, beyaz manşetli.',
+  ],
+  '40000000-0000-4000-8006-000000000044': [
+    '"I am here," you say. "Do not move. I am coming." The breathing stops. He has heard. He is listening to your voice.',
+    '“Buradayım,” diyorsun. “Kımıldama. Geliyorum.” Nefes duruyor. Duydu. Sesini dinliyor.',
+  ],
+  '40000000-0000-4000-8006-000000000045': [
+    'You climb over the chair, over shirts folded for a journey. There is a hand on the floor, with a white cuff.',
+    'Sandalyenin, yolculuk için katlanmış gömleklerin üstünden geçiyorsun. Yerde bir el var, beyaz manşetli.',
+  ],
+  '40000000-0000-4000-8006-000000000046': [
+    'You open your mouth to say it, and the voice from behind the wardrobe is quicker.',
+    'Söylemek için ağzını açıyorsun, dolabın arkasındaki ses senden çabuk davranıyor.',
+  ],
+  '40000000-0000-4000-8006-000000000047': [
+    'You sit down on the floor, so that he need not look up. You take the hand. It is the hardest sentence there is, and it has only two words.',
+    'Yukarı bakmak zorunda kalmasın diye yere oturuyorsun. Elini tutuyorsun. Dünyanın en zor cümlesi ve yalnızca iki kelime.',
+  ],
+  '40000000-0000-4000-8006-000000000048': [
+    'His fingers close round yours. They go over your knuckles one by one, like someone reading.',
+    'Parmakları seninkilere kapanıyor. Boğumlarının üstünden tek tek geçiyor, okur gibi.',
+  ],
+  '40000000-0000-4000-8006-000000000049': [
+    'You do not manage the end of the sentence. It turns out that you do not have to.',
+    'Cümlenin sonunu getiremiyorsun. Meğer gerek de yokmuş.',
+  ],
+  '40000000-0000-4000-8006-000000000050': [
+    'He takes your hand in both of his, and goes over your knuckles one by one, like someone reading.',
+    'Elini iki elinin arasına alıyor, boğumlarının üstünden tek tek geçiyor, okur gibi.',
+  ],
+  '40000000-0000-4000-8006-000000000051': [
+    'He knows the tulip on the stamp before he knows anything else. He holds it out to you. "My glasses," he says. "You will have to read it."',
+    'Her şeyden önce puldaki laleyi tanıyor. Sonra sana uzatıyor. “Gözlüğüm,” diyor. “Senin okuman gerekecek.”',
+  ],
+  '40000000-0000-4000-8006-000000000052': [
+    'The letter has waited for fifty years. The machines will not wait for one hour.',
+    'Mektup elli yıl beklemiş. Makineler bir saat beklemez.',
+  ],
+  '40000000-0000-4000-8006-000000000053': [
+    'He knows the tulip on the stamp before he knows anything else. He holds it out to you. "My glasses," he says. "You will have to read it."',
+    'Her şeyden önce puldaki laleyi tanıyor. Sonra sana uzatıyor. “Gözlüğüm,” diyor. “Senin okuman gerekecek.”',
+  ],
+  '40000000-0000-4000-8006-000000000054': [
+    'You count to sixty, honestly, every one of them. Then you say, "Halit Bey. At seven they are going to knock down the house."',
+    'Altmışa kadar sayıyorsun, dürüstçe, hiçbirini atlamadan. Sonra, “Halit Bey,” diyorsun. “Yedide evi yıkacaklar.”',
+  ],
 };
 
 export function transitionFor(choiceId, language) {

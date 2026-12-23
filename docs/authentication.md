@@ -65,10 +65,10 @@ Cookies use Path=/, HttpOnly, SameSite=Lax, and Secure in production. `TRUST_PRO
 | Endpoint      | Limit                             | Scope                                                        |
 | ------------- | --------------------------------- | ------------------------------------------------------------ |
 | GET session   | 60 requests per minute            | Client IP                                                    |
-| POST login    | 10 failed attempts per 15 minutes | Client IP; successful responses do not consume the allowance |
-| POST register | 5 attempts per hour               | Client IP                                                    |
+| POST login    | 30 failed attempts per 15 minutes | Client IP; successful responses do not consume the allowance |
+| POST register | 40 attempts per hour              | Client IP                                                    |
 
-Rejected requests return 429 `RATE_LIMITED` and `Retry-After`. Forwarded IPs are ignored unless the explicitly configured proxy is trusted. Development traffic through Vite shares its proxy IP. The default rate-limit store is process-local and resets on restart; multiple production replicas would require a shared rate-limit store. Session persistence itself remains PostgreSQL-backed across process restarts.
+The limits leave room for a classroom that shares one address. Rejected requests return 429 `RATE_LIMITED` and `Retry-After`. Forwarded IPs are ignored unless the explicitly configured proxy is trusted. Development traffic through Vite shares its proxy IP. The default rate-limit store is process-local and resets on restart; multiple production replicas would require a shared rate-limit store. Session persistence itself remains PostgreSQL-backed across process restarts.
 
 ## Validation
 

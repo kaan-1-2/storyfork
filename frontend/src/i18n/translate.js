@@ -1,8 +1,7 @@
 import { tr } from './tr.js';
-import { contentTr as bellTr } from './content-tr.js';
-import { storiesTr } from './stories-tr.js';
 
-const contentTr = { ...bellTr, ...storiesTr };
+// The bundled stories in Turkish are long, so only a reader who needs them downloads them.
+let contentTr = {};
 
 // English text is the translation key. A missing Turkish entry falls back to English,
 // so an untranslated string never breaks the interface.
@@ -69,6 +68,20 @@ export function translate(text, values, language = currentLanguage) {
   const translated = dictionary && Object.hasOwn(dictionary, text) ? dictionary[text] : text;
 
   return interpolate(translated, values);
+}
+
+export async function loadContent(language) {
+  if (language !== 'tr' || Object.keys(contentTr).length > 0) return;
+
+  try {
+    const [bell, stories] = await Promise.all([
+      import('./content-tr.js'),
+      import('./stories-tr.js'),
+    ]);
+    contentTr = { ...bell.contentTr, ...stories.storiesTr };
+  } catch {
+    // Without the translation the stories can still be read in English.
+  }
 }
 
 // Story content (titles, chapters, choices) from the bundled demo data has a Turkish

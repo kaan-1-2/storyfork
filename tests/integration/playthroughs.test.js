@@ -461,3 +461,68 @@ test('hidden stories block reading, replays and library access', async () => {
     );
   }
 });
+
+test('the fate map shows one reader the way without giving away the rest', async () => {
+  const run = await createRun();
+  const getMap = (agent = reader) => agent.get(`${prefix}/playthroughs/${run.id}/map`);
+
+  await request(app).get(`${prefix}/playthroughs/${run.id}/map`).expect(401);
+  await getMap(owner).expect(404);
+  await reader.get(`${prefix}/playthroughs/not-an-id/map`).expect(400);
+
+  const next = (await post(`/playthroughs/${run.id}/choices`, choiceBody(run)).expect(200)).body
+    .data;
+  const { data: map } = (await getMap().expect(200)).body;
+
+  assert.equal(map.currentChapterId, next.currentChapter.id);
+  const taken = map.edges.filter((edge) => edge.taken);
+  assert.deepEqual(
+    taken.map((edge) => edge.id),
+    [run.choices[0].id],
+  );
+  assert.equal(map.nodes.filter((node) => node.visited).length, 2);
+  for (const node of map.nodes) assert.equal(node.title === null, !node.known);
+  const known = new Set(map.nodes.filter((node) => node.known).map((node) => node.id));
+  for (const edge of map.edges) assert.equal(edge.label === null, !known.has(edge.from));
+});
+
+test('path shares count each reader once and need at least five of them', async () => {
+  const run = await createRun();
+  await post(`/playthroughs/${run.id}/choices`, choiceBody(run)).expect(200);
+  const share = async () => {
+    const response = await reader.get(`${prefix}/playthroughs/${run.id}/map`).expect(200);
+    return response.body.data.edges.find((edge) => edge.id === run.choices[0].id).share;
+  };
+  assert.equal(await share(), null);
+
+  const others = Array.from({ length: 4 }, () => randomUUID());
+  try {
+    for (const [index, id] of others.entries()) {
+      await pool.query(
+        `INSERT INTO users (id, email, display_name, password_hash)
+         SELECT $1, $2, 'Reader', password_hash FROM users WHERE id = $3`,
+        [id, `${id}@example.test`, demoIds.memberB],
+      );
+      // The first of them reads twice, which must not weigh more.
+      for (let count = 0; count < (index === 0 ? 2 : 1); count += 1) {
+        const inserted = await pool.query(
+          `INSERT INTO playthroughs (user_id, story_id, current_chapter_id)
+           SELECT $1, $2, start_chapter_id FROM stories WHERE id = $2 RETURNING id`,
+          [id, storyId],
+        );
+        await pool.query(
+          'INSERT INTO playthrough_choices (playthrough_id, step, choice_id) VALUES ($1, 1, $2)',
+          [inserted.rows[0].id, run.choices[1].id],
+        );
+      }
+    }
+    assert.equal(await share(), 20);
+  } finally {
+    await pool.query(
+      'DELETE FROM playthrough_choices USING playthroughs p WHERE p.id = playthrough_id AND p.user_id = ANY($1)',
+      [others],
+    );
+    await pool.query('DELETE FROM playthroughs WHERE user_id = ANY($1)', [others]);
+    await pool.query('DELETE FROM users WHERE id = ANY($1)', [others]);
+  }
+});

@@ -1,0 +1,73 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readdirSync } from 'node:fs';
+
+import {
+  framingAt,
+  PASSAGE_MS,
+  shotFor,
+  TRAVEL_MS,
+  viewsAt,
+} from '../../frontend/src/components/scenes/gl/motion.js';
+import { SCENE_META } from '../../frontend/src/components/scenes/scene-picker.js';
+import { DOORS } from '../../frontend/src/features/home/doors.js';
+import { THEMES, validTheme } from '../../frontend/src/theme/themes.js';
+
+const folder = new URL('../../frontend/src/components/scenes/gl/scenes/', import.meta.url);
+
+test('every scene has a shader and every shader has a label', () => {
+  const files = readdirSync(folder).map((file) => file.replace('.js', ''));
+  assert.deepEqual(files.sort(), Object.keys(SCENE_META).sort());
+});
+
+test('every door shows a cover that exists', () => {
+  for (const { cover } of DOORS) {
+    const file = new URL(`../../frontend/public/covers/${cover}.jpg`, import.meta.url);
+    assert.ok(existsSync(file), cover);
+  }
+});
+
+test('a chapter always gets the same framing, and never looks past the picture', () => {
+  assert.deepEqual(framingAt(shotFor(''), 5, 1.6), { frame: [0, 0, 1], roll: 0 });
+  assert.deepEqual(shotFor('chapter-a'), shotFor('chapter-a'));
+  for (let index = 0; index < 200; index += 1) {
+    const shot = shotFor(`chapter-${index}`);
+    for (const aspect of [0.5, 1.6]) {
+      for (const seconds of [0, 7, 19, 38, 200]) {
+        const { frame, roll } = framingAt(shot, seconds, aspect);
+        const [x, y, zoom] = frame;
+        // The corners of the tilted frame, in the coordinates of the scene.
+        for (const side of [-1, 1]) {
+          const cornerX = (aspect / 2) * zoom;
+          const cornerY = (side / 2) * zoom;
+          const reachX = Math.abs(Math.cos(roll) * cornerX - Math.sin(roll) * cornerY);
+          const reachY = Math.abs(Math.sin(roll) * cornerX + Math.cos(roll) * cornerY);
+          assert.ok(Math.abs(x) + reachX <= aspect / 2 + 0.001);
+          assert.ok(Math.abs(y) + reachY <= 0.501);
+        }
+      }
+    }
+  }
+});
+
+test('the camera leans toward the choice, passes into the next scene and comes to rest', () => {
+  const leaning = { direction: 'right', since: 0, released: 0 };
+  const start = viewsAt({ now: 0, leaning, hasLast: false });
+  const lean = viewsAt({ now: TRAVEL_MS, leaning, hasLast: false });
+  assert.equal(start.old[2], 1);
+  assert.ok(lean.old[2] < 0.7 && lean.old[0] > 0);
+
+  const passage = { leaning, arrivedAt: 1000, passedFrom: 'right', hasLast: true };
+  const arriving = viewsAt({ now: 1000, ...passage });
+  assert.equal(arriving.mix, 0);
+  assert.ok(Math.abs(arriving.old[2] - lean.old[2]) < 0.001, 'the old view does not jump');
+  assert.equal(viewsAt({ now: 1000 + PASSAGE_MS, ...passage }), null);
+
+  const released = { ...leaning, released: TRAVEL_MS };
+  assert.equal(viewsAt({ now: TRAVEL_MS + 600, leaning: released, hasLast: false }), null);
+});
+
+test('an unknown saved theme falls back to the default', () => {
+  assert.equal(validTheme('paper'), 'paper');
+  assert.equal(validTheme('neon'), THEMES[0].key);
+});

@@ -18,11 +18,23 @@ function usePageVisible() {
   return visible;
 }
 
+// Lets a subtitle appear word by word, as if somebody were telling it.
+function SpokenWords({ text }) {
+  return text.split(' ').map((word, index) => (
+    <span key={index}>
+      <span className="cine-word" style={{ animationDelay: `${index * 55}ms` }}>
+        {word}
+      </span>{' '}
+    </span>
+  ));
+}
+
 // Plays one chapter like a scene of an interactive film: a title card, subtitles that
 // advance on their own (or on a tap), then a timed decision between the paths.
 export function ChapterPlayer({
   title,
   transition = '',
+  memory = '',
   body,
   eyebrow,
   choices,
@@ -36,6 +48,8 @@ export function ChapterPlayer({
   headingRef,
   onChoose,
   onSuspense,
+  onTimeUp,
+  onCue,
   challenge = null,
   onChallengeResult,
   onChallengeResolve,
@@ -48,14 +62,16 @@ export function ChapterPlayer({
   // The film of a chapter: how the last choice played out, the title card, then the text.
   const lead = useMemo(() => splitIntoCues(transition, language), [transition, language]);
   const cues = useMemo(
-    () => [...lead, title, ...splitIntoCues(body, language)],
-    [body, language, lead, title],
+    () => [...lead, title, ...splitIntoCues(body, language), ...splitIntoCues(memory, language)],
+    [body, language, lead, memory, title],
   );
   const [cue, setCue] = useState(0);
   const [transcriptOpen, setTranscriptOpen] = useState(false);
+  const [timeIsUp, setTimeIsUp] = useState(false);
 
   const titleCue = lead.length;
   const decisionCue = cues.length;
+  const memoryCue = decisionCue - splitIntoCues(memory, language).length;
   const position = Math.min(cue, decisionCue);
   // A playable moment, when the chapter has one, stands between the text and the decision.
   const playing = position === decisionCue && Boolean(challenge) && !completed;
@@ -76,7 +92,17 @@ export function ChapterPlayer({
     return () => clearTimeout(timer);
   }, [advance, cues, deciding, halted, playing, position, titleCue]);
 
-  const timed = deciding && !completed && timerOn && choices.length > 0 && !locked && !halted;
+  // Tells the picture and the sound which sentence is on screen.
+  useEffect(() => {
+    onCue?.({
+      text: position < decisionCue && position !== titleCue ? cues[position] : '',
+      position,
+      count: decisionCue + 1,
+    });
+  }, [cues, decisionCue, onCue, position, titleCue]);
+
+  const timed =
+    deciding && !completed && timerOn && !timeIsUp && choices.length > 0 && !locked && !halted;
 
   // The soundtrack's heartbeat follows the same clock as the visible timer.
   useEffect(() => {
@@ -85,17 +111,15 @@ export function ChapterPlayer({
     return () => onSuspense(0);
   }, [decisionMs, onSuspense, timed]);
 
-  // When time runs out, the story takes the first path for the reader.
-  const firstChoiceId = choices[0]?.id;
-  const choiceCount = choices.length;
+  // Running out of time has a price, but the choice itself always stays with the reader.
   useEffect(() => {
     if (!timed) return undefined;
-    const timer = setTimeout(
-      () => onChoose(firstChoiceId, choiceDirection(0, choiceCount)),
-      decisionMs,
-    );
+    const timer = setTimeout(() => {
+      setTimeIsUp(true);
+      onTimeUp?.();
+    }, decisionMs);
     return () => clearTimeout(timer);
-  }, [choiceCount, decisionMs, firstChoiceId, onChoose, timed]);
+  }, [decisionMs, onTimeUp, timed]);
 
   useEffect(() => {
     function onKey(event) {
@@ -145,10 +169,13 @@ export function ChapterPlayer({
         </h1>
         {transition && <p>{transition}</p>}
         <p className="whitespace-pre-wrap">{body}</p>
+        {memory && <p>{memory}</p>}
+        <p role="status">
+          {deciding &&
+            !completed &&
+            t('Choose what happens next. {count} paths are open.', { count: choices.length })}
+        </p>
       </div>
-
-      <div className="cine-letterbox cine-letterbox-top" aria-hidden="true" />
-      <div className="cine-letterbox cine-letterbox-bottom" aria-hidden="true" />
 
       {notice && <div className="cine-notice">{notice}</div>}
 
@@ -162,10 +189,10 @@ export function ChapterPlayer({
 
         {position !== titleCue && !deciding && !playing && (
           <p
-            className={`cine-subtitle ${position < titleCue ? 'is-transition' : ''}`}
+            className={`cine-subtitle ${position < titleCue || position >= memoryCue ? 'is-transition' : ''}`}
             key={position}
           >
-            {cues[position]}
+            <SpokenWords text={cues[position]} />
           </p>
         )}
       </div>
@@ -214,6 +241,11 @@ export function ChapterPlayer({
 
         {deciding && !completed && (
           <nav aria-label={t('What happens next?')} className="cine-decision">
+            {timeIsUp && !locked && (
+              <p className="cine-late" role="status">
+                {t('You hesitated, and the dark came closer. The choice is still yours.')}
+              </p>
+            )}
             {timed && (
               <div
                 className="cine-timer"
@@ -281,6 +313,9 @@ export function ChapterPlayer({
             <div className="drop-cap mt-5 whitespace-pre-wrap break-words font-serif text-lg leading-8 text-white/90 sm:text-xl sm:leading-9">
               {body}
             </div>
+            {memory && (
+              <p className="mt-5 font-serif text-lg italic leading-8 text-white/75">{memory}</p>
+            )}
             <button
               type="button"
               className="immersive-pill mt-6"

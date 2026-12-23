@@ -44,14 +44,14 @@ function ChapterList({
   onSelect,
   onCreate,
 }) {
-  const { t } = useI18n();
+  const { t, tc } = useI18n();
   return (
     <Card>
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-serif text-2xl text-ink">{t('Chapters')}</h2>
 
         <span className="rounded-full bg-lilac px-3 py-1 text-sm font-medium text-plum">
-          {chapters.length} / {MAX_CHAPTERS}
+          {published ? chapters.length : `${chapters.length} / ${MAX_CHAPTERS}`}
         </span>
       </div>
 
@@ -99,7 +99,9 @@ function ChapterList({
                   selected ? 'border-plum bg-lilac' : 'border-line bg-surface hover:border-plum'
                 }`}
               >
-                <span className="block break-words font-semibold text-ink">{chapter.title}</span>
+                <span className="block break-words font-semibold text-ink">
+                  {tc(chapter.title)}
+                </span>
 
                 <span className="mt-2 flex flex-wrap gap-2">
                   {isStart && (
@@ -138,7 +140,7 @@ function ChoiceList({
   onDelete,
   onSelectChapter,
 }) {
-  const { t } = useI18n();
+  const { t, tc } = useI18n();
   const chapterChoices = choices
     .filter((choice) => choice.chapterId === chapter.id)
     .sort((first, second) => first.position - second.position);
@@ -205,7 +207,7 @@ function ChoiceList({
                       </span>
 
                       <div className="min-w-0 flex-1">
-                        <p className="break-words font-medium text-ink">{choice.label}</p>
+                        <p className="break-words font-medium text-ink">{tc(choice.label)}</p>
 
                         <p className="mt-2 break-words text-sm text-muted">
                           {t('Target: {title}', {
@@ -232,7 +234,7 @@ function ChoiceList({
                             variant="secondary"
                             disabled={disabled}
                             onClick={() => onEdit(choice)}
-                            aria-label={t('Edit choice {label}', { label: choice.label })}
+                            aria-label={`${t('Edit')}: ${tc(choice.label)}`}
                           >
                             {t('Edit')}
                           </Button>
@@ -241,7 +243,7 @@ function ChoiceList({
                             variant="danger"
                             disabled={disabled}
                             onClick={() => onDelete(choice)}
-                            aria-label={t('Delete choice {label}', { label: choice.label })}
+                            aria-label={`${t('Delete')}: ${tc(choice.label)}`}
                           >
                             {t('Delete')}
                           </Button>
@@ -275,7 +277,7 @@ function ChapterContent({
   onDeleteChoice,
   onSelectChapter,
 }) {
-  const { t } = useI18n();
+  const { t, tc } = useI18n();
   if (!chapter) {
     return (
       <EmptyState
@@ -317,7 +319,7 @@ function ChapterContent({
           )}
         </div>
 
-        <h2 className="mt-3 break-words font-serif text-3xl text-ink">{chapter.title}</h2>
+        <h2 className="mt-3 break-words font-serif text-3xl text-ink">{tc(chapter.title)}</h2>
 
         <div className="mt-4 flex flex-wrap gap-2">
           {isStart && (
@@ -352,7 +354,7 @@ function ChapterContent({
         )}
 
         <div className="mt-6 whitespace-pre-wrap break-words leading-relaxed text-ink">
-          {chapter.body}
+          {tc(chapter.body)}
         </div>
       </Card>
 
@@ -372,7 +374,7 @@ function ChapterContent({
 }
 
 function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
-  const { t } = useI18n();
+  const { t, tc } = useI18n();
   const { story, chapters, choices } = graph;
 
   const [selectedChapterId, setSelectedChapterId] = useState(null);
@@ -390,6 +392,8 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
   const [successMessage, setSuccessMessage] = useState('');
 
   const [previewOpen, setPreviewOpen] = useState(false);
+  // A passed check still counts after a look at the preview.
+  const [checked, setChecked] = useState(null);
   const [publicationBusy, setPublicationBusy] = useState(false);
 
   const actionLock = useRef(false);
@@ -667,8 +671,8 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
     <>
       <PageHeader
         eyebrow={t('Story editor')}
-        title={story.title}
-        description={story.description}
+        title={tc(story.title)}
+        description={tc(story.description)}
         actions={
           <div className="flex flex-wrap items-center gap-3">
             <StatusBadge status={story.status} />
@@ -754,6 +758,8 @@ function EditorWorkspace({ graph, onRefresh, refreshing, refreshError }) {
             <StoryValidation
               key={JSON.stringify([graph, formMode])}
               graph={graph}
+              initialResult={checked?.graph === graph ? checked.result : null}
+              onResult={(result) => setChecked({ graph, result })}
               disabled={
                 refreshing ||
                 Boolean(refreshError) ||

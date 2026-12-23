@@ -6,7 +6,7 @@ function invalid(message) {
   throw new AppError(400, 'VALIDATION_ERROR', message);
 }
 
-function validateId(id) {
+export function validateId(id) {
   const pattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
   if (typeof id !== 'string' || !pattern.test(id)) {

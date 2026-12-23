@@ -124,6 +124,15 @@ test('search is case-insensitive title matching and genre filters the list', asy
     [demoIds.stationOpening],
   );
 
+  // The Turkish title is found as well, with or without its accents.
+  for (const q of ['Son Tren', 'SON TREN', 'son tren'])
+    assert.deepEqual(
+      (await get(`/community-stories?q=${encodeURIComponent(q)}`).expect(200)).body.data.map(
+        (item) => item.id,
+      ),
+      [demoIds.stationOpening],
+    );
+
   const literal = await get('/community-stories?q=%25').expect(200);
 
   assert.equal(literal.body.pagination.total, 0);

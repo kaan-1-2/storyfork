@@ -18,6 +18,10 @@ export const playthroughsApi = {
     return api.getJson(`${BASE}/playthroughs/${encodeId(playthroughId)}`, options);
   },
 
+  getMap(playthroughId, options = {}) {
+    return api.getJson(`${BASE}/playthroughs/${encodeId(playthroughId)}/map`, options);
+  },
+
   choose(playthroughId, body) {
     return api.request(`${BASE}/playthroughs/${encodeId(playthroughId)}/choices`, {
       method: 'POST',

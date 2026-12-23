@@ -30,7 +30,7 @@ An account can both write and read. Registration always creates a member; it can
 
 - Genres are `fantasy`, `mystery`, `science-fiction`, `adventure`, and `slice-of-life`.
 - Title: 3–120 characters. Description: 20–1000. Chapter title: 1–120. Chapter body: 80–5000. Choice label: 1–120. Text is trimmed before length validation; passwords are never trimmed.
-- A story written in the editor has at most 30 chapters and exactly one designated starting chapter when published. The three bundled demo stories are seeded directly and are longer (42 to 61 chapters).
+- A story written in the editor has at most 30 chapters and exactly one designated starting chapter when published. The five bundled demo stories are seeded directly and are longer (34 to 61 chapters).
 - A normal chapter has 1–3 ordered choices; an ending has no choices.
 - A choice targets a different chapter in the same story. Duplicate target choices from one chapter are rejected. Chapter deletion in a draft removes incoming and outgoing choices and clears the start reference if necessary; the UI warns before deletion.
 - Drafts may be incomplete. Publication requires every chapter to be reachable from the start, no cycles, valid non-ending choices, and at least one reachable ending. All paths must terminate at endings.

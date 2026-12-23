@@ -38,4 +38,23 @@ export const games = {
     'One Turn of the Key': ['timing', 'Wait for the beam to pass'],
     'The Light in Your Arms': ['mash', 'Get the boat into the water!'],
   },
+  '20000000-0000-4000-8000-000000000005': {
+    'The Hall of Sleepers': ['light', 'Find the sleepers whose frost has been touched'],
+    'Ten Past Nine': ['timing', 'Knock back in the same rhythm'],
+    'The Radio Nobody Answers': ['hold', 'Hold the wires together'],
+    'The Drawing': ['light', 'Bring the crayon lines into the light'],
+    'The Long Way Round': ['hold', 'Keep one boot on the hull'],
+    'By Hand': ['mash', 'Turn the crank!'],
+    'Between Two Ships': ['timing', 'Reach for the next grip as the rope swings back'],
+  },
+  '20000000-0000-4000-8000-000000000006': {
+    'The Lamp by the Window': ['light', 'Find the pencil marks in the dark'],
+    'The Basket on the Line': ['timing', 'Pull the line in, hand over hand'],
+    'Behind the Mailboxes': ['hold', 'Ease the letter out of the crack'],
+    'The Notebook of Lights': ['light', 'Read the faded pencil'],
+    'Your Turn': ['timing', 'Three flashes. Not too fast'],
+    'The Locked Door': ['mash', 'Push! All together!'],
+    'Across the Ledge': ['hold', 'Do not let go of the wall'],
+    'The Letter Is Read': ['hold', 'Keep your voice steady'],
+  },
 };
