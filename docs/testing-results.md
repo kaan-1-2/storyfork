@@ -8,9 +8,9 @@ Results of the current build, run on 23 December 2026 on macOS with Node.js 24.2
 | -------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------- |
 | `npm run lint`             | No errors or warnings                                                                   | Passed                                        |
 | `npm run format:check`     | One code style everywhere                                                               | Passed                                        |
-| `npm test`                 | Rules without a database: graph checks, bundled stories, director, memories, API client | 86 passed, 0 failed                           |
-| `npm run test:integration` | The API against a real PostgreSQL 18, each file in its own schema                       | 130 passed, 0 failed                          |
-| `npm run test:e2e`         | Whole journeys in Chrome against the production build                                   | 3 passed, 0 failed                            |
+| `npm test`                 | Rules without a database: graph checks, bundled stories, director, memories, API client | 87 passed, 0 failed                           |
+| `npm run test:integration` | The API against a real PostgreSQL 18, each file in its own schema                       | 132 passed, 0 failed                          |
+| `npm run test:e2e`         | Whole journeys in Chrome against the production build                                   | 4 passed, 0 failed                            |
 | `npm run build`            | Production bundle                                                                       | Passed, first load 457 kB (131 kB compressed) |
 
 GitHub Actions runs the same commands for every pull request.
@@ -21,9 +21,14 @@ The journeys use the production configuration, including Secure cookies, the CSR
 
 1. A visitor registers, creates a story, uploads a photo as its cover, writes three chapters and two choices, validates and publishes. Another member finds the story, sees the photo, starts reading, reloads in the middle, chooses, and reaches the ending. The database then holds one completed journey.
 2. A member continues a shared story, and a visitor without an account reads the new branch.
-3. Fifteen page visits, in English and Turkish, in a dark and a light theme, on a desktop and on a 360-pixel phone, are checked with axe-core for WCAG 2.1 A and AA and for sideways overflow.
+3. A reader opens the full text: Tab stays inside, Escape closes it, and the focus returns to its button. Then the session ends, and the sign-in dialog appears above the reader and stays open on Escape.
+4. Fifteen page visits, in English and Turkish, in a dark and a light theme, on a desktop and on a 360-pixel phone, are checked with axe-core for WCAG 2.1 A and AA and for sideways overflow.
 
-The third journey found a real defect when it was first run: the spoken names of some Turkish buttons did not contain their visible text. The names were corrected, and the test now protects them.
+The fourth journey found a real defect when it was first run: the spoken names of some Turkish buttons did not contain their visible text. The names were corrected, and the test now protects them.
+
+## Every ending through the API
+
+`tests/integration/playthroughs.test.js` plays one valid route to every ending of the five bundled stories: 37 endings with 561 submitted choices, each route at least fifteen choices long. It does not try every combination of choices. Another test in the same file updates a story in the middle of a journey and checks that the journey stays as it was.
 
 ## Checks by hand
 
