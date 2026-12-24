@@ -13,7 +13,7 @@ import {
   LoadingState,
 } from '../components/ui.jsx';
 import { CinematicScene } from '../components/scenes/cinematic-scene.jsx';
-import { pickScene } from '../components/scenes/scene-picker.js';
+import { filmingOf, pickScene } from '../components/scenes/scene-picker.js';
 import { LanguageSwitcher } from '../i18n/i18n.jsx';
 import { ChapterPlayer } from '../features/reader/chapter-player.jsx';
 import { FateMap } from '../features/reader/fate-map.jsx';
@@ -125,19 +125,27 @@ function ReaderContent({ playthroughId }) {
 
   // Light, weather and air of this chapter, then what happens in it sentence by sentence.
   const currentChapter = run?.currentChapter;
-  const look = useMemo(
-    () => (currentChapter ? lookFor({ ...currentChapter, scene }) : null),
-    [currentChapter, scene],
-  );
   // A member's story may be written in another language than the interface.
   const spoken = languageOf(tc(currentChapter?.body));
+  const look = useMemo(
+    () =>
+      currentChapter
+        ? {
+            ...lookFor({ ...currentChapter, scene }),
+            ...filmingOf(currentChapter.title, scene, spoken),
+          }
+        : null,
+    [currentChapter, scene, spoken],
+  );
   const [moment, setMoment] = useState(null);
+  const [told, setTold] = useState(0);
   const lastMoment = useRef(null);
   const onCue = useCallback(
-    ({ text, position, count }) => {
+    ({ text, position, count, told: share }) => {
       const { kind } = momentFor(text, lastMoment.current, spoken);
       lastMoment.current = kind;
       setMoment({ kind });
+      setTold(share);
       setMood({ kind, pace: paceFor({ text, position, count, tension, language: spoken }) });
     },
     [setMood, spoken, tension],
@@ -364,6 +372,7 @@ function ReaderContent({ playthroughId }) {
           seed={chapter.id}
           look={look}
           moment={moment}
+          story={told}
           tension={completed ? 0 : tension}
           travel={travel?.direction}
         />

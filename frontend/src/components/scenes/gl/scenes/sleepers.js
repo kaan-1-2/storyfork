@@ -1,4 +1,5 @@
 // The hall where two thousand people sleep under glass, seen by the light of one lamp.
+// In variant 1 they wake: lid after lid turns from blue to the colour of morning.
 export default `
 const vec2 STEP = vec2(3.1, 1.75);
 vec3 toPod(vec3 p, out vec2 id) {
@@ -46,6 +47,7 @@ float awake(vec2 id) { return hash21(id * 3.1 + 1.7); }
 vec3 podLight(vec2 id) {
   float h = awake(id), beat = 0.85 + 0.15 * sin(uTime * (0.5 + 0.3 * h) + h * TAU);
   vec3 c = mix(vec3(0.10, 0.42, 0.62), vec3(0.16, 0.55, 0.60), h);
+  c = mix(c, vec3(0.95, 0.60, 0.30), step(0.5, uVariant) * smoothstep(h * 0.85, h * 0.85 + 0.12, uStory));
   float out_ = step(0.93, h) * uTension;
   return c * beat * (1.0 - 0.9 * out_);
 }
@@ -64,7 +66,7 @@ vec3 light(vec3 p, vec3 n, vec3 rd, vec3 alb, float gloss) {
   }
   float beam = floor(p.z / 7.0) * 7.0 + 3.5;
   vec3 l = vec3(p.x * 0.6, 5.0, beam) - p; float r2 = dot(l, l); l /= sqrt(r2);
-  c += vec3(0.10, 0.22, 0.36) * alb * sat(dot(n, l)) * 2.2 / (1.0 + r2 * 0.3);
+  c += mix(vec3(0.10, 0.22, 0.36), vec3(0.62, 0.42, 0.24), step(0.5, uVariant) * uStory) * alb * sat(dot(n, l)) * 2.2 / (1.0 + r2 * 0.3);
   l = lamp - p; r2 = dot(l, l); l /= sqrt(r2);
   c += vec3(1.0, 0.56, 0.24) * flicker(2.0) * 0.8 / (0.4 + r2) * (alb * sat(dot(n, l)) + gloss * pow(sat(dot(reflect(rd, n), l)), 50.0));
   return c * ao;

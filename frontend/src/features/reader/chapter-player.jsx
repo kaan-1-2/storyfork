@@ -99,8 +99,10 @@ export function ChapterPlayer({
       text: position < decisionCue && position !== titleCue ? cues[position] : '',
       position,
       count: decisionCue + 1,
+      // How much of the chapter's own text has been told: 1 with its last sentence.
+      told: Math.min(Math.max((position - titleCue) / (memoryCue - 1 - titleCue || 1), 0), 1),
     });
-  }, [cues, decisionCue, onCue, position, titleCue]);
+  }, [cues, decisionCue, memoryCue, onCue, position, titleCue]);
 
   const timed =
     deciding && !completed && timerOn && !timeIsUp && choices.length > 0 && !locked && !halted;

@@ -44,12 +44,14 @@ export function shotFor(seed) {
 }
 
 // Where that camera is after `seconds`: offset x, offset y, zoom and roll. It never shows
-// anything beyond the edges of the picture as the scene was composed.
-export function framingAt(shot, seconds, aspect) {
+// anything beyond the edges of the picture as the scene was composed. A `steady` camera moves
+// less, for a scene about one thing that has to stay in sight.
+export function framingAt(shot, seconds, aspect, steady = false) {
   if (!shot) return { frame: [0, 0, 1], roll: 0 };
   const progress = smooth(0.5 - 0.5 * Math.cos((Math.PI * seconds) / MOVE_SECONDS));
-  const roll = shot.roll * shot.side * (0.4 + 0.6 * progress);
-  const zoom = shot.from + (shot.to - shot.from) * progress;
+  const amount = steady ? 0.4 : 1;
+  const roll = shot.roll * shot.side * (0.4 + 0.6 * progress) * amount;
+  const zoom = 1 - (1 - shot.from - (shot.to - shot.from) * progress) * amount;
   // A tilted frame needs a little more room.
   const room = Math.max(0, (1 - zoom * (1 + Math.abs(roll) * Math.max(aspect, 1 / aspect))) / 2);
   const travel = progress * 2 - 1;

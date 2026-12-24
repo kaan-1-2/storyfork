@@ -103,6 +103,7 @@ function drawnByProcessor(gl) {
 //   play(moment)        lets something happen in the picture (see direct.js)
 //   travel(direction)   leans the camera toward a path; null leans it back
 //   setTension(value)   0 calm .. 1 terrified
+//   setStory(value)     how much of the chapter has been told, 0..1
 //   close()             stops everything and frees the graphics card
 // `still` shows single frames for reduced motion.
 export function openStage(container, { still = false, onReady, onError } = {}) {
@@ -110,6 +111,7 @@ export function openStage(container, { still = false, onReady, onError } = {}) {
   let animation = 0;
   let tension = 0;
   let shownTension = 0;
+  let story = 0;
   const cleanups = [];
   const programs = new Map();
 
@@ -129,7 +131,14 @@ export function openStage(container, { still = false, onReady, onError } = {}) {
 
   if (!gl || drawnByProcessor(gl)) {
     queueMicrotask(() => fail(new Error('WebGL 2 is not available on a graphics card.')));
-    return { show() {}, play() {}, travel() {}, setTension() {}, close: () => (closed = true) };
+    return {
+      show() {},
+      play() {},
+      travel() {},
+      setTension() {},
+      setStory() {},
+      close: () => (closed = true),
+    };
   }
 
   container.append(canvas);
@@ -244,6 +253,7 @@ export function openStage(container, { still = false, onReady, onError } = {}) {
       current.shot,
       current.seconds - START_SECONDS,
       raw.width / raw.height,
+      current.look?.steady,
     );
     const ageOf = (kind) =>
       moment.kind === MOMENT_KINDS.indexOf(kind) && moment.seconds < MOMENT_SECONDS
@@ -259,6 +269,8 @@ export function openStage(container, { still = false, onReady, onError } = {}) {
       uRoll: roll,
       uFlashAge: ageOf('flash'),
       uKnockAge: ageOf('knock'),
+      uStory: current.story,
+      uVariant: current.look?.variant ?? 0,
     });
     [steady, history] = [history, steady];
     pass(post.resolve, steady, {
@@ -335,6 +347,7 @@ export function openStage(container, { still = false, onReady, onError } = {}) {
   function drawStill() {
     if (!current || !post) return;
     shownTension = tension;
+    current.story = story;
     current.frames = 0;
     for (let index = 0; index < STILL_FRAMES; index += 1) drawScene();
     present(0);
@@ -406,6 +419,9 @@ export function openStage(container, { still = false, onReady, onError } = {}) {
 
       if (current) {
         current.seconds += step / 1000;
+        // The picture follows the text gently, and stays as it is while the next one loads.
+        if (shown === request)
+          current.story += (story - current.story) * (1 - Math.exp(-step / 1100));
         drawScene();
       }
       if (current || hasLast) present(now);
@@ -465,6 +481,7 @@ export function openStage(container, { still = false, onReady, onError } = {}) {
       look,
       seconds: START_SECONDS,
       frames: 0,
+      story: 0,
     };
 
     if (still) {
@@ -498,6 +515,10 @@ export function openStage(container, { still = false, onReady, onError } = {}) {
     },
     setTension(value) {
       tension = value;
+      if (still) drawStill();
+    },
+    setStory(value) {
+      story = value;
       if (still) drawStill();
     },
     close() {
