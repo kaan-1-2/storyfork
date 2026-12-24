@@ -1,0 +1,14 @@
+// The gramophone that plays a tango to itself, and is stuck on the same two notes.
+import { KIT } from '../kit.js';
+
+export default `${KIT}
+vec3 scene(vec2 uv) {
+  uv *= frame(0.25, 0.74); vec2 p = uv - vec2(0.0, 0.040) + drift(0.007); vec3 warm = vec3(1.0, 0.68, 0.38); float grey = told(0.6, 1.0); vec3 lit = warm * 0.95 * glow(p - vec2(-0.20, 0.22), 0.30) * (1.0 - 0.6 * grey) + vec3(0.06, 0.075, 0.11) + vec3(0.30, 0.36, 0.46) * grey * (0.4 + 0.6 * step(0.4, fract((p.x * 0.3 + p.y) * 12.0)));
+  vec3 c = timber(p.yx * 1.3) * lit * 1.4; float b = box(p, vec2(0.245, 0.225), 0.016); c *= 1.0 - 0.6 * smoothstep(0.05, 0.0, b) * step(0.0, b); put(c, mix(vec3(0.16, 0.055, 0.03), vec3(0.28, 0.11, 0.05), noise(vec2(p.x * 5.0, p.y * 60.0))) * lit * 1.8, b); put(c, vec3(0.62, 0.44, 0.17) * lit, abs(b + 0.014) - 0.0012);
+  float stuck = told(0.28, 0.32), T = mod(uTime, 1.35), jump = smoothstep(0.06, 0.0, T) * stuck; vec2 q = p - vec2(-0.035, 0.0); float r = length(q), turn = stuck > 0.5 ? T * 2.6 : uTime * 2.6; vec2 s = rot(turn) * q; float a = atan(q.y, q.x); vec3 vinyl = vec3(0.016) + lit * (0.030 + 0.030 * noise(vec2(r * 900.0, 1.0))); float sheen = pow(abs(cos(a - 0.9 + 0.05 * sin(r * 300.0))), 26.0); vinyl += lit * 0.20 * sheen * (0.7 + 0.3 * sin(r * 800.0)); vinyl *= 1.0 - 0.4 * smoothstep(0.0016, 0.0, abs(r - 0.125)) - 0.4 * smoothstep(0.0016, 0.0, abs(r - 0.095)); put(c, vinyl, r - 0.182);
+  vec3 lab = vec3(0.50, 0.08, 0.06) * lit * 1.4; float ink = step(abs(s.y - 0.024), 0.0055) * step(0.35, noise(vec2(s.x * 190.0, 2.0))) * step(abs(s.x), 0.034) + step(abs(s.y + 0.022), 0.003) * step(0.4, noise(vec2(s.x * 240.0, 7.0))) * step(abs(s.x), 0.028); lab = mix(lab, vec3(0.85, 0.66, 0.30) * lit * 1.3, sat(ink) + smoothstep(0.0014, 0.0, abs(r - 0.047))); put(c, lab, r - 0.054); put(c, vec3(0.75) * lit, r - 0.0045);
+  // The arm creeps inward, and is thrown back by the scratch.
+  vec2 piv = vec2(0.195, 0.165); float in_ = stuck > 0.5 ? 0.004 * T - 0.010 * jump : 0.0; float R = mix(0.150, 0.118, told(0.0, 0.3)) - in_; vec2 tip = vec2(-0.035, 0.0) + R * normalize(vec2(0.72, -0.62)) + vec2(0.0, 0.004 * jump); vec2 mid = mix(piv, tip, 0.72) + vec2(0.020, 0.004); c *= 1.0 - 0.45 * smoothstep(0.016, 0.0, min(seg(p + vec2(-0.004, 0.012), piv, mid, 0.006), seg(p + vec2(-0.004, 0.012), mid, tip, 0.010))); vec3 st = vec3(0.68, 0.66, 0.62) * lit * 1.3; put(c, st * (0.6 + 0.5 * noise(p * 60.0)), min(seg(p, piv, mid, 0.0062), seg(p, mid, tip, 0.0050))); vec2 hd = p - mix(mid, tip, 0.75); put(c, vec3(0.10, 0.08, 0.07) + lit * 0.10, seg(hd, vec2(0.0), (tip - mid) * 0.22, 0.0125)); put(c, st, length(p - piv) - 0.023); put(c, vec3(0.05), length(p - piv) - 0.012);
+  for (int i = 0; i < 3; i++) { float f = fract(uTime * 0.74 + float(i) / 3.0); c += warm * 0.10 * stuck * (1.0 - f) * smoothstep(0.004, 0.0, abs(length(p - tip) - 0.10 * f)); } c += vec3(1.0, 0.9, 0.7) * 0.5 * jump * glow(p - tip, 0.010); return c * 1.7;
+}
+`;

@@ -6,6 +6,7 @@ import { StoryScene } from './story-scene.jsx';
 // The realistic, animated backdrop of the reader. It stays mounted while the story moves on:
 // a new `scene` or `seed` (one per chapter) carries the camera into the next place, and
 // `travel` ('left', 'right', 'forward') leans it toward the path that the reader has chosen.
+// `story` (0..1) tells how much of the chapter has been read; many scenes unfold with it.
 // `look` sets its light and air, and each new `moment` object makes something happen in it.
 // Devices without WebGL 2 or a graphics card see the illustrated scene instead.
 export function CinematicScene({
@@ -14,6 +15,7 @@ export function CinematicScene({
   look = null,
   moment = null,
   tension = 0,
+  story = 1,
   travel = null,
 }) {
   const container = useRef(null);
@@ -42,6 +44,10 @@ export function CinematicScene({
   useEffect(() => {
     stage.current?.setTension(tension);
   }, [drawable, tension]);
+
+  useEffect(() => {
+    stage.current?.setStory(story);
+  }, [drawable, story]);
 
   useEffect(() => {
     stage.current?.show(scene, seed, look);

@@ -9,7 +9,16 @@ import {
   TRAVEL_MS,
   viewsAt,
 } from '../../frontend/src/components/scenes/gl/motion.js';
-import { SCENE_META } from '../../frontend/src/components/scenes/scene-picker.js';
+import {
+  filmingOf,
+  pickScene,
+  SCENE_META,
+} from '../../frontend/src/components/scenes/scene-picker.js';
+import { chapters as firstChapters } from '../../database/seeds/content.js';
+import { drownedLight } from '../../database/seeds/stories/drowned-light.js';
+import { fifteenthWaking } from '../../database/seeds/stories/fifteenth-waking.js';
+import { nightTrain } from '../../database/seeds/stories/night-train.js';
+import { threeFlashes } from '../../database/seeds/stories/three-flashes.js';
 import { DOORS } from '../../frontend/src/features/home/doors.js';
 import { THEMES, validTheme } from '../../frontend/src/theme/themes.js';
 
@@ -18,6 +27,52 @@ const folder = new URL('../../frontend/src/components/scenes/gl/scenes/', import
 test('every scene has a shader and every shader has a label', () => {
   const files = readdirSync(folder).map((file) => file.replace('.js', ''));
   assert.deepEqual(files.sort(), Object.keys(SCENE_META).sort());
+});
+
+// Which chapters of a story each picture (a scene and its variant) stands in for.
+function picturesOf(chapters) {
+  const shown = new Map();
+  for (const { title } of chapters) {
+    const scene = pickScene({ title });
+    const picture = `${scene} ${filmingOf(title, scene).variant}`;
+    shown.set(picture, [...(shown.get(picture) ?? []), title]);
+  }
+  return shown;
+}
+
+test('no picture is worn out by repetition', () => {
+  for (const [chapters, most, atLeast] of [
+    [fifteenthWaking.chapters, 2, 28],
+    [threeFlashes.chapters, 1, 34],
+    [drownedLight.chapters, 3, 36],
+    [nightTrain.chapters, 3, 32],
+    [firstChapters, 3, 35],
+  ]) {
+    const shown = picturesOf(chapters);
+    assert.ok(shown.size >= atLeast, `${shown.size} different pictures`);
+    for (const [picture, titles] of shown)
+      assert.ok(titles.length <= most, `${picture}: ${titles}`);
+  }
+});
+
+test('the warning on the wall is written in the language of the story', () => {
+  assert.equal(filmingOf('Fourteen Marks', 'marks', 'en').variant, 0);
+  assert.equal(filmingOf('Fourteen Marks', 'marks', 'tr').variant, 2);
+  assert.equal(filmingOf('The Fifteenth Mark', 'marks', 'tr').variant, 3);
+  assert.deepEqual(filmingOf('A story by a member', 'forest', 'tr'), {
+    variant: 0,
+    steady: false,
+  });
+});
+
+test('a steady camera keeps the middle of the picture in sight', () => {
+  for (let index = 0; index < 200; index += 1) {
+    for (const seconds of [0, 19, 38]) {
+      const { frame } = framingAt(shotFor(`chapter-${index}`), seconds, 1.6, true);
+      assert.ok(frame[2] >= 0.84);
+      assert.ok(Math.abs(frame[0]) <= 0.13 && Math.abs(frame[1]) <= 0.08);
+    }
+  }
 });
 
 test('every door shows a cover that exists', () => {

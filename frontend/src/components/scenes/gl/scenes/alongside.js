@@ -1,5 +1,6 @@
 // Outside, three light years from anywhere: a small yellow ship hangs beside the great hull,
-// and somebody in a white suit is sitting on the doorstep.
+// and somebody in a white suit is sitting on the doorstep. In variant 1 the reader stands in
+// front of her with a lamp, knocks on her shoulder, and in the end the helmet turns.
 export default `
 const vec3 BOAT = vec3(1.35, 0.95, 2.6);
 const vec3 DOOR = vec3(-1.25, -0.62, 1.5);
@@ -22,6 +23,8 @@ float boat(vec3 q) {
   d = min(d, sdCapsule(q, vec3(-0.3, 0.35, 0.1), vec3(-0.38, 0.78, 0.13), 0.008));
   return d;
 }
+float near() { return step(0.5, uVariant); }
+float turn() { return near() * smoothstep(0.86, 1.0, uStory); }
 float hull(vec3 p) {
   vec2 q = p.yz - vec2(-3.35, 2.4);
   float r = length(q), a = atan(q.x, -q.y);
@@ -104,6 +107,7 @@ vec3 scene(vec2 uv) {
   float a = 0.10 * sin(uTime * 0.06) + 0.05 * uPointer.x;
   vec3 ro = vec3(0.35 + 3.2 * sin(a), 0.75 + 0.12 * sin(uTime * 0.09) + 0.1 * uPointer.y, -2.7);
   vec3 ta = vec3(0.12, 0.28, 2.0);
+  if (near() > 0.5) { float come = smoothstep(0.0, 0.8, uStory); ro = DOOR + mix(vec3(1.85, 0.95, -1.75), vec3(1.12, 0.62, -1.02), come) + vec3(0.05 * sin(uTime * 0.23) + 0.06 * uPointer.x, 0.03 * sin(uTime * 0.31), 0.0); ta = DOOR + vec3(0.28, mix(0.18, 0.36, come), 0.0); }
   vec3 rd = cameraRay(uv, ro, ta, 1.12);
   float t = 0.2, far = 16.0;
   for (int i = 0; i < 110; i++) {
@@ -121,7 +125,7 @@ vec3 scene(vec2 uv) {
     vec3 em = vec3(0.0);
     if (ds < 0.01) {
       alb = vec3(0.62, 0.62, 0.60) * (0.75 + 0.4 * noise(p * 30.0));
-      vec3 h = p - DOOR - vec3(0.38, 0.50, -0.08);
+      vec3 h = p - DOOR - vec3(0.38, 0.50, -0.08); h.xz *= rot(1.05 * turn());
       if (length(h) < 0.12 && h.x > 0.02) { alb = vec3(0.05, 0.035, 0.015); gloss = 3.0; }
     } else if (db < 0.01) {
       // Yellow paint, put on by hand and badly, under a year of frost.
@@ -153,6 +157,10 @@ vec3 scene(vec2 uv) {
     col += vec3(0.10, 0.15, 0.24) * pow(1.0 - sat(dot(-rd, n)), 4.0) * ao;
     vec3 l = hatch - p; float r2 = dot(l, l); col += vec3(1.0, 0.5, 0.2) * alb * sat(dot(n, l / sqrt(r2))) * 0.10 / (0.05 + r2);
     l = red - p; r2 = dot(l, l); col += vec3(1.0, 0.08, 0.04) * alb * sat(dot(n, l / sqrt(r2))) * (0.1 + blink) * 0.30 / (0.05 + r2 * (1.0 + 2.0 * r2));
+    if (near() > 0.5) { // the lamp slides up over a sleeve
+      vec3 at = DOOR + vec3(0.36, mix(-0.05, 0.42, smoothstep(0.05, 0.7, uStory)), 0.0), from = ro + vec3(0.15, 0.12, 0.0); l = normalize(from - p); float cone = smoothstep(0.90, 0.985, dot(normalize(at - from), -l)); col += alb * vec3(1.0, 0.90, 0.74) * sat(dot(n, l)) * (0.10 + 0.95 * cone) * ao * 0.9;
+      vec3 k = p - DOOR - vec3(0.3, 0.36, -0.2); col += alb * vec3(1.0, 0.8, 0.5) * rap() * 0.25 * exp(-dot(k, k) * 30.0);
+    }
     col += em;
   }
   // Too thin for the marching ray, so it is drawn as a curve in front of the lens.
@@ -176,6 +184,12 @@ vec3 scene(vec2 uv) {
     vec2 c = vec2(fract(hash11(k) + uTime * 0.004 * (1.0 + z)) * 2.2 - 1.1, fract(hash11(k + 2.0) + uTime * 0.003 * z) - 0.5);
     float spark = pow(0.5 + 0.5 * sin(uTime * (0.8 + z) + k * 3.0), 8.0);
     col += vec3(0.8, 0.9, 1.0) * spark * 0.5 * smoothstep(0.003 + 0.004 * z, 0.0, length(uv - c));
+  }
+  // The shutter goes up by inches, and the window belongs to a warm, dark room.
+  if (near() < 0.5) {
+    float up = -0.52 + 1.15 * smoothstep(0.0, 0.62, uStory), lip = uv.y - up;
+    if (lip > 0.0) { vec3 steel = vec3(0.030, 0.034, 0.040) * (0.35 + 0.9 * fract(lip * 13.0)) * (0.8 + 0.3 * noise(uv * vec2(8.0, 200.0))); col = steel + vec3(0.10, 0.12, 0.15) * smoothstep(0.010, 0.0, lip); }
+    float haze = exp(-dot(uv - vec2(-0.10, -0.20), uv - vec2(-0.10, -0.20)) * 26.0) * pow(0.5 + 0.5 * sin(uTime * 1.1), 2.0) * smoothstep(0.35, 0.6, uStory); col = mix(col, vec3(0.10, 0.12, 0.14), haze * 0.35 * (0.6 + 0.6 * fbm(uv * 9.0))); // breath on the glass
   }
   // Fear dims every light but the red one.
   return col * (1.45 - 0.35 * uTension);
