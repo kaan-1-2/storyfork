@@ -966,6 +966,7 @@ export const tr = {
   'Full screen': 'Tam ekran',
   'Exit full screen': 'Tam ekrandan çık',
   'Tap or press Space to continue': 'Devam etmek için dokun ya da Boşluk tuşuna bas',
+  'Tap to continue': 'Devam etmek için dokun',
   'Show full text': 'Metnin tamamı',
   Skip: 'Atla',
   'Time left to choose': 'Seçim için kalan süre',
