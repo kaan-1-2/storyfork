@@ -150,15 +150,15 @@ function Header({ auth, loggingOut, onLogout, error }) {
           </Link>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <div className="hidden flex-wrap items-center gap-3 lg:flex">
-              <AccountActions {...accountProps} />
-            </div>
-
             <div className="hidden sm:block">
               <ThemeSwitcher />
             </div>
 
             <LanguageSwitcher />
+
+            <div className="hidden flex-wrap items-center gap-3 lg:flex">
+              <AccountActions {...accountProps} />
+            </div>
 
             <button
               type="button"
