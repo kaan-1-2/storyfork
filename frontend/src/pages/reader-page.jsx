@@ -659,7 +659,11 @@ function ReaderContent({ playthroughId }) {
         <div className="fate-dialog-body">
           <div className="flex items-center justify-between gap-4">
             <h2 className="font-serif text-2xl font-bold">{t('Fate map')}</h2>
-            <button type="button" className="immersive-pill" onClick={() => setMapOpen(false)}>
+            <button
+              type="button"
+              className="immersive-pill shrink-0 whitespace-nowrap"
+              onClick={() => setMapOpen(false)}
+            >
               {t('Back to the scene')}
             </button>
           </div>

@@ -63,7 +63,7 @@ function Hero() {
           {t(door.line)}
         </p>
 
-        <div className="mt-5 flex flex-wrap gap-3">
+        <div className="door-actions mt-5 flex flex-wrap gap-3">
           <ButtonLink to={storyEntryPath(door.storyId)}>
             {progress?.status === 'active'
               ? t('Continue: {title}', { title })

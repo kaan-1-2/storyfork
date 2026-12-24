@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useI18n } from '../../i18n/i18n-context.js';
 import { layoutFateMap, mapSummary, unopenedDoors } from './fate-map-layout.js';
@@ -14,6 +14,14 @@ export function FateMap({ map }) {
   const summary = useMemo(() => mapSummary(map), [map]);
   const [selected, setSelected] = useState(null);
 
+  // On a phone the sky is wider than the screen, so it opens at the reader's place.
+  const skyRef = useRef(null);
+  useEffect(() => {
+    const here = sky.nodes.find((node) => node.id === map.currentChapterId);
+    const box = skyRef.current;
+    if (here) box.scrollLeft = (here.x / sky.width) * box.scrollWidth - box.clientWidth / 2;
+  }, [map.currentChapterId, sky]);
+
   const current = sky.nodes.find((node) => node.id === (selected ?? map.currentChapterId));
 
   return (
@@ -27,12 +35,14 @@ export function FateMap({ map }) {
         })}
       </p>
 
-      <div className="fate-sky" tabIndex={0} role="group" aria-label={t('Paths of this story')}>
-        <svg
-          viewBox={`0 0 ${sky.width} ${sky.height}`}
-          style={{ minWidth: `${Math.round(sky.width * 0.72)}px` }}
-          aria-hidden="true"
-        >
+      <div
+        ref={skyRef}
+        className="fate-sky"
+        tabIndex={0}
+        role="group"
+        aria-label={t('Paths of this story')}
+      >
+        <svg viewBox={`0 0 ${sky.width} ${sky.height}`} aria-hidden="true">
           {sky.edges.map((edge) => (
             <path
               key={edge.id}

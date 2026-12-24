@@ -221,7 +221,10 @@ export function ChapterPlayer({
               ))}
             </div>
 
-            <p className="cine-hint">{t('Tap or press Space to continue')}</p>
+            <p className="cine-hint">
+              <span className="touch-hidden">{t('Tap or press Space to continue')}</span>
+              <span className="touch-only">{t('Tap to continue')}</span>
+            </p>
 
             <div className="flex gap-2">
               <button

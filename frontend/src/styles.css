@@ -464,6 +464,19 @@
   display: inline-flex;
   gap: 0.15rem;
 }
+@media (max-width: 639px) {
+  .door-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .door-actions > * {
+    padding-inline: 0.5rem;
+    text-align: center;
+  }
+  .door-actions > :first-child {
+    grid-column: 1 / -1;
+  }
+}
 .theme-swatch {
   display: grid;
   height: 2.75rem;
@@ -1438,6 +1451,8 @@
   }
   .cine-replay {
     justify-self: center;
+    min-height: 2.75rem;
+    padding-inline: 1rem;
     font-size: 0.85rem;
     color: rgb(255 250 240 / 0.65);
     text-decoration: underline;
@@ -1539,6 +1554,17 @@
     background: radial-gradient(circle at 50% 75%, #fff6d8, #ffb84d 55%, #e0601c);
     box-shadow: 0 0 10px rgb(255 160 60 / 0.8);
     animation: candle 1.7s ease-in-out infinite alternate;
+  }
+  .touch-only {
+    display: none;
+  }
+  @media (hover: none) and (pointer: coarse) {
+    .touch-only {
+      display: inline;
+    }
+    .touch-hidden {
+      display: none;
+    }
   }
   .cine-key {
     display: grid;
@@ -1775,6 +1801,13 @@
     display: block;
     width: 100%;
     max-height: 46vh;
+  }
+  @media (max-width: 639px) {
+    .fate-sky svg {
+      width: auto;
+      max-width: none;
+      height: 46vh;
+    }
   }
   .fate-line {
     fill: none;

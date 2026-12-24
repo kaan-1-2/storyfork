@@ -135,21 +135,21 @@ function Header({ auth, loggingOut, onLogout, error }) {
   return (
     <header className="relative z-10">
       <div className="page-width py-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3 sm:gap-4">
           <Link
             to="/"
-            className="flex items-center gap-3 text-ink no-underline"
+            className="flex items-center gap-2 text-ink no-underline sm:gap-3"
             aria-label={t('StoryFork home')}
             onClick={closeMenu}
           >
-            <img src="/logo.svg" alt="" className="h-11 w-11" />
+            <img src="/logo.svg" alt="" className="h-9 w-9 sm:h-11 sm:w-11" />
 
-            <span className="font-serif text-2xl font-bold tracking-tight">
+            <span className="font-serif text-xl font-bold tracking-tight sm:text-2xl">
               StoryFork<span className="text-amber">.</span>
             </span>
           </Link>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <div className="hidden flex-wrap items-center gap-3 lg:flex">
               <AccountActions {...accountProps} />
             </div>
@@ -165,7 +165,7 @@ function Header({ auth, loggingOut, onLogout, error }) {
               aria-expanded={menuOpen}
               aria-controls="mobile-navigation"
               onClick={() => setMenuOpen((previous) => !previous)}
-              className="flex min-h-11 items-center gap-2 rounded-lg border border-muted px-4 text-sm font-semibold text-plum lg:hidden"
+              className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-muted text-sm font-semibold text-plum sm:px-4 lg:hidden"
             >
               <svg
                 aria-hidden="true"
@@ -183,7 +183,7 @@ function Header({ auth, loggingOut, onLogout, error }) {
                 )}
               </svg>
 
-              {menuOpen ? t('Close') : t('Menu')}
+              <span className="max-sm:sr-only">{menuOpen ? t('Close') : t('Menu')}</span>
             </button>
           </div>
         </div>
